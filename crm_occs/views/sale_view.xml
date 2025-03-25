@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- les sales Margin validatin -->
+        <record model="ir.ui.view" id="sale_order_margin_validation_form_view">
+            <field name="name">sale.order.margin_validation.form_view</field>
+            <field name="model">sale.order.margin_validation</field>
+            <field name="arch" type="xml">
+                <form string="Account">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="model_id" />
+                                <field name="model" />
+                                <field name="mails_ids" widget="many2many_tags"/>
+                                <field name="group_ids" widget="many2many_tags"/>
+                            </group>
+                            <group>
+                                <field name="time_to_validate" />
+                                <field name="time_to_notify" />
+                                <field name="type_time" />
+                                <field name="company_id" />
+                            </group>
+                            <group>
+                                <field name="min_margin" />
+                                <field name="max_margin" />
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="sale_order_margin_validation_tree_view">
+            <field name="name">sale.order.margin_validation.tree_view</field>
+            <field name="model">sale.order.margin_validation</field>
+            <field eval="1" name="priority"/>
+            <field name="arch" type="xml">
+                <tree editable="bottom" create="1" delete="1" multi_edit="1" string="Chart of accounts"  open_form_view="True">
+                    <field name="name" />
+                    <field name="model_id" />
+                    <field name="model" />
+                    <field name="mails_ids" />
+                    <field name="time_to_validate" />
+                    <field name="time_to_notify" />
+                    <field name="type_time" />
+                    <field name="group_ids" />
+                    <field name="company_id" />
+                    <field name="min_margin" />
+                    <field name="max_margin" />
+                    <field name="state_code" />
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_sale_order_margin_validation_form" model="ir.actions.act_window">
+            <field name="name">Flux de validation des Devis</field>
+            <field name="res_model">sale.order.margin_validation</field>
+            <field name="view_mode">tree,form</field>
+            <field name="view_id" ref="sale_order_margin_validation_tree_view"/>
+            <field name="help" type="html">
+              <p class="o_view_nocontent_smiling_face">
+                Ajouter un nouveau flux de validations
+              </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_sale_order_margin_validatin_menu" parent="sale.menu_sale_config"
+            name="Configuration des flux de validations" sequence="50"
+            groups="sales_team.group_sale_manager" action="action_sale_order_margin_validation_form" />
+
+        <!-- Sale order -->
+        <record model="ir.ui.view" id="sale_order_occs_form_view">
+            <field name="name">sale.order.occs.form_view</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//header" position="replace">
+                        <header>
+                            <field name="locked" invisible="1"/>
+                            <button name="submit_to_validate" type="object" string="Soumettre pour validation"
+                                    invisible="state != 'draft'"/>
+                            <button name="%(sale_order_rejection_wizard_act_window)s" type="action" string="Rejeter"
+                                    invisible="final_state"/>
+                            <button name="submit_to_validate" type="object" string="Valider"
+                                    invisible="final_state"/>
+
+
+                            <!-- allow to unlock locked orders even if setting is not enabled (e.g. orders synchronized from connectors) -->
+                            <button name="action_unlock" type="object" string="Unlock" invisible="not locked" groups="sales_team.group_sale_manager"/>
+                            <button name="action_preview_sale_order" string="Preview" type="object" class="btn-secondary"/>
+                            <button name="action_cancel" type="object" string="Cancel" invisible="state not in ['draft', 'sent', 'sale'] or not id or locked" data-hotkey="x"/>
+                            <button name="action_draft" invisible="state != 'cancel'" type="object" string="Set to Quotation" data-hotkey="w"/>
+                            <t groups="sale.group_auto_done_setting">
+                                <button name="action_lock" type="object" string="Lock" help="If the sale is locked, you can not modify it anymore. However, you will still be able to invoice or deliver." invisible="locked or state != 'sale'" groups="sales_team.group_sale_manager"/>
+                            </t>
+
+                            <field name="state" widget="statusbar" statusbar_visible="draft,sent,sale"/>
+                        </header>
+                    </xpath>
+                    <!-- <xpath expr="//header/button[@name='action_confirm']" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                    </xpath> -->
+                    <xpath expr="//field[@name='payment_term_id']" position="after">
+                        <field name="deposit_required" />
+                        <field name="flow_id" invisible="1"/>
+                        <field name="final_state" invisible="1"/>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="sale_order_occs_margin_form_view">
+            <field name="name">sale.order.occs_margin.form_view</field>
+            <field name="model">sale.order</field>
+            <field eval="1" name="priority"/>
+            <field name="inherit_id" ref="sale_margin.sale_margin_sale_order"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//field[@name='tax_totals']" position="after">
+                        <field name="other_expenses" />
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+    </data>
+</odoo>

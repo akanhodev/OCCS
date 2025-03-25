@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_res_partner_form_workflow" model="ir.ui.view">
+        <field name="name">res.partner.workflow.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="before">
+                <field name="is_customer" />
+                <field name="customer_state" />
+            </xpath>
+            <xpath expr="//group[@name='purchase']" position="inside">
+                <field name="is_supplier" />
+                <field name="supplier_state" />
+                <field name="due_diligence" />
+            </xpath>
+
+            <xpath expr="//form/sheet" position="before">
+                <header>
+                    <button name="action_submit_to_dg_customer" type="object" string="Soumettre"
+                            invisible="customer_state != 'draft'" class="oe_highlight"/>
+
+                    <button name="action_submit_to_client" type="object" string="Valider"
+                             invisible="customer_state != 'dg_approval'" class="oe_highlight"/>
+
+                    <button name="action_submit_to_final_dg_customer" type="object" string="Valider"
+                             invisible="customer_state != 'client_approval'" class="oe_highlight"/>
+
+                     <button name="action_do_final_validation" type="object" string="Valider"
+                             invisible="customer_state != 'dg_approval_2'" class="oe_highlight"/>
+
+                    <button name="action_reject_customer" type="object" string="Rejeter"
+                            invisible="customer_state != 'draft'" class="oe_highlight"/>
+                    <field name="customer_state" />
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_res_partner_tree_workflow" model="ir.ui.view">
+        <field name="name">res.partner.workflow.tree</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree/field[@name='active']" position="before">
+                <field name="customer_state" />
+                <field name="supplier_state" />
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue form -->
+    <record id="view_helpdesk_service_form" model="ir.ui.view">
+        <field name="name">helpdesk.service.form</field>
+        <field name="model">helpdesk.service</field>
+        <field name="arch" type="xml">
+            <form string="Service SAV">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Nom du service"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Description du service..."/>
+                        </page>
+                        <page string="Équipes &amp; SLAs" name="teams_sla">
+                            <group>
+                                <field name="team_ids" widget="many2many_tags"/>
+                                <field name="sla_ids" widget="many2many_tags"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vue tree -->
+    <record id="view_helpdesk_service_tree" model="ir.ui.view">
+        <field name="name">helpdesk.service.tree</field>
+        <field name="model">helpdesk.service</field>
+        <field name="arch" type="xml">
+            <tree string="Services SAV">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="team_ids" widget="many2many_tags"/>
+                <field name="active" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vue search -->
+    <record id="view_helpdesk_service_search" model="ir.ui.view">
+        <field name="name">helpdesk.service.search</field>
+        <field name="model">helpdesk.service</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="team_ids"/>
+                <separator/>
+                <filter string="Archivé" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_helpdesk_service" model="ir.actions.act_window">
+        <field name="name">Services SAV</field>
+        <field name="res_model">helpdesk.service</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre premier service !
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_helpdesk_service"
+              name="Services"
+              parent="helpdesk.helpdesk_menu_config"
+              action="action_helpdesk_service"
+              sequence="10"/>
+</odoo>

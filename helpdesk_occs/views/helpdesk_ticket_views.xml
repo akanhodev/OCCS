@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- views/helpdesk_ticket_views.xml -->
+        <record id="view_helpdesk_ticket_form_inherit_sav" model="ir.ui.view">
+            <field name="name">helpdesk.ticket.form.inherit.sav</field>
+            <field name="model">helpdesk.ticket</field>
+            <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
+            <field name="arch" type="xml">
+                <header position="inside">
+                    <button name="action_assign_to_level2"
+                            string="Affecter au Niveau 2"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="stage_id.is_level2"
+                            groups="helpdesk.group_helpdesk_user"/>
+                </header>
+
+                <xpath expr="//field[@name='user_id']" position="after">
+                    <field name="service_id"/>
+                    <field name="reason_id"/>
+                </xpath>
+                <xpath expr="//field[@name='email_cc']" position="before">
+                    <field name="saler_user_id" />
+                    <field name="plaignant"/>
+                    <field name="plaignant_phone"/>
+                </xpath>
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="action_escalate_ticket"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-level-up">
+                        <div class="o_stat_info">
+                            <field name="escalation_count"/>
+                            <span>Escalades</span>
+                        </div>
+                    </button>
+                </xpath>
+                <xpath expr="//notebook" position="inside">
+                    <page string="Résolution" name="resolution">
+                        <group>
+                            <field name="rootcause_id" options="{'no_create': True}"/>
+                            <field name="resolution_details"
+                                   placeholder="Décrivez comment le ticket a été résolu..."
+                                   required="[('stage_id.is_close', '=', True)]"/>
+                        </group>
+                    </page>
+                </xpath>
+
+            </field>
+        </record>
+    </data>
+</odoo>

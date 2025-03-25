@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- les sales orders -->
+        <record model="ir.ui.view" id="cr_stage_occs_view">
+            <field name="name">crm.stage.occs_inherit</field>
+            <field name="model">crm.stage</field>
+            <field name="inherit_id" ref="crm.crm_stage_form"/>
+            <field eval="1" name="priority"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//sheet" position="inside">
+                        <notebook name="requirement_stage" >
+                            <page string="Informations supplementaires">
+                                <field name="stage_requirement_ids" >
+                                    <tree editable="bottom">
+                                        <field name="name" />
+                                        <field name="description" />
+                                        <field name="is_required" />
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </xpath>
+                    <xpath expr="//sheet/field[@name='requirements']" position="after">
+                        <separator string="Etapes suivantes"/>
+                        <group>
+                            <group>
+                                <field name="next_stage_id" />
+                            </group>
+                        </group>
+                    </xpath>
+                </data>
+
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="cr_lead_occs_view">
+            <field name="name">crm.lead.occs_inherit</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+            <field eval="1" name="priority"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//sheet/group" position="inside">
+                        <group string="Informations OCCS" name="occs_custom">
+                            <field name="deposit_required" />
+                        </group>
+                    </xpath>
+                    <xpath expr="//header" position="inside">
+                        <button string="Nouvelle cotation" name="action_generate_sale_quotations_new" type="object"
+                                class="oe_highlight" data-hotkey="q" title="Creer une nouvelle cotation"
+                                invisible="type == 'lead' or probability == 0 and not active"/>
+                    </xpath>
+                    <button name="action_schedule_meeting" position="after">
+                        <button class="oe_stat_button" type="object" invisible="invoice_count == 0 or type == 'lead'" name="action_view_invoice" icon="fa-usd">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="invoice_amount_total" widget="monetary" options="{'currency_field': 'company_currency'}"/></span>
+                                <span class="o_stat_text"> Factures</span>
+                                <field name="invoice_count" invisible="1"/>
+                            </div>
+                        </button>
+                    </button>
+                    <xpath expr="//notebook" position="inside">
+                        <page string="Documents">
+                            <field name="requirement_ids" invisible="1">
+                                <tree>
+                                    <field name="name" readonly="1"/>
+                                    <field name="description" readonly="1"/>
+                                    <field name="is_required" readonly="1"/>
+                                    <field name="stage_id" />
+                                    <field name="is_completed" />
+                                </tree>
+                            </field>
+                            <group>
+                                <group string="Documents requis">
+                                    <field name="technical_offer" />
+                                    <field name="ebitda_file" />
+                                </group>
+                                <group string="Autres informations">
+                                    <field name="invoice_checking" />
+                                    <field name="sale_bc_chacking" />
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Produits a facturer">
+                            <field name="sale_line_ids">
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="product_uom_quantity"/>
+                                    <field name="product_uom"/>
+                                    <field name="price_unit"/>
+                                    <field name="tax_id" widget="many2many_tags"/>
+                                    <field name="product_uom_category_id" invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+    </data>
+</odoo>

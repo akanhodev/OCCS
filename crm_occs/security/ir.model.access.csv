@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_crm_stage_requirement_all_user,crm.stage.requirement all users,model_crm_stage_requirement,,1,1,1,1
+access_legal_status_all_user,legal.status all_user,model_legal_status,,1,1,1,1
+access_res_segmentation_all_user,res.segmentation all_user,model_res_segmentation,,1,1,1,1
+access_crm_stage_requirement_all_user,crm.stage.requirement all_user,model_crm_stage_requirement,,1,1,1,1
+access_crm_lead_requirement_all_user,crm.lead.requirement all_user,model_crm_lead_requirement,,1,1,1,0
+access_crm_lead_sale_line,access_crm.lead.sale_line,model_crm_lead_sale_line,base.group_user,1,1,1,1
+access_sale_order_margin_validation,access_sale.order.margin_validation,model_sale_order_margin_validation,base.group_user,1,1,1,1
+access_sale_order_rejection_wizard_all_users,access_sale.order.rejection.wizard all_user,model_sale_order_rejection_wizard,base.group_user,1,1,1,1

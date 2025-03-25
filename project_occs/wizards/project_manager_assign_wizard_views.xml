@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_project_manager_assign_wizard_form" model="ir.ui.view">
+        <field name="name">project.manager.assign.wizard.form</field>
+        <field name="model">project.manager.assign.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Affectation du chef de projet">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="1"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </group>
+                        <group>
+                            <field name="assignment_date" />
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes" placeholder="Notes additionnelles..."/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_assign_manager"
+                            string="Affecter"
+                            type="object"
+                            class="btn-primary"
+                            data-hotkey="q"/>
+                    <button special="cancel"
+                            string="Annuler"
+                            class="btn-secondary"
+                            data-hotkey="z"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action du wizard -->
+    <record id="action_project_manager_assign_wizard" model="ir.actions.act_window">
+        <field name="name">Affecter un chef de projet</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">project.manager.assign.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="project.model_project_project"/>
+        <field name="binding_view_types">form</field>
+    </record>
+</odoo>

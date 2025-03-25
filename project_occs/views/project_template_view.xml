@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <!--  Menu  -->
+    <menuitem id="project_project_template_main_menu" name="Template des Projets" parent="project.menu_project_config"/>
+
+
+    <!-- Tree view for project.task.template -->
+    <record id="project_project_task_template_view_tree" model="ir.ui.view">
+        <field name="name">project.project.task_template.view.tree</field>
+        <field name="model">project.project.task_template</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="stage_id" />
+                <field name="description" />
+            </tree>
+        </field>
+    </record>
+    <!-- Form view for project.task.template -->
+    <record id="project_project_task_template_view_form" model="ir.ui.view">
+        <field name="name">project.project.task_template.view.form</field>
+        <field name="model">project.project.task_template</field>
+        <field name="arch" type="xml">
+            <form>telnet
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="stage_id" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description" />
+                        </page>
+                        <page string="Check List">
+                            <field name="template_task_list_ids">
+                                <tree >
+                                    <field name="sequence" />
+                                    <field name="name" />
+                                    <field name="description" />
+                                    <field name="should_be_reset" />
+                                </tree>
+                                <form >
+                                    <sheet>
+                                        <group>
+                                            <group>
+                                                <field name="sequence" />
+                                                <field name="name" />
+                                            </group>
+                                            <group>
+                                                <field name="description" />
+                                                <field name="should_be_reset" />
+                                            </group>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!-- Action window for project.task.template -->
+    <record id="project_project_template_task_action" model="ir.actions.act_window">
+        <field name="name">Project Template's Task</field>
+        <field name="res_model">project.project.task_template</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="project_project_template_task_menu" action="project_project_template_task_action"
+                  parent="project_project_template_main_menu"/>
+</odoo>

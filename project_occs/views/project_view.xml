@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <!-- Inherits simplified project.project form view to add fields -->
+    <record id="project_project_view_form_simplified" model="ir.ui.view" >
+        <field name="name">project.project.view.form.inherit.project.tasks.from.templates</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_project_view_form_simplified"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="saler_user_id" />
+                <field name="date_recept" />
+<!--                <field name="partner_id" />-->
+            </xpath>
+        </field>
+    </record>
+
+    <record id="project_project_occs_view_form" model="ir.ui.view" >
+        <field name="name">project.project.occs_edit_form</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" type="object" name="action_view_invoice" icon="fa-usd">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="invoice_amount_total" widget="monetary" options="{'currency_field': 'company_currency'}"/></span>
+                        <span class="o_stat_text"> Factures</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="assignment_date" />
+            </xpath>
+            <xpath expr="//notebook" position="before">
+                <group>
+                    <group>
+                        <field name="sale_order_id" readonly="False"/>
+                        <field name="saler_user_id" />
+                        <field name="date_recept" />
+                        <field name="ca_sale" />
+                        <field name="sale_margin" />
+                    </group>
+                    <group>
+                        <field name="service_charge" />
+                        <field name="segmentation_id" />
+                        <field name="project_type_id" />
+                        <field name="segmentation_id" />
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="project_project_occs_view_form_simplified" model="ir.ui.view" >
+        <field name="name">project.project.occs_edit_form</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_project_view_form_simplified"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <group>
+                    <group>
+                        <!--<field name="partner_id" />-->
+                        <field name="saler_user_id" />
+                        <field name="date_recept" />
+                        <field name="ca_sale" />
+                        <field name="sale_margin" />
+                    </group>
+                    <group>
+                        <field name="service_charge" />
+                        <field name="segmentation_id" />
+                        <field name="project_type_id" />
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- Gestion des Etapes -->
+    <record id="project_project_stage_occs_tree_view" model="ir.ui.view" >
+        <field name="name">project.project.stage.occs_tree_view</field>
+        <field name="model">project.project.stage</field>
+        <field name="inherit_id" ref="project.project_project_stage_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="next_stage_id" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="project_task_occs_edit_form" model="ir.ui.view" >
+        <field name="name">project.task.occs_edit_form</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page string="CheckList" name="check_list">
+                    <field name="checklist_ids" >
+                        <tree editable="top">
+                            <field name="sequence" />
+                            <field name="name" />
+                            <field name="description" />
+                            <field name="is_done" />
+                        </tree>
+                    </field>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+
+    <record id="project_task_type_occs_edit_form" model="ir.ui.view" >
+        <field name="name">project.task.type.occs_edit_form</field>
+        <field name="model">project.task.type</field>
+        <field name="inherit_id" ref="project.task_type_edit"/>
+        <field name="arch" type="xml">
+            <field name="sequence" position="before">
+                <field name="is_default" />
+            </field>
+        </field>
+    </record>
+
+<!--    <record id="project_project_stage_occs_view_form" model="ir.ui.view" >-->
+<!--        <field name="name">project.project.stage.occs_form_view</field>-->
+<!--        <field name="model">project.project.stage</field>-->
+<!--        <field name="inherit_id" ref="project.project_project_stage_view_form"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="//form" position="inside">-->
+<!--                <notebook>-->
+<!--                    <page string="Taches" name="task_template">-->
+<!--                        <field name="template_task_ids"/>-->
+<!--                    </page>-->
+<!--                </notebook>-->
+<!--            </xpath>-->
+<!--        </field>-->
+<!--    </record>-->
+
+<!--    <record id="project_project_stage_occs_view_form" model="ir.ui.view">-->
+<!--        <field name="name">project.project.stage.view.form.inherit.project_occs</field>-->
+<!--        <field name="model">project.project.stage</field>-->
+<!--        <field name="inherit_id" ref="project.project_project_stage_view_form"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="//sheet/group" position="after">-->
+<!--                <notebook>-->
+<!--                    <page string="Taches" name="task_template">-->
+<!--                        <field name="template_task_ids"/>-->
+<!--                    </page>-->
+<!--                </notebook>-->
+<!--            </xpath>-->
+<!--        </field>-->
+<!--    </record>-->
+
+
+
+</odoo>

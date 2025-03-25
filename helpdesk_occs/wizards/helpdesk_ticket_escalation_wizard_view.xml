@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- views/helpdesk_ticket_escalation_wizard_view.xml -->
+        <record id="view_helpdesk_ticket_escalation_wizard_form" model="ir.ui.view">
+            <field name="name">helpdesk.ticket.escalation.wizard.form</field>
+            <field name="model">helpdesk.ticket.escalation.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Escalader le ticket">
+                    <group>
+                        <field name="ticket_id" readonly="1"/>
+                        <field name="team_id"/>
+                        <field name="reason"/>
+                    </group>
+                    <footer>
+                        <button name="action_escalate"
+                                string="Escalader"
+                                type="object"
+                                class="btn-primary"/>
+                        <button special="cancel"
+                                string="Annuler"
+                                class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

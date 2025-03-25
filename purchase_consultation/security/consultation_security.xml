@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Groupes de sécurité -->
+        <record id="purchase_consultation.group_consultation_user" model="res.groups">
+            <field name="name">Consultation de Prix / Utilisateur</field>
+            <field name="category_id" ref="base.module_category_inventory_purchase"/>
+        </record>
+
+        <record id="purchase_consultation.group_consultation_manager" model="res.groups">
+            <field name="name">Consultation de Prix / Responsable</field>
+            <field name="category_id" ref="base.module_category_inventory_purchase"/>
+            <field name="implied_ids" eval="[(4, ref('group_consultation_user'))]"/>
+        </record>
+    </data>
+</odoo>

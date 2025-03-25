@@ -1,0 +1,167 @@
+#-*- coding:utf-8 -*-
+
+import logging
+
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError, UserError
+
+_logger = logging.getLogger(__name__)
+
+
+class ProjectProject(models.Model):
+    _name = "project.project.type"
+    _description = "Project type managment"
+
+    name = fields.Char("Libelle", required=True)
+    description = fields.Text("Description", required=False)
+
+
+class ProjectTaskType(models.Model):
+    _inherit="project.task.type"
+
+    is_default = fields.Boolean("Etape par default", default=False)
+
+
+class ProjectProject(models.Model):
+    _inherit = "project.project"
+
+    saler_user_id = fields.Many2one("res.users", "commercial(e)", required=False)
+    sale_order_id = fields.Many2one("sale.order","Commande client Associee", required=False)
+    date_recept = fields.Date("Date de reception", required=False)
+    partner_id = fields.Many2one("res.partner", "Client", required=False)
+    reference = fields.Char("REF", required=True, default="New")
+    ca_sale = fields.Float("CA HT", required=True)
+    sale_margin = fields.Float("EBITDA", required=True)
+    service_charge = fields.Float("Charge HT", required=True)
+    segmentation_id = fields.Many2one("res.segmentation", "Segmentation", required=True)
+    project_type_id = fields.Many2one("project.project.type", "Type de projet", required=False)
+    currency_id = fields.Many2one(
+        comodel_name='res.currency',
+        compute='_compute_currency_id',
+        store=True,
+        precompute=True,
+        ondelete='restrict'
+    )
+    invoice_amount_total = fields.Float(compute='_get_invoiced', string="Somme des factures",
+                                           help="Montant HT confirmes")
+    invoice_count = fields.Integer(string="Invoice Count", compute='_get_invoiced')
+    invoice_ids = fields.Many2many(comodel_name='account.move', string="Invoices", compute='_get_invoiced',
+                                   copy=False)
+    assignment_date = fields.Date("Date d'affectation", required=False)
+    consultation_prix_ids = fields.One2many("consultation.prix", "project_id", "Les consultations de prix")
+
+    def _compute_currency_id(self):
+        for res in self:
+            res.currency_id = res.sale_order_id.pricelist_id.currency_id or res.sale_order_id.company_id.currency_id or self.env.company.currency_id
+
+
+    @api.depends('sale_order_id')
+    def _get_invoiced(self):
+        # The invoice_ids are obtained thanks to the invoice lines of the SO
+        # lines, and we also search for possible refunds created directly from
+        # existing invoices. This is necessary since such a refund is not
+        # directly linked to the SO.
+        for res in self:
+            company_currency = res.sale_order_id.currency_id or self.env.company.currency_id
+            invoices = res.sale_order_id.order_line.invoice_lines.move_id.filtered(
+                lambda r: r.move_type in ('out_invoice', 'out_refund'))
+            res.invoice_amount_total = sum(
+                inv.currency_id._convert(
+                    inv.amount_untaxed, company_currency, inv.company_id, fields.Date.today()
+                )
+                for inv in invoices
+            )
+            res.invoice_ids = invoices
+            res.invoice_count = len(invoices) if invoices else 0
+
+    def action_view_invoice(self):
+        self.ensure_one()
+        return True
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if 'company_id' in vals:
+                self = self.with_company(vals['company_id'])
+            if vals.get('name', _("New")) == _("New"):
+                seq_date = fields.Datetime.context_timestamp(
+                    self, fields.Datetime.to_datetime(vals['date_recept'])
+                ) if 'date_recept' in vals else None
+                vals['name'] = self.env['ir.sequence'].next_by_code(
+                    'project.project', sequence_date=seq_date) or _("New")
+        return super().create(vals_list)
+
+    def _create_task_with_stage(self, item, stage, parent=False):
+        """Creates a new project task with stage for the given item and attaches it to
+        the current project.
+        Args:
+            item (models.Model): project task
+            parent (int): id of parent project task
+        """
+        task_state = self.env["project.task.type"].search([('is_default', '=', True)], limit=1)
+        _logger.warning(task_state.name)
+        checklists = []
+        task = self.env['project.task'].sudo().create({
+            'project_id': self.id,
+            'name': item.name,
+            # 'parent_id': parent,
+            'stage_id': task_state.id,
+            'description': item.description,
+            'state': '01_in_progress'
+            # 'checklist_ids': checklists
+        })
+        if task:
+            if item.template_task_list_ids:
+                for chkl in item.template_task_list_ids:
+                    self.env['project.task.checklist'].sudo().create({
+                        'sequence': chkl.sequence,
+                        'name': chkl.name,
+                        'description': chkl.description,
+                        'task_id': task.id
+                    })
+
+    def write(self, vals):
+        stage_id = vals.get('stage_id')
+        if stage_id:
+            _logger.warning(vals.get('stage_id'))
+            self.get_task_stage(vals.get('stage_id'))
+        return super(ProjectProject, self).write(vals)
+
+    def get_task_stage(self, stage_id):
+        tsakt_obj = self.env["project.project.task_template"]
+        _logger.warning("Stage change")
+        for res in self:
+            task_templates = tsakt_obj.search([('stage_id', '=', stage_id)])
+            _logger.warning(task_templates)
+            if task_templates:
+                for temp in task_templates:
+                    self._create_task_with_stage(temp, stage_id )
+
+
+class ProjectStage(models.Model):
+    _inherit = "project.project.stage"
+
+    next_stage_id =  fields.Many2one("project.project.stage", "Etape suivante", required=False)
+    template_task_ids = fields.One2many("project.project.task_template", "stage_id", "Les Taches liees aux etapes")
+
+
+class ProjectTask(models.Model):
+    _inherit="project.task"
+
+    checklist_ids = fields.One2many("project.task.checklist", "task_id", "CheckLists")
+
+
+class ProjectTaskCheckList(models.Model):
+    _name = "project.task.checklist"
+    _description = "CheckList des taches"
+
+    name = fields.Char(string="Que faut-il faire à ce stade ?", required=True)
+    description = fields.Text(string="Notes")
+    task_id = fields.Many2one("project.task", string="Étape CRM", required=True)
+    should_be_reset = fields.Boolean(
+        string="Non enregistré",
+        help="Si cette case est cochée à chaque fois qu'une opportunité est réinitialisée à cette étape, \
+            ce point de contrôle doit être confirmé, qu'il ait été confirmé auparavant ou non.",
+    )
+    is_done = fields.Boolean("Traiter", default=False)
+    sequence = fields.Integer(string="Sequence")

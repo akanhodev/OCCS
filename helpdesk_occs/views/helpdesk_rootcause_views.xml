@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View -->
+    <record id="view_helpdesk_rootcause_form" model="ir.ui.view">
+        <field name="name">helpdesk.rootcause.form</field>
+        <field name="model">helpdesk.rootcause</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Nom de la cause racine"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <field name="sequence"/>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_helpdesk_rootcause_tree" model="ir.ui.view">
+        <field name="name">helpdesk.rootcause.tree</field>
+        <field name="model">helpdesk.rootcause</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_helpdesk_rootcause_search" model="ir.ui.view">
+        <field name="name">helpdesk.rootcause.search</field>
+        <field name="model">helpdesk.rootcause</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter string="Archivé" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_helpdesk_rootcause" model="ir.actions.act_window">
+        <field name="name">Causes racines</field>
+        <field name="res_model">helpdesk.rootcause</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre première cause racine !
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_helpdesk_rootcause"
+              name="Causes racines"
+              parent="helpdesk.helpdesk_menu_config"
+              action="action_helpdesk_rootcause"
+              sequence="20"/>
+</odoo>

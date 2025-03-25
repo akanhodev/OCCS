@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue form -->
+    <record id="view_helpdesk_ticket_escalation_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.escalation.form</field>
+        <field name="model">helpdesk.ticket.escalation</field>
+        <field name="arch" type="xml">
+            <form string="Historique d'escalade" create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="ticket_id"/>
+                            <field name="create_date"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="from_team_id"/>
+                            <field name="to_team_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Raison de l'escalade" name="reason">
+                            <field name="reason" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vue tree -->
+    <record id="view_helpdesk_ticket_escalation_tree" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.escalation.tree</field>
+        <field name="model">helpdesk.ticket.escalation</field>
+        <field name="arch" type="xml">
+            <tree string="Historique des escalades"
+                  decoration-info="create_date &gt;= current_date"
+                  create="0" edit="0">
+                <field name="create_date"/>
+                <field name="ticket_id"/>
+                <field name="from_team_id"/>
+                <field name="to_team_id"/>
+                <field name="user_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vue search -->
+    <record id="view_helpdesk_ticket_escalation_search" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.escalation.search</field>
+        <field name="model">helpdesk.ticket.escalation</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher dans l'historique des escalades">
+                <field name="ticket_id"/>
+                <field name="from_team_id"/>
+                <field name="to_team_id"/>
+                <field name="user_id"/>
+                <separator/>
+                <filter string="Mes escalades"
+                        name="my_escalations"
+                        domain="[('user_id', '=', uid)]"/>
+                <filter string="Aujourd'hui"
+                        name="today"
+                        domain="[('create_date', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
+                <separator/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="Ticket" name="group_by_ticket" context="{'group_by': 'ticket_id'}"/>
+                    <filter string="Équipe source" name="group_by_from_team" context="{'group_by': 'from_team_id'}"/>
+                    <filter string="Équipe cible" name="group_by_to_team" context="{'group_by': 'to_team_id'}"/>
+                    <filter string="Utilisateur" name="group_by_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Date" name="group_by_date" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Vue calendar -->
+    <record id="view_helpdesk_ticket_escalation_calendar" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.escalation.calendar</field>
+        <field name="model">helpdesk.ticket.escalation</field>
+        <field name="arch" type="xml">
+            <calendar string="Escalades"
+                      date_start="create_date"
+                      color="to_team_id">
+                <field name="ticket_id"/>
+                <field name="from_team_id"/>
+                <field name="to_team_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- Vue pivot -->
+    <record id="view_helpdesk_ticket_escalation_pivot" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.escalation.pivot</field>
+        <field name="model">helpdesk.ticket.escalation</field>
+        <field name="arch" type="xml">
+            <pivot string="Analyse des escalades">
+                <field name="create_date" type="row"/>
+                <field name="to_team_id" type="col"/>
+                <field name="ticket_id" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_helpdesk_ticket_escalation" model="ir.actions.act_window">
+        <field name="name">Historique des escalades</field>
+        <field name="res_model">helpdesk.ticket.escalation</field>
+        <field name="view_mode">tree,form,calendar,pivot</field>
+        <field name="context">{'search_default_today': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucun historique d'escalade trouvé
+            </p>
+            <p>
+                L'historique des escalades est automatiquement créé lorsque vous escaladez un ticket à une autre équipe.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item -->
+    <menuitem id="menu_helpdesk_ticket_escalation"
+              name="Historique des escalades"
+              parent="helpdesk.helpdesk_ticket_report_menu_main"
+              action="action_helpdesk_ticket_escalation"
+              sequence="30"/>
+
+    <!-- Vue kanban pour les escalades -->
+    <record id="view_helpdesk_ticket_escalation_kanban" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.escalation.kanban</field>
+        <field name="model">helpdesk.ticket.escalation</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="0">
+                <field name="ticket_id"/>
+                <field name="from_team_id"/>
+                <field name="to_team_id"/>
+                <field name="user_id"/>
+                <field name="create_date"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_card oe_kanban_global_click">
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>
+                                        <field name="ticket_id"/>
+                                    </strong>
+                                </div>
+                                <div class="col-6 text-right">
+                                    <span class="text-muted">
+                                        <field name="create_date"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    <span>De: </span>
+                                    <field name="from_team_id"/>
+                                </div>
+                                <div class="col-6">
+                                    <span>À: </span>
+                                    <field name="to_team_id"/>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 text-muted">
+                                    <span>Par: </span>
+                                    <field name="user_id"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Mise à jour de l'action pour inclure la vue kanban -->
+    <record id="action_helpdesk_ticket_escalation" model="ir.actions.act_window">
+        <field name="view_mode">tree,kanban,form,calendar,pivot</field>
+    </record>
+
+</odoo>

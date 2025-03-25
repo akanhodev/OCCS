@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+       <record id="domaine_business_form_view" model="ir.ui.view">
+            <field name="name">domaine.business.form</field>
+            <field name="model">domaine.business</field>
+            <field name="arch" type="xml">
+                <form string="Domaines">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Title"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" />
+                        </group>
+                    </group>
+                </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="domaine_business_tree_view" model="ir.ui.view">
+            <field name="name">domaine.business.tree</field>
+            <field name="model">domaine.business</field>
+            <field name="arch" type="xml">
+                <tree string="ModelTitle">
+                    <field name="name"/>
+                    <field name="code"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="domaine_bussiness_act_window" model="ir.actions.act_window">
+            <field name="name">Domaines Business</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">domaine.business</field>
+            <field name="view_mode">tree,form</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">
+                    There is no examples click here to add new ModelTitle.
+                </p>
+            </field>
+        </record>
+
+        <menuitem name="Domaine" id="domaine_menu_id" parent="purchase.menu_purchase_config" action="domaine_bussiness_act_window"/>
+
+    </data>
+</odoo>

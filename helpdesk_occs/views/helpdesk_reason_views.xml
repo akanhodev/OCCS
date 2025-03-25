@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue form pour les motifs -->
+    <record id="view_helpdesk_reason_form" model="ir.ui.view">
+        <field name="name">helpdesk.reason.form</field>
+        <field name="model">helpdesk.reason</field>
+        <field name="arch" type="xml">
+            <form string="Motif SAV">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Nom du motif"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="service_id"/>
+                            <field name="sequence"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="category" />
+                        </group>
+                        <group>
+                            <field name="team_id"/>
+                            <field name="partent_id" />
+                            <field name="gravity" />
+                            <field name="complexity" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Décrivez le motif..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vue tree pour les motifs -->
+    <record id="view_helpdesk_reason_tree" model="ir.ui.view">
+        <field name="name">helpdesk.reason.tree</field>
+        <field name="model">helpdesk.reason</field>
+        <field name="arch" type="xml">
+            <tree string="Motifs SAV" decoration-muted="not active" decoration-danger="priority == '3'" decoration-warning="priority == '2'">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="service_id"/>
+                <field name="team_id"/>
+                <field name="priority" widget="priority"/>
+                <field name="active" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vue search pour les motifs -->
+    <record id="view_helpdesk_reason_search" model="ir.ui.view">
+        <field name="name">helpdesk.reason.search</field>
+        <field name="model">helpdesk.reason</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un motif">
+                <field name="name"/>
+                <field name="service_id"/>
+                <field name="team_id"/>
+                <separator/>
+                <filter string="Haute priorité" name="high_priority" domain="[('priority', 'in', ['2', '3'])]"/>
+                <filter string="Priorité normale" name="normal_priority" domain="[('priority', 'in', ['0', '1'])]"/>
+                <filter string="Archivé" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="Service" name="service" context="{'group_by': 'service_id'}"/>
+                    <filter string="Équipe" name="team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Priorité" name="priority" context="{'group_by': 'priority'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Vue kanban pour les motifs -->
+    <record id="view_helpdesk_reason_kanban" model="ir.ui.view">
+        <field name="name">helpdesk.reason.kanban</field>
+        <field name="model">helpdesk.reason</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="service_id"/>
+                <field name="team_id"/>
+                <field name="priority"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click">
+                            <div class="row mb4">
+                                <div class="col-6">
+                                    <strong><field name="name"/></strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="float-right">
+                                        <field name="priority" widget="priority"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <span>Service: </span>
+                                    <field name="service_id"/>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <span>Équipe: </span>
+                                    <field name="team_id"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Action pour les motifs -->
+    <record id="action_helpdesk_reason" model="ir.actions.act_window">
+        <field name="name">Motifs SAV</field>
+        <field name="res_model">helpdesk.reason</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre premier motif SAV !
+            </p>
+            <p>
+                Les motifs permettent de classifier précisément les demandes SAV par service.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu pour les motifs -->
+    <menuitem id="menu_helpdesk_reason"
+              name="Motifs"
+              parent="helpdesk.helpdesk_menu_config"
+              action="action_helpdesk_reason"
+              sequence="16"/>
+</odoo>

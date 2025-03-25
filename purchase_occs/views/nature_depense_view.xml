@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+       <record id="nature_depense_form_view" model="ir.ui.view">
+            <field name="name">nature.depense.form</field>
+            <field name="model">nature.depense</field>
+            <field name="arch" type="xml">
+                <form string="Natures de la dépense">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Title"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" />
+                        </group>
+                    </group>
+                </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="nature_depense_tree_view" model="ir.ui.view">
+            <field name="name">nature.depense.tree</field>
+            <field name="model">nature.depense</field>
+            <field name="arch" type="xml">
+                <tree string="Nature de la dépense">
+                    <field name="name"/>
+                    <field name="code"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="nature_depense_act_window" model="ir.actions.act_window">
+            <field name="name">Nature de la dépense</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">nature.depense</field>
+            <field name="view_mode">tree,form</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">
+                    There is no examples click here to add new ModelTitle.
+                </p>
+            </field>
+        </record>
+
+        <menuitem name="Nature des dépenses" id="nature_depense_menu_id"
+                  parent="purchase.menu_purchase_config"
+                  action="nature_depense_act_window"/>
+
+    </data>
+</odoo>

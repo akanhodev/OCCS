@@ -1,0 +1,26 @@
+{
+    'name': 'Gestion des Achats Avancée',
+    'version': '17.0.1.0.0',
+    'category': 'Purchase',
+    'summary': 'Extension du module achat avec validation multi-niveaux',
+    'description': """
+        Extension du module achat incluant :
+        - Validation avancée des fournisseurs
+        - Gestion des demandes d'achats
+        - Validation multi-niveaux des bons de commandes
+    """,
+    'author': 'BOX AFRICA',
+    'website': 'https://www.box.africa',
+    'depends': ['purchase', 'base', 'mail' , 'purchase_requisition'],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/domaine_view.xml',
+        'views/nature_depense_view.xml',
+        'views/product_category_view.xml',
+        'views/purchase_order_views.xml',
+        'views/purchase_requisition_view.xml',
+    ],
+    'installable': True,
+    'application': False,
+    'license': 'LGPL-3',
+}

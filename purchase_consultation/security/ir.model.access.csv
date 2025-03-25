@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_consultation_prix_user,consultation.prix.user,model_consultation_prix,group_consultation_user,1,1,1,0
+access_consultation_prix_manager,consultation.prix.manager,model_consultation_prix,group_consultation_manager,1,1,1,1
+access_consultation_prix_line_user,consultation.prix.line.user,model_consultation_prix_line,group_consultation_user,1,1,1,0
+access_consultation_prix_line_manager,consultation.prix.line.manager,model_consultation_prix_line,group_consultation_manager,1,1,1,1
+access_consultation_prix_devis_user,consultation.prix.devis.user,model_consultation_prix_devis,group_consultation_user,1,1,1,0
+access_consultation_prix_devis_manager,consultation.prix.devis.manager,model_consultation_prix_devis,group_consultation_manager,1,1,1,1

@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_project_project_task_template_user,project.project.task_template user,model_project_project_task_template,project.group_project_user,1,0,1,0
+access_project_project_task_template_manager,project.project.task_template manager,model_project_project_task_template,project.group_project_manager,1,1,1,1
+access_project_project_type_user,project.project.type user,model_project_project_type,project.group_project_user,1,0,1,0
+access_project_project_type_manager,project.project.type manager,model_project_project_type,project.group_project_manager,1,1,1,1
+access_project_template_task_check_list_user,project.template.task.check_list user,model_project_template_task_check_list,project.group_project_user,1,0,1,0
+access_project_template_task_check_list_manager,project.template.task.check_list manager,model_project_template_task_check_list,project.group_project_manager,1,1,1,1
+
+access_project_task_checklist_user,project.task_checklist user,model_project_task_checklist,project.group_project_user,1,0,1,0
+access_project_task_checklist_manager,project.task_checklist manager,model_project_task_checklist,project.group_project_manager,1,1,1,1
+
+access_project_manager_assign_wizard,access.project.manager.assign.wizard,model_project_manager_assign_wizard,project.group_project_manager,1,1,1,1
+
+
+
+

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Workflow pour res.partner -->
+        <record id="workflow_res_partner" model="workflow.model">
+            <field name="name">Validation des clients</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="state_field">state</field>
+        </record>
+
+        <!-- États -->
+        <record id="workflow_state_draft" model="workflow.state">
+            <field name="name">Brouillon</field>
+            <field name="code">draft</field>
+            <field name="workflow_id" ref="workflow_res_partner"/>
+            <field name="is_initial">True</field>
+        </record>
+
+        <record id="workflow_state_dg_approval" model="workflow.state">
+            <field name="name">Direction Générale</field>
+            <field name="code">dg_approval</field>
+            <field name="workflow_id" ref="workflow_res_partner"/>
+        </record>
+
+        <record id="workflow_client_approval" model="workflow.state">
+            <field name="name">Client</field>
+            <field name="code">client_approval</field>
+            <field name="workflow_id" ref="workflow_res_partner"/>
+            <field name="is_final">True</field>
+        </record>
+
+        <record id="workflow_state_dg_approval_2" model="workflow.state">
+            <field name="name">Direction Générale</field>
+            <field name="code">dg_approval_2</field>
+            <field name="workflow_id" ref="workflow_res_partner"/>
+        </record>
+
+        <record id="workflow_state_validated" model="workflow.state">
+            <field name="name">Validé</field>
+            <field name="code">validated</field>
+            <field name="workflow_id" ref="workflow_res_partner"/>
+            <field name="is_final">True</field>
+        </record>
+
+        <record id="workflow_state_rejected" model="workflow.state">
+            <field name="name">Rejeté</field>
+            <field name="code">rejected</field>
+            <field name="workflow_id" ref="workflow_res_partner"/>
+            <field name="is_final">True</field>
+        </record>
+
+        <!-- Transitions -->
+<!--        <record id="workflow_transition_submit" model="workflow.transition">-->
+<!--            <field name="name">Soumettre</field>-->
+<!--            <field name="workflow_id" ref="workflow_res_partner"/>-->
+<!--            <field name="from_state" ref="workflow_state_draft"/>-->
+<!--            <field name="to_state" ref="workflow_state_submitted"/>-->
+<!--            <field name="allowed_groups" eval="[(4, ref('group_workflow_user'))]"/>-->
+<!--        </record>-->
+
+<!--        <record id="workflow_transition_validate" model="workflow.transition">-->
+<!--            <field name="name">Direction générale</field>-->
+<!--            <field name="workflow_id" ref="workflow_res_partner"/>-->
+<!--            <field name="from_state" ref="workflow_state_submitted"/>-->
+<!--            <field name="to_state" ref="workflow_state_validated"/>-->
+<!--            <field name="allowed_groups" eval="[(4, ref('group_workflow_manager'))]"/>-->
+<!--        </record>-->
+
+<!--        <record id="workflow_transition_reject" model="workflow.transition">-->
+<!--            <field name="name">Rejeter</field>-->
+<!--            <field name="workflow_id" ref="workflow_res_partner"/>-->
+<!--            <field name="from_state" ref="workflow_state_submitted"/>-->
+<!--            <field name="to_state" ref="workflow_state_rejected"/>-->
+<!--            <field name="allowed_groups" eval="[(4, ref('group_workflow_manager'))]"/>-->
+<!--        </record>-->
+
+    </data>
+</odoo>

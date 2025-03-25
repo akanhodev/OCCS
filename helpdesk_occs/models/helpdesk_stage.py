@@ -1,0 +1,11 @@
+from odoo import fields, models
+
+
+class HelpdeskStage(models.Model):
+    _inherit = 'helpdesk.stage'
+
+    is_level2 = fields.Boolean(
+        string="Stage Niveau 2",
+        help="Cochez cette case si ce stage correspond au niveau 2 du support"
+    )
+    is_close = fields.Boolean("Est une étape de clôture")

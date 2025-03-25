@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- les sales orders -->
+        <record model="ir.ui.view" id="res_partner_occs_view">
+            <field name="name">res.partner.occs_inherit</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field eval="1" name="priority"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//field[@name='vat']" position="before">
+                        <field name="legal_status_id" invisible="not is_company" readonly="user_ids" required="is_company"/>
+                        <field name="segmentation_id" invisible="not is_company" readonly="user_ids" required="is_company"/>
+                    </xpath>
+                    <xpath expr="//field[@name='vat']" position="after">
+                        <field name="numero_rc" readonly="parent_id"/>
+                    </xpath>
+                    <field name="vat" position="attributes">
+                        <attribute name="string">Compte Contribuable</attribute>
+                    </field>
+                    <xpath expr="//group[@name='sale']" position="inside">
+                       <field name="deposit_required" />
+                    </xpath>
+                </data>
+
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="email_template_ticket_closed" model="mail.template">
+            <field name="name">Helpdesk: Notification de clôture de ticket</field>
+            <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+            <field name="subject">Ticket #${object.name} - Clôturé</field>
+            <field name="email_from">${object.company_id.email | safe}</field>
+            <field name="email_to">${object.partner_id.email | safe}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p>Bonjour ${object.partner_id.name},</p>
+                    <p>Votre ticket de support #${object.name} a été clôturé.</p>
+                    <p><strong>Sujet:</strong> ${object.name}</p>
+                    <p><strong>Description:</strong> ${object.description}</p>
+                    <p><strong>Résolution:</strong> ${object.resolution_details}</p>
+                    <br/>
+                    <p>Nous vous remercions de votre confiance.</p>
+                    <p>Cordialement,</p>
+                    <p>${object.company_id.name}</p>
+                </div>
+            </field>
+            <field name="lang">${object.partner_id.lang}</field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <record id="mail_template_ticket_level2_assignment" model="mail.template">
+            <field name="name">Helpdesk: Affectation Niveau 2</field>
+            <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+            <field name="subject">Nouveau ticket niveau 2 : ${object.name}</field>
+            <field name="email_from">${object.company_id.email or user.email_formatted|safe}</field>
+            <field name="partner_to">${ctx.get('team_member').partner_id.id}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p>Bonjour ${ctx.get('team_member').name},</p>
+                    <p>Un nouveau ticket a été affecté à votre équipe pour traitement niveau 2 :</p>
+                    <ul>
+                        <li>Numéro : ${object.name}</li>
+                        <li>Sujet : ${object.subject}</li>
+                        <li>Client : ${object.partner_id.name}</li>
+                        <li>Priorité : ${object.priority}</li>
+                        <li>Service : ${object.service_id.name or ''}</li>
+                    </ul>
+                    <p>Merci de prendre en charge ce ticket dans les meilleurs délais.</p>
+                    <br/>
+                    <p style="color: #888888;">
+                        Ceci est un message automatique envoyé par ${object.company_id.name}
+                    </p>
+                </div>
+            </field>
+        </record>
+
+    </data>
+</odoo>
