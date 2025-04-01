@@ -42,6 +42,11 @@
                             <field name="date_demande"/>
                         </group>
                         <group>
+                            <field name="nature_id" />
+                            <field name="domaine_id" />
+                            <field name="project_id" />
+                        </group>
+                        <group>
                             <field name="fournisseur_ids" widget="many2many_tags"
                                    readonly="state not in ('submitted', 'in_progress')"/>
                             <field name="nombre_fournisseurs"/>

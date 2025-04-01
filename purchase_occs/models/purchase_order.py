@@ -15,6 +15,11 @@ class PurchaseOrder(models.Model):
     ], string='État de validation', default='draft', tracking=True)
     flow_id = fields.Many2one('workflow.model', string='Flow', compute='_compute_flow_id')
     nature_id = fields.Many2one("nature.depense", "Type", required=True)
+    domaine_id = fields.Many2one('domaine.business', 'Domaine', required=True)
+    project_id = fields.Many2one('project.project', string='Projet', required=False)
+    observation = fields.Text("Observations")
+    date_validation = fields.Date("Date de validation")
+
 
     @api.depends('validation_state', 'amount_untaxed')
     def _compute_flow_id(self):

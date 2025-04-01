@@ -12,6 +12,8 @@
                     <xpath expr="//field[@name='vat']" position="before">
                         <field name="legal_status_id" invisible="not is_company" readonly="user_ids" required="is_company"/>
                         <field name="segmentation_id" invisible="not is_company" readonly="user_ids" required="is_company"/>
+                        <field name="regime_imposition_id" invisible="not is_company" readonly="user_ids" required="is_company"/>
+                        <field name="capital_social" invisible="not is_company" readonly="user_ids" required="is_company"/>
                     </xpath>
                     <xpath expr="//field[@name='vat']" position="after">
                         <field name="numero_rc" readonly="parent_id"/>

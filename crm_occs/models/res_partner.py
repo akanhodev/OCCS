@@ -21,6 +21,14 @@ class ResSegmentation(models.Model):
     description = fields.Text("Description")
 
 
+class ResRegimeImposition(models.Model):
+    _name = "res.regime.imposition"
+    _description = "Regime d'imposition"
+
+    name = fields.Char("Nom", required=True)
+    description = fields.Text("Description")
+
+
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
@@ -28,4 +36,6 @@ class ResPartner(models.Model):
     segmentation_id = fields.Many2one("res.segmentation", "Segmentation", required=False)
     numero_rc = fields.Char("Registre de commerce", required=False)
     deposit_required = fields.Boolean("Acompte obligatoire", default=True)
+    capital_social = fields.Float("Capital Social", required=True)
+    regime_imposition_id = fields.Many2one("res.regime.imposition", "Regime d'imposition", required=False)
 

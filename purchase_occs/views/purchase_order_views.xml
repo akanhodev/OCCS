@@ -10,7 +10,20 @@
             </field>
             <field name="partner_id" position="after">
                 <field name="flow_id" />
+                <field name="nature_id" />
+                <field name="domaine_id" />
+                <field name="project_id" />
             </field>
+            <xpath expr="//notebook" position="before">
+                <div>
+                    <label for="observation" />
+                    <field name="observation" />
+                </div>
+
+            </xpath>
+            <xpath expr="//field[@name='date_order']" position="after">
+                <field name="date_validation" />
+            </xpath>
         </field>
     </record>
 </odoo>

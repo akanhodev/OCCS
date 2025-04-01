@@ -26,7 +26,8 @@
     'data': [
         "security/ir_group.xml",
         "security/ir.model.access.csv",
-        # "views/company_view.xml",
+        "views/company_view.xml",
+        "views/res_users_views.xml",
         "wizards/sale_order_reject_wizard_view.xml",
         "views/sale_view.xml",
         "views/partner_view.xml",

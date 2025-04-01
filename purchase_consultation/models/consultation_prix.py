@@ -83,6 +83,9 @@ class ConsultationPrix(models.Model):
         compute='_compute_nombre_fournisseurs',
         store=True
     )
+    nature_id = fields.Many2one("nature.depense", "Type", required=True)
+    domaine_id = fields.Many2one('domaine.business', 'Domaine', required=True)
+    project_id = fields.Many2one('project.project', string='Projet', required=False)
 
     @api.depends('fournisseur_ids')
     def _compute_nombre_fournisseurs(self):

@@ -19,6 +19,7 @@
         'views/product_category_view.xml',
         'views/purchase_order_views.xml',
         'views/purchase_requisition_view.xml',
+        'views/res_compnay_view.xml',
     ],
     'installable': True,
     'application': False,
