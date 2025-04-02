@@ -20,6 +20,7 @@
         'views/purchase_order_views.xml',
         'views/purchase_requisition_view.xml',
         'views/res_compnay_view.xml',
+        'views/res_partner_views.xml',
     ],
     'installable': True,
     'application': False,
