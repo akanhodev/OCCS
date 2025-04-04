@@ -55,8 +55,8 @@ class CRMLead(models.Model):
     ebitda_file = fields.Binary("EBITDA", attachment=True)
     deposit_required = fields.Boolean("Acompte obligatoire", default=True)
     project_conditon_generate = fields.Boolean("Verification des conditions de generation de projet", compute="_check_project_generation")
-    invoice_checking = fields.Boolean("Facturation OK", default=False, compute="_check_project_generation")
-    sale_bc_chacking = fields.Boolean("BC client OK", default=False, compute="_check_project_generation")
+    invoice_checking = fields.Boolean("Facturation OK", default=False)
+    sale_bc_chacking = fields.Boolean("BC client OK", default=False)
     sale_line_ids = fields.One2many("crm.lead.sale_line", "lead_id", "Lines a facturer")
     invoice_amount_total = fields.Monetary(compute='_get_invoiced', string="Somme des factures",
                                         help="Montant HT confirmes", currency_field='company_currency')
