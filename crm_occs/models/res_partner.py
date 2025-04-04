@@ -39,3 +39,6 @@ class ResPartner(models.Model):
     capital_social = fields.Float("Capital Social", required=True)
     regime_imposition_id = fields.Many2one("res.regime.imposition", "Regime d'imposition", required=False)
 
+    _sql_constraints = [('name_unique', 'unique(company_type, vat, numero_rc, company_id)', 'Le Compte contribuale et Registre de commerce doivent être uniques.')]
+
+

@@ -16,7 +16,6 @@
                     <label for="observation" />
                     <field name="observation" />
                 </div>
-
             </xpath>
             <xpath expr="//field[@name='date_order']" position="after">
                 <field name="date_validation" />
