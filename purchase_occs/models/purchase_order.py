@@ -1,5 +1,8 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
+from odoo.exceptions import ValidationError, UserError
+
+import logging
+_logger = logging.getLogger(__name__)
 
 
 class PurchaseOrder(models.Model):
@@ -11,18 +14,34 @@ class PurchaseOrder(models.Model):
         ('president', 'En attente Président de filiale'),
         ('rejected', 'Rejeté')
     ], string='État de validation', default='draft', tracking=True)
-    flow_id = fields.Many2one('workflow.model', string='Flow', compute='_compute_flow_id')
+    flow_id = fields.Many2one('workflow.model', string='Flow', compute='_get_workflow_validation')
     nature_id = fields.Many2one("nature.depense", "Type", required=True)
     domaine_id = fields.Many2one('domaine.business', 'Domaine', required=True)
     project_id = fields.Many2one('project.project', string='Projet', required=False)
     observation = fields.Text("Observations")
     date_validation = fields.Date("Date de validation")
+    final_state = fields.Boolean("Etat final", default=False)
 
     def _get_workflow_validation(self):
         wrkflw_obj = self.env['workflow.model']
         for res in self:
-            workflow = wrkflw_obj.search([('model_id.model', '=', self._name), ('active', '=', True),
+            workflow = wrkflw_obj.search([('model_name', '=', self._name), ('active', '=', True),
                                           ('minimum_amount', '<=', res.amount_untaxed),
                                           ('maximum_amount', '>=', res.amount_untaxed)])
             res.flow_id = workflow
+
+    def submit_to_validate(self):
+        for res in self:
+            _logger.warning(res.state)
+            transition = res.flow_id.get_transition(res.flow_id, res.state)
+            if transition:
+                if transition.to_state.is_final:
+                    res.button_confirm()
+                res.state = transition.to_state.code
+                res.final_state =  transition.to_state.is_final
+                if transition:
+                    for template in transition.mail_template_ids:
+                        res._manage_notification(template)
+            else:
+                raise ValidationError("Aucune transition disponible")
 

@@ -17,6 +17,7 @@
         'views/domaine_view.xml',
         'views/nature_depense_view.xml',
         'views/product_category_view.xml',
+        "wizards/purchase_order_reject_wizard_view.xml",
         'views/purchase_order_views.xml',
         'views/purchase_requisition_view.xml',
         'views/res_compnay_view.xml',

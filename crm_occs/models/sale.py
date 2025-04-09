@@ -51,6 +51,7 @@ class SaleOrder(models.Model):
 
     title_sale = fields.Char("Titre", required=False)
     other_expenses = fields.Monetary(string="Autres depenses", store=True, tracking=5)
+    expense_indirect = fields.Monetary(string="Charges indirectes", store=True, tracking=5)
     state = fields.Selection(selection_add=[('expert', "En attente de validation Expert(e)"),
                                             ('manager', "En attente de validation Manager"),
                                             ('director_operation', "En attente de validation Directeur(trie) Opérations"),
@@ -81,11 +82,11 @@ class SaleOrder(models.Model):
         _logger.warning(vals)
         return super(SaleOrder, self).write(vals)
 
-    @api.depends('order_line.margin', 'amount_untaxed', 'other_expenses')
+    @api.depends('order_line.margin', 'amount_untaxed', 'other_expenses', 'expense_indirect')
     def _compute_margin(self):
         if not all(self._ids):
             for order in self:
-                order.margin = sum(order.order_line.mapped('margin')) - order.other_expenses
+                order.margin = sum(order.order_line.mapped('margin')) - (order.other_expenses + order.expense_indirect)
                 order.margin_percent = order.amount_untaxed and order.margin / order.amount_untaxed
         else:
             # On batch records recomputation (e.g. at install), compute the margins
@@ -99,7 +100,7 @@ class SaleOrder(models.Model):
             mapped_data = {order.id: margin for order, margin in grouped_order_lines_data}
             _logger.warning(mapped_data)
             for order in self:
-                order.margin = mapped_data.get(order.id, 0.0) - order.other_expenses
+                order.margin = mapped_data.get(order.id, 0.0) - (order.other_expenses + order.expense_indirect)
                 order.margin_percent = order.amount_untaxed and order.margin / order.amount_untaxed
 
     def has_check_access_rights(self, stage_groups):

@@ -120,6 +120,7 @@
                 <data>
                     <xpath expr="//field[@name='tax_totals']" position="after">
                         <field name="other_expenses" />
+                        <field name="expense_indirect" />
                     </xpath>
                 </data>
             </field>

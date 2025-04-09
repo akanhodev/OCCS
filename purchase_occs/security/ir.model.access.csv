@@ -1,3 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_domaine_business_all_users,domaine_business all_user,model_domaine_business,base.group_user,1,1,1,1
 access_nature_depense_all_users,nature.depense all_user,model_nature_depense,base.group_user,1,1,1,1
+access_purchase_order_rejection_wizard,access_purchase.order.rejection.wizard,model_purchase_order_rejection_wizard,base.group_user,1,1,1,1

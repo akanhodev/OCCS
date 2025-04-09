@@ -83,7 +83,7 @@
                                 </group>
                             </group>
                         </page>
-                        <page string="Produits a facturer">
+                        <page string="Produits à facturer">
                             <field name="sale_line_ids">
                                 <tree editable="bottom">
                                     <field name="product_id"/>
