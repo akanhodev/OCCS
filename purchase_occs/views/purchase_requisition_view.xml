@@ -7,6 +7,15 @@
             <field name="model">purchase.requisition</field>
             <field name="inherit_id" ref="purchase_requisition.view_purchase_requisition_form"/>
             <field name="arch" type="xml">
+                <!--
+                <button name="%(action_purchase_requisition_to_so)d" position="replace">
+                    <button name="%(action_purchase_requisition_to_so)d" type="action"
+                    string="Nouvelle cotation"
+                    context="{'default_currency_id': currency_id, 'default_user_id': user_id,
+                   }"
+                    invisible="state != 'open'"/>
+                </button>
+                -->
                 <xpath expr="//field[@name='origin']" position="before">
                     <field name="project_id" />
                 </xpath>

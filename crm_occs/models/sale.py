@@ -8,21 +8,6 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
-# class SaleStages(models.Model):
-#     _name = 'sale.stages'
-#     _description = "Sale Stages"
-#     _order = 'sequence ASC'
-#     _rec_name = 'name'
-#
-#     name = fields.Char("Nom", required=True, translate=True)
-#     sequence = fields.Integer(string="Séquence")
-#     state = fields.Selection([('manager', "Manager"),
-#                       ('senior', "Manager senior"), ('director', "Directeur Commercial")],
-#                      default="draft", string="Statut")
-#     stage_ids = fields.One2many("sale.stage.stage", "stage_id", "Les Etapes", required=False,
-#            ondelete='set Null')
-#
-#
 class SaleOrderMarginValidation(models.Model):
     _name = "sale.order.margin_validation"
     _description = "Validation according the margin"
@@ -65,13 +50,24 @@ class SaleOrder(models.Model):
     segmentation_id = fields.Many2one("res.segmentation", "Segmentation", related="partner_id.segmentation_id")
     flow_id = fields.Many2one("workflow.model", "Workflow", required=False, compute="_get_workflow_validation")
     final_state = fields.Boolean("Etat final", default=False)
+    garantie = fields.Char("Garantie")
+    delai_livraison = fields.Char("Delai de livraison")
 
     def _get_workflow_validation(self):
         wrkflw_obj = self.env['workflow.model']
         for res in self:
+            amount_ht = res.amount_untaxed
+            if res.pricelist_id.currency_id:
+                if res.pricelist_id.currency_id != res.company_id.currency_id:
+                    amount_ht = res.company_id.currency_id._convert(
+                        max(amount_ht, 0),
+                        self.company_id.currency_id,
+                        self.company_id,
+                        fields.Date.context_today(self)
+                    )
             workflow = wrkflw_obj.search([('model_id.model', '=', self._name), ('active', '=', True),
-                                          ('minimum_amount', '<=', res.amount_untaxed),
-                                          ('maximum_amount', '>=', res.amount_untaxed)])
+                                          ('minimum_amount', '<=', amount_ht),
+                                          ('maximum_amount', '>=', amount_ht)], limit=1)
             res.flow_id = workflow
 
     @api.model_create_multi
@@ -212,7 +208,7 @@ class SaleOrder(models.Model):
                 'sale_order_id': res.id,
                 'ca_sale': res.amount_untaxed,
                 'sale_margin': res.margin,
-                'service_charge': res.other_expenses
+                'service_charge': res.other_expenses + res.expense_indirect
             }
             self.env['project.project'].create(project_vals)
 
