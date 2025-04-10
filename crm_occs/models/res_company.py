@@ -14,3 +14,5 @@ class ResCompany(models.Model):
     director_operation_id = fields.Many2one("res.users", "Director operation", required=True)
     president_id = fields.Many2one("res.users", "President", required=True)
     taux_ebitda = fields.Float("Taux EBITDA", required=True, default=10.6)
+    signature_do = fields.Binary("Signature DO")
+    signature_president = fields.Binary("Signature President")

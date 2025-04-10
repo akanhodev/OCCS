@@ -12,9 +12,11 @@
                         <group>
                             <group>
                                 <field name="director_operation_id" />
+                                <field name="signature_do" />
                             </group>
                             <group>
                                 <field name="president_id" />
+                                <field name="signature_president" />
                             </group>
                         </group>
                     </page>
