@@ -13,6 +13,7 @@
     'license': 'LGPL-3',
     'support': 'jonathan.arra@gmail.com',
     'depends': [
+        'base',
         'account',
         'sales_team',
         'sale',
@@ -29,6 +30,8 @@
         "views/company_view.xml",
         "views/res_users_views.xml",
         "wizards/sale_order_reject_wizard_view.xml",
+        "views/account_move_views.xml",
+        "views/ress_partner_bank_views.xml",
         "views/sale_view.xml",
         "views/partner_view.xml",
         "views/crm_view.xml"
