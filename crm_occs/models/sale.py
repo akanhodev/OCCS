@@ -27,7 +27,8 @@ class SaleOrderMarginValidation(models.Model):
     max_margin = fields.Float("Marge Max")
     state_code = fields.Selection([('manager', "En attente de validaiton Manager"),
                                     ('smanager', "En attente de validation du Senior Manager"),
-                                    ('director', "En attente de validaitn du Directeur"),
+                                    ('director', "En attente de validation du Directeur"),
+                                   ('attente_client', "En attente de retour client"),
                                    ('sale_approved', "Approuver")], default='manager',
                                   string="Status")
 
