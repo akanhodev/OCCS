@@ -11,7 +11,7 @@
     """,
     'author': 'BOX AFRICA',
     'website': 'https://www.box.africa',
-    'depends': ['purchase', 'base', 'mail' , 'purchase_requisition'],
+    'depends': ['purchase', 'base', 'mail' , 'purchase_requisition', 'sale'],
     'data': [
         'security/ir.model.access.csv',
         'views/domaine_view.xml',
@@ -19,6 +19,7 @@
         'views/product_category_view.xml',
         "wizards/purchase_order_reject_wizard_view.xml",
         'views/purchase_order_views.xml',
+        'views/sale_order_view.xml',
         'views/purchase_requisition_view.xml',
         'views/res_compnay_view.xml',
         'views/res_partner_views.xml',

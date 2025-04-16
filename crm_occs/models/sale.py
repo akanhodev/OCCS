@@ -25,7 +25,7 @@ class SaleOrderMarginValidation(models.Model):
     company_id = fields.Many2one('res.company', string="Société", default=lambda self: self.env.company.id)
     min_margin = fields.Float("Marge Min")
     max_margin = fields.Float("Marge Max")
-    state_code = fields.Selection([('manager', "En attente de validaiton Manager"),
+    state_code = fields.Selection([('manager', "En attente de validation Manager"),
                                     ('smanager', "En attente de validation du Senior Manager"),
                                     ('director', "En attente de validation du Directeur"),
                                    ('attente_client', "En attente de retour client"),
@@ -53,6 +53,7 @@ class SaleOrder(models.Model):
     final_state = fields.Boolean("Etat final", default=False)
     garantie = fields.Char("Garantie")
     delai_livraison = fields.Char("Delai de livraison")
+
 
     def _get_workflow_validation(self):
         wrkflw_obj = self.env['workflow.model']
