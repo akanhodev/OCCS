@@ -37,6 +37,8 @@ class PurchaseOrder(models.Model):
             if transition:
                 if transition.to_state.is_final:
                     res.button_confirm()
+                    res.date_validation = fields.Date.today()
+                    res.date_approve = fields.Date.today()
                 res.state = transition.to_state.code
                 res.final_state =  transition.to_state.is_final
                 if transition:

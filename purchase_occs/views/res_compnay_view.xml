@@ -14,5 +14,18 @@
                 </xpath>
             </field>
         </record>
+
+        <record model="ir.ui.view" id="res_company_purchase_manager_custom">
+            <field name="name">res.company.report_custom.inherit</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="crm_occs.res_company_report_custom"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='setting_occs']/group" position="inside">
+                    <group>
+                        <field name="purchase_manager_user_id" />
+                    </group>
+                </xpath>
+            </field>
+        </record>
     </data>
 </odoo>

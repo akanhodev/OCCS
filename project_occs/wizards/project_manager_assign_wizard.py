@@ -60,7 +60,7 @@ class ProjectManagerAssignWizard(models.TransientModel):
             self.project_id.write({
                 'user_id': self.user_id.id,
                 'date_start': self.start_date,
-                'date_end': self.end_date,
+                'date': self.end_date,
                 'assignment_date': self.assignment_date,
             })
 
