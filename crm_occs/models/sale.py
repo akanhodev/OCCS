@@ -2,7 +2,7 @@
 
 
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError, UserError
+from odoo.exceptions import ValidationError, UserError, AccessError
 
 import logging
 _logger = logging.getLogger(__name__)
@@ -29,7 +29,7 @@ class SaleOrderMarginValidation(models.Model):
                                     ('smanager', "En attente de validation du Senior Manager"),
                                     ('director', "En attente de validation du Directeur"),
                                    ('attente_client', "En attente de retour client"),
-                                   ('sale_approved', "Approuver")], default='manager',
+                                   ('sale_approved', "Approuvé")], default='manager',
                                   string="Status")
 
 class SaleOrder(models.Model):
@@ -42,7 +42,7 @@ class SaleOrder(models.Model):
                                             ('manager', "En attente de validation Manager"),
                                             ('director_operation', "En attente de validation Directeur(trie) Opérations"),
                                             ('president', "En attente de validation du Président"),
-                                            ('sale_approved', "Approuver"), ('rejected', 'Rejeter')])
+                                            ('sale_approved', "Approuvé"), ('rejected', 'Rejeter')])
     stage_id = fields.Many2one("sale.order.margin_validation", "Etape de Validation", required=False)
     margin = fields.Monetary("Margin", compute='_compute_margin', store=True)
     margin_percent = fields.Float("Margie (%)", compute='_compute_margin', store=True, group_operator="avg")
@@ -53,7 +53,7 @@ class SaleOrder(models.Model):
     final_state = fields.Boolean("Etat final", default=False)
     garantie = fields.Char("Garantie")
     delai_livraison = fields.Char("Delai de livraison")
-
+    check_validation = fields.Boolean("Etat de validation", default=False, compute="_check_validation")
 
     def _get_workflow_validation(self):
         wrkflw_obj = self.env['workflow.model']
@@ -197,24 +197,32 @@ class SaleOrder(models.Model):
 
     def _can_be_confirmed(self):
         self.ensure_one()
-        return self.state in {'draft', 'sent', 'expert', 'manager', 'director_operation', 'president'}
+        return self.state in {'draft', 'sent', 'expert', 'manager', 'director_operation', 'president', 'sale_approved'}
 
     def action_confirm(self):
         super().action_confirm()
-        for res in self:
-            project_vals = {
-                'name': f"Project {res.name}",
-                'partner_id': self.partner_id.id,
-                'segmentation_id': self.partner_id.segmentation_id.id,
-                'saler_user_id': self.user_id.id,
-                'sale_order_id': res.id,
-                'ca_sale': res.amount_untaxed,
-                'sale_margin': res.margin,
-                'service_charge': res.other_expenses + res.expense_indirect
-            }
-            self.env['project.project'].create(project_vals)
 
     def submit_to_validate(self):
+        for res in self:
+            if self.env.user.has_group('sales_team.group_sale_manager'):
+                res.state = 'director_operation'
+            elif self.env.user.has_group('sales_team.group_sale_salesman_all_leads'):
+                res.state = 'manager'
+            else:
+                res.state = 'expert'
+
+    def _check_validation(self):
+        for res in self:
+            _logger.warning(res.state)
+            res.check_validation = True
+            transition = res.flow_id.get_transition(res.flow_id, res.state)
+            if transition:
+                # Vérifier les groupes de l'utilisateur
+                user_groups_ids = self.env.user.groups_id.ids
+                if transition.allowed_groups and not any(group.id in user_groups_ids for group in transition.allowed_groups):
+                    res.check_validation = False
+
+    def validate_sale_and_submit(self):
         for res in self:
             _logger.warning(res.state)
             transition = res.flow_id.get_transition(res.flow_id, res.state)

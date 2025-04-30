@@ -21,6 +21,9 @@ class PurchaseOrder(models.Model):
     observation = fields.Text("Observations")
     date_validation = fields.Date("Date de validation")
     final_state = fields.Boolean("Etat final", default=False)
+    amount_before_savings = fields.Float("Montant avant saving")
+    marge_saving = fields.Float("Montant saving")
+    perc_marge_saving = fields.Float("Pourcentage saving")
 
     def _get_workflow_validation(self):
         wrkflw_obj = self.env['workflow.model']

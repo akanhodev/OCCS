@@ -53,6 +53,10 @@ class CRMLead(models.Model):
     requirement_ids = fields.One2many("crm.lead.requirement", "lead_id", "les Prerequis")
     technical_offer = fields.Binary("Dossier technique", attachment=True)
     ebitda_file = fields.Binary("EBITDA", attachment=True)
+    ca_reel = fields.Float("CA REEL", required=True)
+    total_other_expenses = fields.Float("Total autres dépenses", required=True, compute="_compute_all_residuel_amount")
+    total_expense_indirect = fields.Float("Total dépenses indirectes", required=True)
+    total_margin = fields.Float("Marge totale", required=True)
     deposit_required = fields.Boolean("Acompte obligatoire", default=True)
     project_conditon_generate = fields.Boolean("Verification des conditions de generation de projet", compute="_check_project_generation")
     invoice_checking = fields.Boolean("Facturation OK", default=False)
@@ -63,6 +67,27 @@ class CRMLead(models.Model):
     invoice_count = fields.Integer(string="Invoice Count", compute='_get_invoiced')
     invoice_ids = fields.Many2many(comodel_name='account.move', string="Invoices", compute='_get_invoiced',
         copy=False)
+
+    def converted_amount(self, amount, from_currency, to_currency, company, date):
+        amount = from_currency._convert(
+                amount,
+                to_currency,
+                company,
+                date
+            )
+        return amount
+
+    def _compute_all_residuel_amount(self):
+        for project in self:
+            ca_reel = total_other_expenses = total_expense_indirect = total_margin = 0
+            # if project.order_ids:
+            #     ca_reel = sum([self.converted_amount(order.amount_untaxed for order in project.order_ids.filtered(lambda o: o.state == 'sale')])
+            #     total_other_expenses = sum([order.other_expenses for order in project.order_ids.filtered(lambda o: o.state == 'sale')])
+            #     total_expense_indirect = sum(
+            #         [order.expense_indirect for order in project.order_ids.filtered(lambda o: o.state == 'sale')])
+            # project.ca_reel = ca_reel
+            # project.total_other_expenses = total_other_expenses
+            # project.total_expense_indirect = total_expense_indirect
 
     @api.depends('order_ids')
     def _get_invoiced(self):
@@ -235,32 +260,6 @@ class CRMLead(models.Model):
 
     def _generate_project(self):
         pject_obj = self.env["project.project"]
-
-    def action_set_won(self):
-        """ Won semantic: probability = 100 (active untouched) """
-        self.action_unarchive()
-        # group the leads by team_id, in order to write once by values couple (each write leads to frequency increment)
-        leads_by_won_stage = {}
-        for lead in self:
-            won_stages = self._stage_find(domain=[('is_won', '=', True)], limit=None)
-            # ABD : We could have a mixed pipeline, with "won" stages being separated by "standard"
-            # stages. In the future, we may want to prevent any "standard" stage to have a higher
-            # sequence than any "won" stage. But while this is not the case, searching
-            # for the "won" stage while alterning the sequence order (see below) will correctly
-            # handle such a case :
-            #       stage sequence : [x] [x (won)] [y] [y (won)] [z] [z (won)]
-            #       when in stage [y] and marked as "won", should go to the stage [y (won)],
-            #       not in [x (won)] nor [z (won)]
-            stage_id = next((stage for stage in won_stages if stage.sequence > lead.stage_id.sequence), None)
-            if not stage_id:
-                stage_id = next((stage for stage in reversed(won_stages) if stage.sequence <= lead.stage_id.sequence), won_stages)
-            if stage_id in leads_by_won_stage:
-                leads_by_won_stage[stage_id] += lead
-            else:
-                leads_by_won_stage[stage_id] = lead
-        for won_stage_id, leads in leads_by_won_stage.items():
-            leads.write({'stage_id': won_stage_id.id, 'probability': 100})
-        return True
 
     @api.onchange("checklist_progress")
     def check_progess_checklist(self):

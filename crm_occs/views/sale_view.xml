@@ -82,9 +82,12 @@
                             <button name="submit_to_validate" type="object" string="Soumettre pour validation"
                                     invisible="state != 'draft'"/>
                             <button name="%(sale_order_rejection_wizard_act_window)s" type="action" string="Rejeter"
-                                    invisible="final_state"/>
-                            <button name="submit_to_validate" type="object" string="Valider"
-                                    invisible="final_state"/>
+                                    invisible="final_state or not check_validation "/>
+                            <button name="validate_sale_and_submit" type="object" string="Valider"
+                                    invisible="final_state or not check_validation "/>
+
+                            <button name="action_confirm" data-hotkey="q" string="Confirm" type="object" context="{'validate_analytic': True}" invisible="state != 'sale_approved'"/>
+
 
                             <button id="create_invoice" name="%(sale.action_view_sale_advance_payment_inv)d" string="Create Invoice"
                                 type="action" class="btn-primary" data-hotkey="q"
@@ -104,6 +107,7 @@
                             </t>
 
                             <field name="state" widget="statusbar" statusbar_visible="draft,sent,sale"/>
+                            <field name="check_validation" invisible="1"/>
                         </header>
                     </xpath>
                     <!-- <xpath expr="//header/button[@name='action_confirm']" position="attributes">

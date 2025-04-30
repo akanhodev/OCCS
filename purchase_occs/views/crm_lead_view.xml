@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="cr_lead_purchase_occs_view">
+            <field name="name">crm.lead.occs_inherit</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+            <field eval="1" name="priority"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//field[@name='user_id']" position="before">
+                        <field name="domaine_id" />
+                    </xpath>
+                </data>
+            </field>
+        </record>
+    </data>
+</odoo>

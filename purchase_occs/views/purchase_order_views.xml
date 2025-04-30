@@ -38,6 +38,17 @@
             <xpath expr="//field[@name='date_order']" position="after">
                 <field name="date_validation" />
             </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Saving" name="saving">
+                    <group>
+                        <group string="Saving">
+                            <field name="amount_before_savings" />
+                            <field name="marge_saving" />
+                            <field name="perc_marge_saving" />
+                        </group>
+                    </group>
+                </page>
+            </xpath>
         </field>
     </record>
 </odoo>

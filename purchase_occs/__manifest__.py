@@ -18,6 +18,7 @@
         'views/nature_depense_view.xml',
         'views/product_category_view.xml',
         "wizards/purchase_order_reject_wizard_view.xml",
+        "views/crm_lead_view.xml",
         'views/purchase_order_views.xml',
         'views/sale_order_view.xml',
         'views/purchase_requisition_view.xml',

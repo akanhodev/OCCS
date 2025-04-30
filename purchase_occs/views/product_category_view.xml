@@ -8,6 +8,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='parent_id']" position="before">
                     <field name="code" />
+                    <field name="nature_depense_id" />
                 </xpath>
             </field>
         </record>

@@ -12,7 +12,7 @@
     'author': 'BOX AFRICA',
     'license': 'LGPL-3',
     'support': 'info@box.africa',
-    'depends': ['base', 'project', 'crm_occs' , 'purchase_consultation'],
+    'depends': ['base', 'project', 'crm', 'crm_occs' , 'purchase_consultation'],
     'data': [
         "security/ir.model.access.csv",
         "data/ir_sequence_data.xml",

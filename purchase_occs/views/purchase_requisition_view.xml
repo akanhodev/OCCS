@@ -19,6 +19,10 @@
                         </group>
                     </group>
                 </xpath>
+
+                <xpath expr="//field[@name='line_ids']/tree/field[@name='product_qty']" position="before">
+                    <field name="product_category_id" />
+                </xpath>
             </field>
         </record>
     </data>

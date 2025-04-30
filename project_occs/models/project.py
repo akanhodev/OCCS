@@ -27,6 +27,7 @@ class ProjectProject(models.Model):
 
     saler_user_id = fields.Many2one("res.users", "commercial(e)", required=False)
     sale_order_id = fields.Many2one("sale.order","Commande client Associee", required=False)
+    opportunity_id = fields.Many2one("crm.lead", "Opportunité", required=False)
     date_recept = fields.Date("Date de reception", required=False)
     partner_id = fields.Many2one("res.partner", "Client", required=False)
     reference = fields.Char("REF", required=True, default="New")
@@ -49,6 +50,14 @@ class ProjectProject(models.Model):
                                    copy=False)
     assignment_date = fields.Date("Date d'affectation", required=False)
     consultation_prix_ids = fields.One2many("consultation.prix", "project_id", "Les consultations de prix")
+    technical_offer = fields.Binary("Dossier technique", attachment=True)
+    ebitda_file = fields.Binary("EBITDA", attachment=True)
+
+    def _compute_all_residuel_amount(self):
+        for project in self:
+            sales = self.env["sale.order"].search([("project_id", "=", project.id)])
+            return True
+
 
     def _compute_currency_id(self):
         for res in self:
@@ -136,6 +145,8 @@ class ProjectProject(models.Model):
             if task_templates:
                 for temp in task_templates:
                     self._create_task_with_stage(temp, stage_id )
+
+
 
 
 class ProjectStage(models.Model):
