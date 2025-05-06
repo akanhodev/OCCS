@@ -19,7 +19,7 @@ class PurchaseRequisitionLine(models.Model):
     domaine_id = fields.Many2one("domaine.business", "Domaine", required=False, related='requisition_id.domaine_id')
     nature_depense_id = fields.Many2one("nature.depense", "Nature de la dépense", required=False, related='requisition_id.nature_depense_id')
     product_category_id = fields.Many2one('product.category', "Catégorie CC3", required=False)
-    state = fields.Selection(selection_add=[('cg', 'Controleur de gestion')])
+    #state = fields.Selection(selection_add=[('cg', 'Controleur de gestion')])
 
     def submit_for_validate(self):
         for res in self:

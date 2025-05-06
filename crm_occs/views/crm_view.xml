@@ -73,8 +73,15 @@
                                 </tree>
                             </field>
                             <group>
+                                <group string="Chiffres d'affaire">
+                                    <field name="ca_reel" />
+                                    <field name="total_other_expenses" />
+                                    <field name="total_expense_indirect" />
+                                    <field name="total_margin" />
+                                </group>
                                 <group string="Documents requis">
                                     <field name="technical_offer" />
+                                    <field name="technical_offer_new" />
                                     <field name="ebitda_file" />
                                 </group>
                                 <group string="Autres informations">

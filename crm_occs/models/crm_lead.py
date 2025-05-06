@@ -51,12 +51,13 @@ class CRMLead(models.Model):
     _inherit = "crm.lead"
 
     requirement_ids = fields.One2many("crm.lead.requirement", "lead_id", "les Prerequis")
-    technical_offer = fields.Binary("Dossier technique", attachment=True)
-    ebitda_file = fields.Binary("EBITDA", attachment=True)
-    ca_reel = fields.Float("CA REEL", required=True)
+    technical_offer = fields.Binary("Dossier technique")
+    technical_offer_new = fields.Many2one("ir.attachment", "Dossier technique")
+    ebitda_file = fields.Binary("EBITDA")
+    ca_reel = fields.Float("CA REEL", required=True, compute="_compute_all_residuel_amount")
     total_other_expenses = fields.Float("Total autres dépenses", required=True, compute="_compute_all_residuel_amount")
-    total_expense_indirect = fields.Float("Total dépenses indirectes", required=True)
-    total_margin = fields.Float("Marge totale", required=True)
+    total_expense_indirect = fields.Float("Total dépenses indirectes", required=True, compute="_compute_all_residuel_amount")
+    total_margin = fields.Float("Marge totale", required=True, compute="_compute_all_residuel_amount")
     deposit_required = fields.Boolean("Acompte obligatoire", default=True)
     project_conditon_generate = fields.Boolean("Verification des conditions de generation de projet", compute="_check_project_generation")
     invoice_checking = fields.Boolean("Facturation OK", default=False)
@@ -78,16 +79,22 @@ class CRMLead(models.Model):
         return amount
 
     def _compute_all_residuel_amount(self):
-        for project in self:
+        for lead in self:
             ca_reel = total_other_expenses = total_expense_indirect = total_margin = 0
-            # if project.order_ids:
-            #     ca_reel = sum([self.converted_amount(order.amount_untaxed for order in project.order_ids.filtered(lambda o: o.state == 'sale')])
-            #     total_other_expenses = sum([order.other_expenses for order in project.order_ids.filtered(lambda o: o.state == 'sale')])
-            #     total_expense_indirect = sum(
-            #         [order.expense_indirect for order in project.order_ids.filtered(lambda o: o.state == 'sale')])
-            # project.ca_reel = ca_reel
-            # project.total_other_expenses = total_other_expenses
-            # project.total_expense_indirect = total_expense_indirect
+            if lead.order_ids:
+                for order in lead.order_ids.filtered(lambda o: o.state == 'sale'):
+                    ca_reel += self.converted_amount(order.amount_untaxed, order.currency_id, order.company_id.currency_id,
+                                                          order.company_id, order.date_order)
+                    total_other_expenses += self.converted_amount(order.other_expenses, order.currency_id, order.company_id.currency_id,
+                                                          order.company_id, order.date_order)
+                    total_expense_indirect += self.converted_amount(order.expense_indirect, order.currency_id, order.company_id.currency_id,
+                                                order.company_id, order.date_order)
+                    total_margin += self.converted_amount(order.margin, order.currency_id, order.company_id.currency_id,
+                                                order.company_id, order.date_order)
+            lead.ca_reel = ca_reel
+            lead.total_other_expenses = total_other_expenses
+            lead.total_expense_indirect = total_expense_indirect
+            lead.total_margin = total_margin
 
     @api.depends('order_ids')
     def _get_invoiced(self):
