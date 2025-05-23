@@ -6,7 +6,7 @@
     'author': 'BOX AFRICA',
     'license': 'LGPL-3',
     'support': 'info@box.africa',
-    'depends': ['base', 'mail', 'purchase', 'purchase_occs'],
+    'depends': ['base', 'mail', 'purchase', 'purchase_occs', 'purchase_requisition'],
     'data': [
         'security/consultation_security.xml',
         'security/ir.model.access.csv',

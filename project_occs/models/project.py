@@ -27,6 +27,8 @@ class ProjectProject(models.Model):
 
     saler_user_id = fields.Many2one("res.users", "commercial(e)", required=False)
     sale_order_id = fields.Many2one("sale.order","Commande client Associee", required=False)
+    sale_order_ids = fields.Many2many(
+        'sale.order')
     opportunity_id = fields.Many2one("crm.lead", "Opportunité", required=False)
     date_recept = fields.Date("Date de reception", required=False)
     partner_id = fields.Many2one("res.partner", "Client", required=False)
@@ -34,7 +36,7 @@ class ProjectProject(models.Model):
     ca_sale = fields.Float("CA HT", required=True)
     sale_margin = fields.Float("EBITDA", required=True)
     service_charge = fields.Float("Charge HT", required=True)
-    segmentation_id = fields.Many2one("res.segmentation", "Segmentation", required=True)
+    segmentation_id = fields.Many2one("res.segmentation", "Segmentation", required=False)
     project_type_id = fields.Many2one("project.project.type", "Type de projet", required=False)
     currency_id = fields.Many2one(
         comodel_name='res.currency',

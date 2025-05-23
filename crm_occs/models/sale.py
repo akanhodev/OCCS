@@ -54,6 +54,10 @@ class SaleOrder(models.Model):
     garantie = fields.Char("Garantie")
     delai_livraison = fields.Char("Delai de livraison")
     check_validation = fields.Boolean("Etat de validation", default=False, compute="_check_validation")
+    rejection_reason = fields.Text('Motif du rejet', required=True)
+    date_reject = fields.Datetime("Date de rejet")
+    rejected_by = fields.Many2one("res.users", "Rejeté par")
+    perc_accompte = fields.Float("% acompte", default=30)
 
     def _get_workflow_validation(self):
         wrkflw_obj = self.env['workflow.model']
@@ -200,6 +204,15 @@ class SaleOrder(models.Model):
         return self.state in {'draft', 'sent', 'expert', 'manager', 'director_operation', 'president', 'sale_approved'}
 
     def action_confirm(self):
+        self.ensure_one()
+        if self.deposit_required and self.perc_accompte != 0:
+            payment_inv = self.env['sale.advance.payment.inv'].create({
+                'advance_payment_method': 'percentage',
+                'amount': self.perc_accompte,
+                'sale_order_ids': self.ids
+            })
+            if payment_inv:
+                payment_inv.create_invoices()
         super().action_confirm()
 
     def submit_to_validate(self):

@@ -24,6 +24,9 @@ class PurchaseOrder(models.Model):
     amount_before_savings = fields.Float("Montant avant saving")
     marge_saving = fields.Float("Montant saving")
     perc_marge_saving = fields.Float("Pourcentage saving")
+    rejection_reason = fields.Text('Motif du rejet', required=True)
+    date_reject = fields.Datetime("Date de rejet")
+    rejected_by = fields.Many2one("res.users", "Rejeté par")
 
     def _get_workflow_validation(self):
         wrkflw_obj = self.env['workflow.model']
@@ -49,4 +52,9 @@ class PurchaseOrder(models.Model):
                         res._manage_notification(template)
             else:
                 raise ValidationError("Aucune transition disponible")
+
+    def action_to_reject(self):
+        self.ensure_one()
+        #TODO : Add the notification to initiator
+        return True
 

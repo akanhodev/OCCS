@@ -117,6 +117,7 @@
                         <field name="garantie" />
                         <field name="delai_livraison" />
                         <field name="deposit_required" />
+                        <field name="perc_accompte" />
                         <field name="flow_id" invisible="1"/>
                         <field name="final_state" invisible="1"/>
                     </xpath>

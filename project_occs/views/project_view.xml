@@ -44,7 +44,6 @@
                         <field name="service_charge" />
                         <field name="segmentation_id" />
                         <field name="project_type_id" />
-                        <field name="segmentation_id" />
                     </group>
                 </group>
             </xpath>

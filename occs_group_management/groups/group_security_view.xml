@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record model="ir.module.category" id="occs_group_management">
+            <field name="name">Profils OCCS</field>
+            <field name="sequence">1</field>
+        </record>
+
+        <record id="group_occs_saler" model="res.groups">
+            <field name="name">Commercial(e)</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')),(4, ref('sales_team.group_sale_salesman')),
+                ,(4, ref('sales_team.group_sale_salesman'))]"/>
+            <field name="category_id" ref="occs_group_management.occs_group_management"/>
+        </record>
+
+        <record id="group_occs_sale_expert" model="res.groups">
+            <field name="name">Expert(e) Commercial(e)</field>
+            <field name="category_id" ref="occs_group_management.occs_group_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_occs_saler'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root'))]"/>
+        </record>
+
+        <record id="group_occs_sale_manager" model="res.groups">
+            <field name="name">Manager Ventes</field>
+            <field name="category_id" ref="occs_group_management.occs_group_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_occs_sale_expert')), (4, ref('sales_team.group_sale_manager'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root'))]"/>
+        </record>
+
+        <record id="group_occs_buyer" model="res.groups">
+            <field name="name">Acheteur</field>
+            <field name="category_id" ref="occs_group_management.occs_group_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_occs_sale_expert'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root'))]"/>
+        </record>
+
+        <record id="group_occs_project_manager" model="res.groups">
+            <field name="name">Chef de projet</field>
+            <field name="category_id" ref="occs_group_management.occs_group_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_occs_sale_expert'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root'))]"/>
+        </record>
+
+        <record id="group_occs_project_executive" model="res.groups">
+            <field name="name">Manager et SM projet</field>
+            <field name="category_id" ref="occs_group_management.occs_group_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_occs_sale_expert'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root'))]"/>
+        </record>
+
+        <record id="group_occs_billing" model="res.groups">
+            <field name="name">Facturation-Recouvrement Client</field>
+            <field name="category_id" ref="occs_group_management.occs_group_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_occs_sale_expert'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root'))]"/>
+        </record>
+
+        <record id="group_occs_accountant" model="res.groups">
+            <field name="name">Contrôle Gestion-Comptabilité-Trésorie</field>
+            <field name="category_id" ref="occs_group_management.occs_group_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_occs_sale_expert'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root'))]"/>
+        </record>
+
+        <record id="group_occs_senior_accountant" model="res.groups">
+            <field name="name">SM Finance et Administration</field>
+            <field name="category_id" ref="occs_group_management.occs_group_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_occs_sale_expert'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root'))]"/>
+        </record>
+
+        <record id="group_occs_director_operation" model="res.groups">
+            <field name="name">Directrice des opérations</field>
+            <field name="category_id" ref="occs_group_management.occs_group_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_occs_sale_expert'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root'))]"/>
+        </record>
+
+        <record id="group_occs_moa" model="res.groups">
+            <field name="name">MOA</field>
+            <field name="category_id" ref="occs_group_management.occs_group_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_occs_sale_expert'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root'))]"/>
+        </record>
+
+    </data>
+</odoo>

@@ -25,8 +25,23 @@ class CRMLead(models.Model):
                         'ebitda_file': self.ebitda_file,
                         'opportunity_id': self.id,
                         'domaine_id': self.domaine_id.id,
+                        'sale_order_ids' : self.order_ids.ids7
                     }
-                    self.env['project.project'].create(project_vals)
+                    project = self.env['project.project'].sudo().create(project_vals)
+                    IrAttachment = self.env['ir.attachment']
+
+                    attachments = IrAttachment.search([('res_model', '=', 'crm.lead'), ('res_id', '=', self.id)])
+                    if attachments:
+                        for attachment in attachments:
+                            new_attachment = IrAttachment.create({
+                                'name': attachment.name,
+                                'type': attachment.type,
+                                'datas': attachment.datas,
+                                'res_model': "project.project",
+                                'res_id': project.id,
+                                'mimetype': attachment.mimetype,
+                                'description': attachment.description,
+                            })
         return super(CRMLead, self).write(vals)
 
 
