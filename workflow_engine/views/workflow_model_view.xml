@@ -43,8 +43,8 @@
                                 <field name="transitions" nolabel="1">
                                     <tree editable="bottom" open_form_view="True">
                                         <field name="name"/>
-                                        <field name="from_state"/>
-                                        <field name="to_state"/>
+                                        <field name="from_state" domain="[('workflow_id','=', parent.id)]"/>
+                                        <field name="to_state" domain="[('workflow_id','=', parent.id)]"/>
                                         <field name="allowed_groups"/>
                                         <field name="send_notification"/>
                                         <field name="send_email"/>

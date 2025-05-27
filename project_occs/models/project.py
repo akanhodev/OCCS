@@ -33,9 +33,9 @@ class ProjectProject(models.Model):
     date_recept = fields.Date("Date de reception", required=False)
     partner_id = fields.Many2one("res.partner", "Client", required=False)
     reference = fields.Char("REF", required=True, default="New")
-    ca_sale = fields.Float("CA HT", required=True)
-    sale_margin = fields.Float("EBITDA", required=True)
-    service_charge = fields.Float("Charge HT", required=True)
+    ca_sale = fields.Float("CA HT", required=True, compute="_get_all_amount", store=True)
+    sale_margin = fields.Float("EBITDA", required=True, compute="_get_all_amount", store=True)
+    service_charge = fields.Float("Charge HT", required=True, compute="_get_all_amount", store=True)
     segmentation_id = fields.Many2one("res.segmentation", "Segmentation", required=False)
     project_type_id = fields.Many2one("project.project.type", "Type de projet", required=False)
     currency_id = fields.Many2one(
@@ -54,6 +54,18 @@ class ProjectProject(models.Model):
     consultation_prix_ids = fields.One2many("consultation.prix", "project_id", "Les consultations de prix")
     technical_offer = fields.Binary("Dossier technique", attachment=True)
     ebitda_file = fields.Binary("EBITDA", attachment=True)
+
+    def _get_all_amount(self):
+        for project in self:
+            ca = sale_margin = service_charge = 0
+            orders = project.sale_order_ids if project.sale_order_ids else project.opportunity_id.order_ids
+            if orders:
+                ca = sum(order.amount_untaxed for order in orders.filtered(lambda o: o.state == 'sale'))
+                service_charge = sum(order.other_expenses + order.expense_indirect for order in orders.filtered(lambda o: o.state == 'sale'))
+                sale_margin = sum(order.margin for order in orders.filtered(lambda o: o.state == 'sale'))
+            project.ca_sale = ca
+            project.sale_margin = sale_margin
+            project.service_charge = service_charge
 
     def _compute_all_residuel_amount(self):
         for project in self:

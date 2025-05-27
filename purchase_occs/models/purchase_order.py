@@ -27,6 +27,7 @@ class PurchaseOrder(models.Model):
     rejection_reason = fields.Text('Motif du rejet', required=True)
     date_reject = fields.Datetime("Date de rejet")
     rejected_by = fields.Many2one("res.users", "Rejeté par")
+    check_validation = fields.Boolean("Etat de validation", default=False, compute="_check_validation")
 
     def _get_workflow_validation(self):
         wrkflw_obj = self.env['workflow.model']
@@ -35,6 +36,17 @@ class PurchaseOrder(models.Model):
                                           ('minimum_amount', '<=', res.amount_untaxed),
                                           ('maximum_amount', '>=', res.amount_untaxed)])
             res.flow_id = workflow
+
+    def _check_validation(self):
+        for res in self:
+            _logger.warning(res.state)
+            res.check_validation = True
+            transition = res.flow_id.get_transition(res.flow_id, res.state)
+            if transition:
+                # Vérifier les groupes de l'utilisateur
+                user_groups_ids = self.env.user.groups_id.ids
+                if transition.allowed_groups and not any(group.id in user_groups_ids for group in transition.allowed_groups):
+                    res.check_validation = False
 
     def submit_to_validate(self):
         for res in self:
@@ -47,7 +59,7 @@ class PurchaseOrder(models.Model):
                     res.date_approve = fields.Date.today()
                 res.state = transition.to_state.code
                 res.final_state =  transition.to_state.is_final
-                if transition:
+                if transition.send_email:
                     for template in transition.mail_template_ids:
                         res._manage_notification(template)
             else:

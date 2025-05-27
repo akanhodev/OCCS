@@ -7,9 +7,27 @@
             <field name="model">purchase.requisition</field>
             <field name="inherit_id" ref="purchase_requisition.view_purchase_requisition_form"/>
             <field name="arch" type="xml">
+                <xpath expr="//header" position="replace">
+                    <header>
+                        <button name="%(purchase_requisition.action_purchase_requisition_to_so)d" type="action" string="Nouvelle cotation" context="{'default_currency_id': currency_id, 'default_user_id': user_id, 'default_project_id': project_id, 'default_domaine_id': domaine_id, 'default_nature_id': nature_depense_id}"
+                                invisible="state != 'in_progress'"/>
 
+                        <button name="action_in_progress" invisible="state != 'draft'" string="Soumettre au Contrôleur de gestion" type="object" class="btn-primary"/>
+                        <button name="%(purchase_order_rejection_wizard_act_window)s" type="action" string="Rejeter"
+                            invisible="state in ('draft', 'rejected') or final_state or not check_validation"/>
+                        <button name="submit_to_validate" invisible="state in ('draft', 'rejected') or final_state or not check_validation"  string="Valider la DA" type="object" class="btn-primary"/>
+                        <button name="action_draft" invisible="state != 'cancel'" string="Reset to Draft" type="object"/>
+                        <button name="action_cancel" invisible="state not in ('draft', 'in_progress', 'ongoing')" string="Cancel" type="object"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,open,done" invisible="is_quantity_copy == 'none'"/>
+                        <field name="state_blanket_order" widget="statusbar" statusbar_visible="draft,ongoing,done" invisible="is_quantity_copy != 'none'"/>
+
+                    </header>
+                </xpath>
                 <xpath expr="//field[@name='origin']" position="before">
                     <field name="project_id" />
+                    <field name="flow_id" invisible="0"/>
+                    <field name="final_state" invisible="1" />
+                    <field name="check_validation" invisible="1"/>
                 </xpath>
                 <xpath expr="//notebook" position="before">
                     <group>

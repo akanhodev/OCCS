@@ -25,7 +25,7 @@ class CRMLead(models.Model):
                         'ebitda_file': self.ebitda_file,
                         'opportunity_id': self.id,
                         'domaine_id': self.domaine_id.id,
-                        'sale_order_ids' : self.order_ids.ids7
+                        'sale_order_ids' : self.order_ids.ids
                     }
                     project = self.env['project.project'].sudo().create(project_vals)
                     IrAttachment = self.env['ir.attachment']
@@ -43,7 +43,6 @@ class CRMLead(models.Model):
                                 'description': attachment.description,
                             })
         return super(CRMLead, self).write(vals)
-
 
     def action_set_won(self):
         """ Won semantic: probability = 100 (active untouched) """

@@ -13,6 +13,7 @@
     'website': 'https://www.box.africa',
     'depends': ['purchase', 'base', 'mail' , 'purchase_requisition', 'sale', 'crm_occs'],
     'data': [
+        'security/res_group_view.xml',
         'security/ir.model.access.csv',
         'views/domaine_view.xml',
         'views/nature_depense_view.xml',
@@ -23,7 +24,7 @@
         'views/purchase_order_views.xml',
         'views/sale_order_view.xml',
         'views/purchase_requisition_view.xml',
-        'views/res_compnay_view.xml',
+        'views/res_company_view.xml',
         'views/res_partner_views.xml',
     ],
     'installable': True,

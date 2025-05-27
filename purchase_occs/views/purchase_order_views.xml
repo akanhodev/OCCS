@@ -10,9 +10,9 @@
                     <button name="submit_to_validate" type="object" string="Soumettre pour validation"
                                     invisible="state != 'draft'"/>
                     <button name="%(purchase_order_rejection_wizard_act_window)s" type="action" string="Rejeter"
-                            invisible="final_state"/>
+                            invisible="state == 'draft' or final_state or not check_validation"/>
                     <button name="submit_to_validate" type="object" string="Valider"
-                            invisible="final_state"/>
+                            invisible="state == 'draft' or final_state or not check_validation"/>
 
                     <button name="action_create_invoice" string="Create Bill" type="object" context="{'create_bill':True}" invisible="state not in ('purchase', 'done') or invoice_status not in ('no', 'invoiced') or not order_line" data-hotkey="w"/>
                     <button name="button_draft" invisible="state != 'cancel'" string="Set to Draft" type="object" data-hotkey="o"/>
@@ -25,6 +25,7 @@
             </xpath>
             <field name="partner_id" position="after">
                 <field name="flow_id" />
+                <field name="check_validation" />
                 <field name="nature_id" />
                 <field name="domaine_id" />
                 <field name="project_id" />
