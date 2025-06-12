@@ -33,6 +33,11 @@ class PurchaseOrder(models.Model):
     rejection_reason = fields.Text('Motif du rejet', required=True)
     date_reject = fields.Datetime("Date de rejet")
     rejected_by = fields.Many2one("res.users", "Rejeté par")
+    amount_total = fields.Float("Montant total", digits=(16, 2), compute="_compute_amount_total")
+
+    def _compute_amount_total(self):
+        for purchase in self:
+            purchase.amount_total = sum(l.amount_total for l in purchase.line_ids)
 
     @api.depends('state')
     def _set_state(self):
@@ -54,7 +59,6 @@ class PurchaseOrder(models.Model):
         # Set the sequence number regarding the requisition type
         if self.name == 'New':
             self.name = self.env['ir.sequence'].with_company(self.company_id).next_by_code('purchase.requisition.blanket.order')
-
 
     def _get_workflow_validation(self):
         wrkflw_obj = self.env['workflow.model']
@@ -100,3 +104,9 @@ class PurchaseRequisitionLine(models.Model):
     nature_depense_id = fields.Many2one("nature.depense", "Nature de la dépense", required=False, related='requisition_id.nature_depense_id')
     product_category_id = fields.Many2one('product.category', "Catégorie CC3", required=False, related='product_id.categ_id')
     code_cc3 = fields.Char("Code CC3", required=False, related='product_category_id.code')
+    amount_total = fields.Float("Montant total", compute="_compute_amount_total")
+
+    def _compute_amount_total(self):
+        for res in self:
+            res.amount_total = res.price_unit * res.product_qty
+

@@ -9,9 +9,15 @@
     'license': 'LGPL-3',
     'depends': [
         'base',
-        'account'
+        'account',
+        'hr',
+        'project',
+        'project_occs',
+        'purchase_occs'
     ],
-    'data': [],
+    'data': [
+        "views/account_move_view.xml",
+    ],
     'installable': True,
     'auto_install': False
 }

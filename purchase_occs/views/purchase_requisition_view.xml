@@ -42,6 +42,19 @@
                     <field name="product_category_id" column_invisible="True"/>
                     <field name="code_cc3" />
                 </xpath>
+                <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="after">
+                    <field name="amount_total" column_invisible="False"/>
+                </xpath>
+
+
+                <xpath expr="//page[@name='products']" position="after">
+                    <group>
+                        <group></group>
+                        <group class="oe_subtotal_footer">
+                            <field name="amount_total" colspan="2" readonly="1"/>
+                        </group>
+                    </group>
+                </xpath>
             </field>
         </record>
     </data>

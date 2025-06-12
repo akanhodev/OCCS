@@ -40,6 +40,7 @@ class SaleOrder(models.Model):
     expense_indirect = fields.Monetary(string="Charges indirectes", store=True, tracking=5)
     state = fields.Selection(selection_add=[('expert', "En attente de validation Expert(e)"),
                                             ('manager', "En attente de validation Manager"),
+                                            ('senior', "En attente de validation du Senior Manager"),
                                             ('director_operation', "En attente de validation Directeur(trie) Opérations"),
                                             ('president', "En attente de validation du Président"),
                                             ('sale_approved', "Approuvé"), ('rejected', 'Rejeter')])
@@ -219,10 +220,8 @@ class SaleOrder(models.Model):
         for res in self:
             if self.env.user.has_group('sales_team.group_sale_manager'):
                 res.state = 'director_operation'
-            elif self.env.user.has_group('sales_team.group_sale_salesman_all_leads'):
-                res.state = 'manager'
             else:
-                res.state = 'expert'
+                res.state = 'senior'
 
     def _check_validation(self):
         for res in self:
