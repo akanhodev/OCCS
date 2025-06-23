@@ -108,6 +108,13 @@
 
                             <field name="state" widget="statusbar" statusbar_visible="draft,sent,sale"/>
                             <field name="check_validation" invisible="1"/>
+                            <field name="is_subscription" invisible="1"/>
+                            <field name="subscription_state" invisible="1"/>
+                            <field name="end_date" invisible="1"/>
+                            <field name="archived_product_count" invisible="1"/>
+                            <field name="has_recurring_line" invisible="1"/>
+                            <field name="user_quantity" invisible="1"/>
+                            <field name="user_extend" invisible="1"/>
                         </header>
                     </xpath>
                     <!-- <xpath expr="//header/button[@name='action_confirm']" position="attributes">

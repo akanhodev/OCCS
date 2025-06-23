@@ -24,6 +24,7 @@ class ProjectTaskType(models.Model):
 
 class ProjectProject(models.Model):
     _inherit = "project.project"
+    _rec_name = "reference"
 
     saler_user_id = fields.Many2one("res.users", "commercial(e)", required=False)
     sale_order_id = fields.Many2one("sale.order","Commande client Associee", required=False)
@@ -106,11 +107,11 @@ class ProjectProject(models.Model):
         for vals in vals_list:
             if 'company_id' in vals:
                 self = self.with_company(vals['company_id'])
-            if vals.get('name', _("New")) == _("New"):
+            if vals.get('reference', _("New")) == _("New"):
                 seq_date = fields.Datetime.context_timestamp(
                     self, fields.Datetime.to_datetime(vals['date_recept'])
                 ) if 'date_recept' in vals else None
-                vals['name'] = self.env['ir.sequence'].next_by_code(
+                vals['reference'] = self.env['ir.sequence'].next_by_code(
                     'project.project', sequence_date=seq_date) or _("New")
         return super().create(vals_list)
 

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+       <record id="legal_status_form_view" model="ir.ui.view">
+            <field name="name">legal.status.form</field>
+            <field name="model">legal.status</field>
+            <field name="arch" type="xml">
+                <form string="Statut légal">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="active" />
+                        </group>
+                        <group>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="legal_status_tree_view" model="ir.ui.view">
+            <field name="name">legal.status.tree</field>
+            <field name="model">legal.status</field>
+            <field name="arch" type="xml">
+                <tree string="Statut légal">
+                    <field name="name"/>
+                    <field name="description"/>
+                    <field name="active" />
+                </tree>
+            </field>
+        </record>
+
+        <record id="status_legal_act_window" model="ir.actions.act_window">
+            <field name="name">Statut legal</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">legal.status</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem name="Statut" id="status_legal_menu" parent="contacts.res_partner_menu_config" action="status_legal_act_window"/>
+
+        <record id="res_segmentation_form_view" model="ir.ui.view">
+            <field name="name">res.segmentation.form</field>
+            <field name="model">res.segmentation</field>
+            <field name="arch" type="xml">
+                <form string="Segmentation">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="active" />
+                        </group>
+                        <group>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="res_segmentation_tree_view" model="ir.ui.view">
+            <field name="name">res.segmentation.form</field>
+            <field name="model">res.segmentation</field>
+            <field name="arch" type="xml">
+                <tree string="Statut légal">
+                    <field name="name"/>
+                    <field name="active" />
+                    <field name="description"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="res_segmentation_act_window" model="ir.actions.act_window">
+            <field name="name">Statut legal</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">res.segmentation</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem name="Segmentations" id="segmentation_menu" parent="contacts.res_partner_menu_config" action="res_segmentation_act_window"/>
+
+
+
+        <!-- res.regime.imposition -->
+        <record id="res_regime_imposition_form_view" model="ir.ui.view">
+            <field name="name">res.regime.imposition.form</field>
+            <field name="model">res.regime.imposition</field>
+            <field name="arch" type="xml">
+                <form string="Régime d'imposition">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="active" />
+                        </group>
+                        <group>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="res_regime_imposition_tree_view" model="ir.ui.view">
+            <field name="name">res.regime.imposition.form</field>
+            <field name="model">res.regime.imposition</field>
+            <field name="arch" type="xml">
+                <tree string="Régime d'imposition">
+                    <field name="name"/>
+                    <field name="active" />
+                    <field name="description"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="res8regime_imposition_act_window" model="ir.actions.act_window">
+            <field name="name">Statut legal</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">res.regime.imposition</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem name="Régimes d'imposition" id="regime_imposition_menu" parent="contacts.res_partner_menu_config" action="res8regime_imposition_act_window"/>
+
+    </data>
+</odoo>

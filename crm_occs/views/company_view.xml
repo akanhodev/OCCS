@@ -13,6 +13,8 @@
                             <group>
                                 <field name="director_operation_id" />
                                 <field name="signature_do" />
+                                <button name="compute_all_saving" string="Compute Saving" type="object" />
+                                <button name="compute_all_reference_projet" string="Compute Projects" type="object" />
                             </group>
                             <group>
                                 <field name="president_id" />

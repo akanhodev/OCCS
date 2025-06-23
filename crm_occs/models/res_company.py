@@ -1,7 +1,7 @@
 #-*- coding:utf-8 -*-
 
 
-from odoo import api, fields, models
+from odoo import api, fields, models, _
 
 
 class ResCompany(models.Model):
@@ -16,3 +16,23 @@ class ResCompany(models.Model):
     taux_ebitda = fields.Float("Taux EBITDA", required=True, default=10.6)
     signature_do = fields.Binary("Signature DO")
     signature_president = fields.Binary("Signature President")
+
+    def compute_all_saving(self):
+        for res in self:
+            orders = self.env['purchase.order'].search([])
+            if orders:
+                for ord in orders:
+                    if ord.amount_before_savings == 0:
+                        ord.amount_before_savings = ord.amount_untaxed
+                        marge_saving = ord.amount_before_savings - ord.amount_untaxed if ord.amount_before_savings > 0 else ord.amount_untaxed
+                        ord.marge_saving = marge_saving
+                        ord.perc_marge_saving = marge_saving / ord.amount_before_savings * 100 if ord.amount_before_savings > 0 else 0.0
+
+    def compute_all_reference_projet(self):
+        for res in self:
+            projects = self.env['project.project'].search([], order='create_date')
+            for proj in projects:
+                ref = self.env['ir.sequence'].next_by_code(
+                    'project.project', sequence_date=False) or _("New")
+                if ref:
+                    proj.reference = ref

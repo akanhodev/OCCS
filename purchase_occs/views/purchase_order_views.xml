@@ -24,8 +24,9 @@
                 </header>
             </xpath>
             <field name="partner_id" position="after">
-                <field name="flow_id" />
-                <field name="check_validation" />
+                <field name="flow_id" invisible="1"/>
+                <field name="check_validation" invisible="1"/>
+                <field name="object" />
                 <field name="nature_id" />
                 <field name="domaine_id" />
                 <field name="project_id" />

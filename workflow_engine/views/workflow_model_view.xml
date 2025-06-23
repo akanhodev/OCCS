@@ -26,6 +26,10 @@
                                 <field name="minimum_amount" invisible="not use_amount_control"/>
                                 <field name="maximum_amount" invisible="not use_amount_control"/>
                             </group>
+                            <group>
+                                <field name="used_specifc_flied" />
+                                <field name="specifc_flied" invisible="not used_specifc_flied" />
+                            </group>
                         </group>
                         <notebook>
                             <page string="États">

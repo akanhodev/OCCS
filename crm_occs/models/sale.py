@@ -1,7 +1,9 @@
 #-*- coding:utf-8 -*-
 
 
-from odoo import api, fields, models, _
+from odoo import api, fields, models, _, SUPERUSER_ID
+from odoo.http import request
+
 from odoo.exceptions import ValidationError, UserError, AccessError
 
 import logging
@@ -59,6 +61,17 @@ class SaleOrder(models.Model):
     date_reject = fields.Datetime("Date de rejet")
     rejected_by = fields.Many2one("res.users", "Rejeté par")
     perc_accompte = fields.Float("% acompte", default=30)
+    record_url = fields.Char("URL", compute='_compute_record_url')
+
+    @api.model
+    def _compute_record_url(self):
+        """ This method is called for computed current record url.
+        Returns: Current record url
+        """
+        menu = self.env.ref('sale.sale_menu_root')
+        base_url = request.env['ir.config_parameter'].sudo().get_param('web.base.url')
+        base_url += '/web#id=%d&view_type=form&model=%s&menu_id=%s' % (self.id, self._name, menu.id)
+        self.record_url = base_url
 
     def _get_workflow_validation(self):
         wrkflw_obj = self.env['workflow.model']
@@ -236,19 +249,23 @@ class SaleOrder(models.Model):
 
     def validate_sale_and_submit(self):
         for res in self:
-            _logger.warning(res.state)
-            transition = res.flow_id.get_transition(res.flow_id, res.state)
-            if transition:
-                if transition.to_state.is_final:
-                    res.action_lock()
-                    res.action_confirm()
-                res.state = transition.to_state.code
-                res.final_state =  transition.to_state.is_final
+            attachments = self.env['ir.attachment'].search([('res_model', '=', self._name), ('res_id', '=', res.id)])
+            if attachments:
+                _logger.warning(res.state)
+                transition = res.flow_id.get_transition(res.flow_id, res.state)
                 if transition:
-                    for template in transition.mail_template_ids:
-                        res._manage_notification(template)
+                    if transition.to_state.is_final:
+                        res.action_lock()
+                        res.action_confirm()
+                    res.state = transition.to_state.code
+                    res.final_state =  transition.to_state.is_final
+                    if transition:
+                        for template in transition.mail_template_ids:
+                            res._manage_notification(template)
+                else:
+                    raise ValidationError("Aucune transition disponible")
             else:
-                raise ValidationError("Aucune transition disponible")
+                raise ValidationError("Les pièces jointes sont obligatoires")
 
 
 

@@ -28,6 +28,10 @@
                     </div>
                 </button>
             </xpath>
+
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="reference" />
+            </xpath>
             <xpath expr="//field[@name='user_id']" position="after">
                 <field name="assignment_date" />
             </xpath>

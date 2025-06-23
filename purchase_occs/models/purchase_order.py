@@ -22,12 +22,27 @@ class PurchaseOrder(models.Model):
     date_validation = fields.Date("Date de validation")
     final_state = fields.Boolean("Etat final", default=False)
     amount_before_savings = fields.Float("Montant avant saving")
-    marge_saving = fields.Float("Montant saving")
-    perc_marge_saving = fields.Float("Pourcentage saving")
+    marge_saving = fields.Float("Montant saving", compute='_compute_marge_saving', store=True)
+    perc_marge_saving = fields.Float("Pourcentage saving", compute='_compute_marge_saving', store=True)
     rejection_reason = fields.Text('Motif du rejet', required=True)
     date_reject = fields.Datetime("Date de rejet")
     rejected_by = fields.Many2one("res.users", "Rejeté par")
     check_validation = fields.Boolean("Etat de validation", default=False, compute="_check_validation")
+    object = fields.Char("Objet", reauired=True)
+
+    @api.onchange('amount_untaxed')
+    def _onchange_amount_untaxed(self):
+        for res in self:
+            if res.amount_untaxed != 0 and res.amount_before_savings == 0:
+                res.amount_before_savings = res.amount_untaxed
+
+    @api.depends('amount_before_savings')
+    def _compute_marge_saving(self):
+        for purchase in self:
+            marge_saving = purchase.amount_before_savings -  purchase.amount_untaxed if purchase.amount_before_savings > 0 else purchase.amount_untaxed
+            purchase.amount_before_savings = purchase.amount_untaxed
+            purchase.marge_saving = marge_saving
+            purchase.perc_marge_saving = marge_saving / purchase.amount_before_savings * 100 if purchase.amount_before_savings > 0 else 0.0
 
     def _get_workflow_validation(self):
         wrkflw_obj = self.env['workflow.model']
@@ -50,20 +65,24 @@ class PurchaseOrder(models.Model):
 
     def submit_to_validate(self):
         for res in self:
-            _logger.warning(res.state)
-            transition = res.flow_id.get_transition(res.flow_id, res.state)
-            if transition:
-                if transition.to_state.is_final:
-                    res.button_confirm()
-                    res.date_validation = fields.Date.today()
-                    res.date_approve = fields.Date.today()
-                res.state = transition.to_state.code
-                res.final_state =  transition.to_state.is_final
-                if transition.send_email:
-                    for template in transition.mail_template_ids:
-                        res._manage_notification(template)
+            attachments = self.env['ir.attachment'].search([('res_model', '=', self._name), ('res_id', '=', res.id)])
+            if attachments:
+                _logger.warning(res.state)
+                transition = res.flow_id.get_transition(res.flow_id, res.state)
+                if transition:
+                    if transition.to_state.is_final:
+                        res.button_confirm()
+                        res.date_validation = fields.Date.today()
+                        res.date_approve = fields.Date.today()
+                    res.state = transition.to_state.code
+                    res.final_state =  transition.to_state.is_final
+                    if transition.send_email:
+                        for template in transition.mail_template_ids:
+                            res._manage_notification(template)
+                else:
+                    raise ValidationError("Aucune transition disponible")
             else:
-                raise ValidationError("Aucune transition disponible")
+                raise ValidationError("Les pièces jointes en obligatoires")
 
     def action_to_reject(self):
         self.ensure_one()
