@@ -231,10 +231,14 @@ class SaleOrder(models.Model):
 
     def submit_to_validate(self):
         for res in self:
-            if self.env.user.has_group('sales_team.group_sale_manager'):
-                res.state = 'director_operation'
+            attachments = self.env['ir.attachment'].search([('res_model', '=', self._name), ('res_id', '=', res.id)])
+            if attachments:
+                if self.env.user.has_group('sales_team.group_sale_manager'):
+                    res.state = 'director_operation'
+                else:
+                    res.state = 'senior'
             else:
-                res.state = 'senior'
+                raise ValidationError("Les pièces jointes en obligatoires")
 
     def _check_validation(self):
         for res in self:

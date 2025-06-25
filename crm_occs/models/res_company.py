@@ -36,3 +36,13 @@ class ResCompany(models.Model):
                     'project.project', sequence_date=False) or _("New")
                 if ref:
                     proj.reference = ref
+
+    def compute_all_reference_partner(self):
+        for res in self:
+            partners = self.env['res.partner'].search([])
+            for part in partners:
+                if not part.company_registry:
+                    ref = self.env['ir.sequence'].next_by_code(
+                        'res.partner.seq', sequence_date=False)
+                    part.company_registry = ref
+                    part.ref = ref

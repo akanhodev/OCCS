@@ -12,6 +12,7 @@
         'account',
         'hr',
         'project',
+        'contact',
         'project_occs',
         'purchase_occs'
     ],
