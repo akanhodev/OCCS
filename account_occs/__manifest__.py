@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 {
     'name': 'Personnalisation OCCS',
     'version': '17.0.1.0.0',
@@ -12,11 +13,12 @@
         'account',
         'hr',
         'project',
-        'contact',
+        'contacts',
         'project_occs',
         'purchase_occs'
     ],
     'data': [
+        "wizard/import_statement.xml",
         "views/account_move_view.xml",
     ],
     'installable': True,

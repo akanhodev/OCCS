@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+		<!--<field name="attachment_ids" widget="many2many_binary" attrs="{'required': [('state', '=', 'draft')]}"/>-->
+
+		<record id="hr_expense_view_expenses_analysis_tree_inherit" model="ir.ui.view">
+			<field name="name">hr.expense.tree.form.inherit</field>
+			<field name="model">hr.expense</field>
+			<field name="inherit_id" ref="hr_expense.hr_expense_view_expenses_analysis_tree"/>
+			<field name="arch" type="xml">
+				<xpath expr="//field[@name='is_editable']" position="before">
+					<field name="type_nv"/>
+				</xpath>
+			</field>
+		</record>
+		<record id="hr_expense_view_form_inherit" model="ir.ui.view">
+			<field name="name">hr.expense.view.form.inherit</field>
+			<field name="model">hr.expense</field>
+			<field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+			<field name="arch" type="xml">
+				<xpath expr="//div[hasclass('oe_title')]" position="before">
+					<!--<separator string="Type note de frais"/>
+					<field name="type_nv" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>-->
+					<div class="oe_title">
+                        <label for="type_nv" class="oe_edit_only"/>
+                        <h5>
+                            <field name="type_nv" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'" force_save="1"/>
+                        </h5>
+                    </div>
+				</xpath>
+			</field>
+		</record>
+		<!--
+
+				<xpath expr="//button[@name='create_action']" position="replace">
+                    <button name="method_direct_trigger" type="object" string="Run Manually" class="oe_highlight" invisible="state != 'code'"/>
+                </xpath>
+                <xpath expr="//button[@name='unlink_action']" position="replace">
+                </xpath>
+                <xpath expr="//button[@name='run']" position="replace">
+                </xpath>
+
+		-->
+		<record id="view_hr_expense_sheet_form_inherit" model="ir.ui.view">
+			<field name="name">hr.expense.sheet.view.form.inherit</field>
+			<field name="model">hr.expense.sheet</field>
+			<field name="inherit_id" ref="hr_expense.view_hr_expense_sheet_form"/>
+			<field name="arch" type="xml">
+				<xpath expr="//field[@name='account_move_ids']" position="after">
+					<field name="account_move_ids2" invisible="1"/>
+					<field name="is_remboursement_greater" invisible="1"/>
+				</xpath>
+				<xpath expr="//div[hasclass('oe_title')]" position="before">
+					<div class="oe_title">
+                        <label for="type_nv" class="oe_edit_only"/>
+                        <h5>
+                            <field name="type_nv" widget="radio" options="{'horizontal': true}" readonly="1" force_save="1"/>
+                        </h5>
+                    </div>
+				</xpath>
+				<xpath expr="//button[@name='action_open_expense_view']" position="after">
+					<button name="action_open_account_moves2" class="oe_stat_button" icon="fa-file-text-o" type="object" invisible="nb_account_move2 == 0" groups="account.group_account_invoice">
+						<div class="o_stat_info">
+							<field name="nb_account_move2" class="o_stat_value"/>
+							<span class="o_stat_text">Pièce comptable trop / mois perçu</span>
+						</div>
+					</button>
+				</xpath>
+				<xpath expr="//button[@name='action_approve_expense_sheets']" position="replace">
+                    <button name="action_approve_expense_sheets"
+                            string="Soumettre au contrôleur"
+                            type="object"
+                            data-hotkey="q"
+                            context="{'validate_analytic': True}"
+                            invisible="not can_approve or state != 'submit'"
+							groups="note_frais_occs.group_senior_manager"
+                            class="oe_highlight o_expense_sheet_approve"/>
+					<button name="action_controleur_approve_sheets"
+                            string="Soumettre au DO"
+                            type="object"
+                            data-hotkey="q"
+                            context="{'validate_analytic': True}"
+                            invisible="state != 'approve'"
+							groups="note_frais_occs.group_controleur_gestion"
+                            class="oe_highlight o_expense_sheet_approve"/>
+					<button name="action_dopp_approve_sheets"
+                            string="Soumettre à l'assistante"
+                            type="object"
+                            data-hotkey="q"
+                            context="{'validate_analytic': True}"
+                            invisible="state != 'd_opp'"
+							groups="note_frais_occs.group_directeur_operations"
+                            class="oe_highlight o_expense_sheet_approve"/>
+                </xpath>
+				<xpath expr="//button[@name='action_sheet_move_create']" position="replace">
+					<button name="action_sheet_move_create"
+                            string="Enregistrer les pièces comptables"
+                            type="object"
+                            data-hotkey="y"
+                            class="oe_highlight o_expense_sheet_post"
+                            invisible="state not in ('av_regul', 'treso') or is_remboursement_greater"
+                            groups="note_frais_occs.group_assistante"/>
+					<button name="action_assistante_senior_manager"
+                            string="Soumettre au Senior manager"
+                            type="object"
+                            data-hotkey="Z"
+                            class="oe_highlight o_expense_sheet_post"
+                            invisible="not is_remboursement_greater"
+                            groups="note_frais_occs.group_assistante"/>
+				</xpath>
+				<xpath expr="//field[@name='accounting_date']" position="after">
+					<field name="attachment_ids" widget="many2many_binary" invisible="state not in ('av_regul', 'treso', 'post', 'done')"/>
+				</xpath>
+				<xpath expr="//group[@name='expense_total']" position="replace">
+					<group>
+						<group string="Infor remboursement" invisible="state not in ('av_regul', 'treso', 'post', 'done')">
+							<field name="remboursement" readonly="state in ('post', 'done', 'cancel')"/>
+							<field name="diff_remboursement"/>
+						</group>
+						<group class="oe_subtotal_footer" colspan="2" name="expense_total">
+							<field name="untaxed_amount"/>
+							<div class="oe_inline o_td_label">
+								<label for="total_tax_amount"/>
+							</div>
+							<field name="total_tax_amount" nolabel="1"/>
+							<div class="oe_inline o_td_label">
+								<label for="total_amount"/>
+							</div>
+							<field name="total_amount" nolabel="1" class="oe_subtotal_footer_separator"/>
+							<field name="amount_residual" class="oe_subtotal_footer_separator" invisible="state not in ('post', 'done')"/>
+						</group>
+					</group>
+				</xpath>
+				<!--<xpath expr="//field[@name='state']" position="replace">
+					<field name="state" widget="statusbar" statusbar_visible="draft,submit,d_opp,av_regul,post,cancel" force_save="1" invisible="state != 'cancel'"/>
+				</xpath>-->
+			</field>
+		</record>
+    </data>
+</odoo>
