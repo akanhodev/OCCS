@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Initiateur : Soumettre au senior manager -->
+        <record id="email_action_submit_sheet" model="mail.template">
+            <field name="name">Soumission note de frais</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.user_id.login }}</field>
+            <field name="subject">Soumission note de frais de {{ object.beneficiaire_id.name }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            La note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> vous a été soumis pour validation.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <!-- Senior manager : Approuver "Soumettre au contrôleur" -->
+        <record id="email_action_approve_expense_sheets" model="mail.template">
+            <field name="name">Soumission note de frais</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.email_to }}</field>
+            <field name="subject">Soumission note de frais de {{ object.beneficiaire_id.name }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            La note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> vous a été soumis pour validation.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <!-- Contrôleur de gestion ⇒ Directeur des opérations -->
+        <record id="email_action_controleur_approve_sheets" model="mail.template">
+            <field name="name">Soumission note de frais</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.email_to }}</field>
+            <field name="subject">Soumission note de frais de {{ object.beneficiaire_id.name }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            La note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> vous a été soumis pour validation.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <!-- Directeur des opérations ⇒ Trésorier -->
+        <record id="email_action_dopp_approve_sheets_treso" model="mail.template">
+            <field name="name">Soumission note de frais</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.email_to }}</field>
+            <field name="subject">Soumission note de frais de {{ object.beneficiaire_id.name }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            La note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> vous a été soumis pour Paiement.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <!-- Directeur des opérations ⇒ comptable -->
+        <record id="email_action_dopp_approve_sheets_comptable" model="mail.template">
+            <field name="name">Soumission note de frais</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.email_to }}</field>
+            <field name="subject">Soumission note de frais de {{ object.beneficiaire_id.name }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            La note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> vous a été soumis pour validation.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <!-- Comptable ⇒ Soumettre à la trésorie pour décaissement -->
+        <record id="email_action_compta_to_treso" model="mail.template">
+            <field name="name">Soumission note de frais</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.email_to }}</field>
+            <field name="subject">Soumission note de frais de {{ object.beneficiaire_id.name }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            La note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> vous a été soumis pour validation.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <!-- Comptable ⇒ Soumettre à la trésorie pour décaissement -->
+        <record id="email_action_treso_decaissement_ok" model="mail.template">
+            <field name="name">Note de frais : Décaissement effectué</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.beneficiaire_id.work_email }}</field>
+            <field name="subject">Soumission note de frais de {{ object.beneficiaire_id.name }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            Votre note de frais de <span style="font-weight:bold;" t-out="object.total_amount or ''"/> a été décaissé.
+                        </p>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <!-- Treso trésorie pour décaissement -->
+        <record id="email_action_treso_paiement_ok" model="mail.template">
+            <field name="name">Note de frais : paiement effectué</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.employee_id.work_email }}</field>
+            <field name="subject">Soumission note de frais de {{ object.beneficiaire_id.name }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            La note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> a été décaissé.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <!-- Assistante ⇒ validation : Si Remboursement = Avance -->
+        <record id="email_action_assistante_sheet_done" model="mail.template">
+            <field name="name">Note de frais : Décaissement effectué</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.beneficiaire_id.work_email }}</field>
+            <field name="subject">Soumission note de frais de {{ object.beneficiaire_id.name }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            La note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> a été décaissé.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <!-- Assistante ⇒ soumission pour validation : trop_percu -->
+        <record id="email_action_assistante_sheet_trop_percu" model="mail.template">
+            <field name="name">Note de frais : Trop perçu</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.email_to }}</field>
+            <field name="subject">Soumission note de frais de {{ object.beneficiaire_id.name }} pour trop perçu</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            La note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> vous été soumis pour un trop perçu.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <!-- Assistante ⇒ soumission pour validation : moins_percu -->
+        <record id="email_action_assistante_sheet_moins_percu" model="mail.template">
+            <field name="name">Note de frais : moins perçu</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.email_to }}</field>
+            <field name="subject">Soumission note de frais de {{ object.beneficiaire_id.name }} pour moins perçu</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            La note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> vous été soumis pour un moins perçu.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <!-- Assistante ⇒ soumission pour validation : moins_percu -->
+        <record id="email_action_notifier_tresorier_trop_percu" model="mail.template">
+            <field name="name">Note de frais : trop perçu</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.email_to }}</field>
+            <field name="subject">Trôp perçu note frais de {{ object.beneficiaire_id.name }} Comptabilisé</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            Le trop perçu de la note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> a été comptabilisé.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <record id="email_action_notifier_tresorier_moins_percu" model="mail.template">
+            <field name="name">Note de frais : moins perçu</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.email_to }}</field>
+            <field name="subject">Moins perçu note frais de {{ object.beneficiaire_id.name }} Comptabilisé</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                             Le moins perçu de la note de frais de <span style="font-weight:bold;" t-out="object.beneficiaire_id.name or ''"/> a été comptabilisé.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <record id="action_refus_sheet" model="mail.template">
+            <field name="name">Note de frais refusé</field>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="model_id" ref="note_frais_occs.model_hr_expense_sheet"/>
+            <field name="email_to">{{ object.employee_id.work_email }}</field>
+            <field name="subject">Note de frais de {{ object.beneficiaire_id.name }} refusé</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour Mme/Mr,
+                        <p>
+                            La note de frais de <span style="font-weight:bold;" t-out="object.total_amount or ''"/> a été refusé.
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.url_link }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder à la NDF.
+                            </a>
+                        </div>
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
-
+from datetime import timedelta, time
+import logging
+_logger = logging.getLogger(__name__)
 from odoo import fields, models, api, _, Command
 from odoo.exceptions import UserError, RedirectWarning, ValidationError
+from odoo.http import request
 from odoo.tools.misc import format_date, clean_context
 from odoo.tools import email_split, float_repr, float_round, is_html_empty
 
@@ -10,16 +13,609 @@ class ResCompany(models.Model):
 
     account_id = fields.Many2one("account.account", "Compte trop perçu")
     account_id2 = fields.Many2one("account.account", "Compte moins perçu")
-    journal_id = fields.Many2one("account.journal", domain=[('type', '=', 'sale')], string="Journal trop perçu")
-    journal_id2 = fields.Many2one("account.journal", domain=[('type', '=', 'purchase')], string="Journal moins perçu")
+    journal_id = fields.Many2one("account.journal", domain=[('type', '=', 'cash')], string="Journal trop perçu")
+    journal_id2 = fields.Many2one("account.journal", domain=[('type', '=', 'cash')], string="Journal moins perçu")
+
+class IntervalIndemnity(models.Model):
+    _name = 'interval.indemnity'
+
+    name = fields.Char("Description")
+    interval1 = fields.Integer(default=1)
+    interval2 = fields.Integer(default=10)
+    interval3 = fields.Integer(default=11)
+    interval4 = fields.Integer(default=20)
+    interval5 = fields.Integer(default=21)
+    taux_100 = fields.Float(default=100)
+    taux_75 = fields.Float(default=75)
+    taux_50 = fields.Float(default=50)
+    type_calcul = fields.Selection([
+        ('percentage', "Pourcentage"),
+        ('amount', "Montant"),
+    ], "Type calcul")
+    emploi_category_id = fields.Many2one("hr.contract.category" , string="Emploi/Catégorie")
+    forfais_repas_depart_ids = fields.One2many("forfais.repas.depart", "interval_id", "Forfais repas départ")
+    forfais_repas_arrivee_ids = fields.One2many("forfais.repas.arrivee", "interval_id", "Forfais repas arrivée")
+
+
+class IntervalForfaisRepasDepart(models.Model):
+    _name = 'forfais.repas.depart'
+
+    heure_debut = fields.Float(string="Début Heures")
+    heure_fin = fields.Float(string="Fin Heures")
+    dejeuner = fields.Selection([
+        ('yes', "Oui"),
+        ('no', "Non"),
+    ], "Déjeuner")
+    diner = fields.Selection([
+        ('yes', "Oui"),
+        ('no', "Non"),
+    ], "Diner")
+    interval_id = fields.Many2one("interval.indemnity")
+
+
+class IntervalForfaisRepasArrivee(models.Model):
+    _name = 'forfais.repas.arrivee'
+
+    heure_debut = fields.Float(string="Début Heures")
+    heure_fin = fields.Float(string="Fin Heures")
+    dejeuner = fields.Selection([
+        ('yes', "Oui"),
+        ('no', "Non"),
+    ], "Déjeuner")
+    diner = fields.Selection([
+        ('yes', "Oui"),
+        ('no', "Non"),
+    ], "Diner")
+    interval_id = fields.Many2one("interval.indemnity")
+
+
+
+class HrExpenseIndemnity(models.Model):
+    _name = 'hr.expense.indemnity'
+    _rec_name = "name"
+    _inherit = ['mail.thread.main.attachment', 'mail.activity.mixin', 'analytic.mixin']
+
+    @api.model
+    def _default_employee_id(self):
+        employee = self.env.user.employee_id
+        if not employee and not self.env.user.has_group('hr_expense.group_hr_expense_team_approver'):
+            raise ValidationError(_('The current user has no related employee. Please, create one.'))
+        return employee
+
+    name = fields.Char("Description")
+    currency_id = fields.Many2one('res.currency', store=True, tracking=True, string='Currency',
+                                  default=lambda self: self.env.user.company_id.currency_id.id)
+    type_destination = fields.Selection([
+        ('local', "Côte d'ivoire"),
+        ('non_local', "Étranger"),
+    ], "Destination")
+    lines_ids = fields.One2many("hr.expense_indemnity.line", "hr_expense_indemnity_id", "Ligne Indemnité")
+    date = fields.Date("Date")
+    # Période mission
+    date_from = fields.Datetime("Date et heure départ")
+    date_to = fields.Datetime("Date et heure retour")
+    company_id = fields.Many2one("res.company", "Société", default=lambda self: self.env.user.company_id.id)
+    description = fields.Text("Note")
+    state = fields.Selection([
+        ('draft', "Brouillon"),
+        ('done', "Validé"),
+        ('ndf', "Note de frais"),
+        ('cancel', "Annulé"),
+    ], "État", default="draft")
+    employee_id = fields.Many2one(
+        comodel_name='hr.employee',
+        string="Initiateur",
+        compute='_compute_employee_id', precompute=True, store=True, readonly=False,
+        required=True,
+        default=_default_employee_id,
+        check_company=True,
+        domain=[('filter_for_expense', '=', True)],
+        tracking=True,
+    )
+    beneficiaire_id = fields.Many2one(comodel_name='hr.employee', string="Bénéficiaire")
+    emploi_category_id = fields.Many2one(related='beneficiaire_id.emploi_category_id', store=True, string="Emploi/Catégorie")
+    note_frais_count = fields.Integer(string='Total', compute="_get_note_frais_count")
+    montant = fields.Monetary("Montant", compute="_get_montant", store=True, precompute=True)
+    nb_jours = fields.Integer("Nombre de jours", compute="_compute_nb_jours", store=True)
+    country_id = fields.Many2one("res.country", "Pays")
+
+    def _get_note_frais_count(self):
+        for rec in self:
+            expense_ids = self.env['hr.expense'].search([('indemnity_id', '=', rec.id)])
+            rec.note_frais_count = len(expense_ids)
+
+    @api.depends('company_id')
+    def _compute_employee_id(self):
+        if not self.env.context.get('default_employee_id'):
+            for indemnity in self:
+                indemnity.employee_id = self.env.user.with_company(indemnity.company_id).employee_id
+
+    @api.depends('emploi_category_id')
+    @api.onchange('emploi_category_id')
+    def _get_lines_ids(self):
+        for rec in self:
+            if rec.emploi_category_id:
+                indemnity_id = self.env['category.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
+                if indemnity_id:
+                    lines_ids = indemnity_id.mapped("lines_ids")
+                    if lines_ids:
+                        if not rec.lines_ids:
+                            for line in lines_ids:
+                                rec.lines_ids = [(0, 0, {
+                                    'indemnity_id': line.indemnity_id.id,
+                                    'prix_unitaire': line.amount,
+                                })]
+                        else:
+                            if len(rec.lines_ids) > 0:
+                                for line in rec.lines_ids:
+                                    line.unlink()
+                            for line in lines_ids:
+                                rec.lines_ids = [(0, 0, {
+                                    'indemnity_id': line.indemnity_id.id,
+                                    'prix_unitaire': line.amount,
+                                })]
+
+    @api.depends('date_from', 'date_to')
+    @api.onchange('date_from', 'date_to')
+    def action_compute_line(self):
+        for rec in self:
+            if not rec.date_from or not rec.date_to:
+                for line in rec.lines_ids:
+                    line.nbre = 0
+                continue
+
+            start_dt = rec.date_from
+            end_dt = rec.date_to
+            start_date = start_dt.date()
+            end_date = end_dt.date()
+            delta = (end_date - start_date).days
+            jour_total = max(delta, 0)
+            nuitees = jour_total
+            indemnity_id = self.env['interval.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
+            if not indemnity_id:
+                raise UserError("Aucun interval.indemnity trouvé.")
+
+            limit1 = indemnity_id.interval2
+            limit2 = indemnity_id.interval4
+            if rec.type_destination == 'local':
+                for line in rec.lines_ids:
+                    base = line.prix_unitaire or 0.0
+                    if line.indemnity_id.type_indemnity == 'hebergement':
+                        palier_1 = min(nuitees, limit1)
+                        palier_2 = min(max(nuitees - limit1, 0), limit2 - limit1)
+                        palier_3 = max(nuitees - limit2, 0)
+                        taux_100 = indemnity_id.taux_100 / 100
+                        taux_75 = indemnity_id.taux_75 / 100
+                        taux_50 = indemnity_id.taux_50 / 100
+                        total = (
+                                palier_1 * base * taux_100 +
+                                palier_2 * base * taux_75 +
+                                palier_3 * base * taux_50
+                        )
+                        line.nbre = jour_total
+                        line.montant = total
+                self.action_generate_repas_lines()
+            if rec.type_destination == 'non_local':
+                for line in rec.lines_ids:
+                    line.montant = line.nbre * line.prix_unitaire
+                #self.action_generate_repas_lines()
+
+
+    def action_generate_repas_lines(self):
+        for rec in self:
+            if not rec.date_from or not rec.date_to:
+                continue
+
+            start_dt = rec.date_from
+            end_dt = rec.date_to
+            start_date = start_dt.date()
+            end_date = end_dt.date()
+            jours_total = (end_date - start_date).days + 1
+            jours_inter = max(jours_total - 2, 0)
+            indemnity_id = self.env['interval.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
+            # === Récupération de l’indemnité repas
+            indemnity_repas = rec.lines_ids.filtered(lambda l: l.indemnity_id.type_indemnity == 'repas')
+            if not indemnity_repas:
+                continue  # Aucune indemnité repas associée
+
+            indemnity = indemnity_repas[0].indemnity_id
+            prix_unitaire = indemnity_repas[0].prix_unitaire or 0.0
+            repas_par_jour = prix_unitaire * 2
+            rec.lines_ids.filtered(lambda l: l.indemnity_id.type_indemnity == 'repas').unlink()
+            taux_100 = indemnity_id.taux_100 / 100
+            taux_75 = indemnity_id.taux_75 / 100
+            taux_50 = indemnity_id.taux_50 / 100
+            # === Repas jour de départ ===
+            forfais_repas_depart_ids = indemnity_id.mapped("forfais_repas_depart_ids")
+            h_depart = start_dt.time()
+            for line in forfais_repas_depart_ids:
+                heure_du_jour = start_dt.hour + start_dt.minute / 60.0
+                heure_debut = line.heure_debut
+                heure_fin = line.heure_fin
+                nbre_repas = 0
+
+                heure_debut_str = self.float_to_hour_min_str(heure_debut)
+                #h_depart_str = self.float_to_hour_min_str(h_depart)
+                heure_fin_str = self.float_to_hour_min_str(heure_fin)
+
+                if line.dejeuner == 'yes':
+                    nbre_repas +=1
+                if line.diner == 'yes':
+                    nbre_repas += 1
+                if self.is_heure_in_range(heure_du_jour, heure_debut, heure_fin):
+                    #if heure_debut <= heure_du_jour <= heure_fin:
+                    print(line.heure_debut, line.heure_fin, heure_du_jour, nbre_repas)
+                    montant = prix_unitaire * nbre_repas * taux_100
+                    if nbre_repas:
+                        rec.lines_ids = [(0, 0, {
+                            'name': f"{nbre_repas} repas : heure de départ compris {heure_debut_str} <= {str(h_depart)[:5]} <= {heure_fin_str}",
+                            'prix_unitaire': prix_unitaire,
+                            'nbre': nbre_repas,
+                            'montant': montant ,
+                            'indemnity_id': indemnity.id,
+                        })]
+            # === Repas jour d’arrivée ===
+            forfais_repas_arrivee_ids = indemnity_id.mapped("forfais_repas_arrivee_ids")
+            h_arrivee = end_dt.time()
+            for line in forfais_repas_arrivee_ids:
+                heure_du_jour = end_dt.hour + end_dt.minute / 60.0
+                heure_debut = line.heure_debut
+                heure_fin = line.heure_fin
+                nbre_repas = 0
+
+                heure_debut_str = self.float_to_hour_min_str(heure_debut)
+                #h_h_arrivee_str = self.float_to_hour_min_str(h_arrivee)
+                heure_fin_str = self.float_to_hour_min_str(heure_fin)
+
+                if line.dejeuner == 'yes':
+                    nbre_repas +=1
+                if line.diner == 'yes':
+                    nbre_repas += 1
+                if self.is_heure_in_range(heure_du_jour, heure_debut, heure_fin):
+                    _logger.warning('Save service error : %s %s %s',
+                                    (line.heure_debut, line.heure_fin, heure_du_jour, nbre_repas))
+                    montant = prix_unitaire * nbre_repas * taux_50
+                    if nbre_repas:
+                        rec.lines_ids = [(0, 0, {
+                            'name': f"{nbre_repas} repas : heure d'arrivée compris {heure_debut_str} <= {str(h_arrivee)[:5]} <= {heure_fin_str}",
+                            'prix_unitaire': prix_unitaire,
+                            'nbre': nbre_repas,
+                            'montant': montant,
+                            'indemnity_id': indemnity.id,
+                        })]
+            # === Palier dynamique pour jours intermédiaires ===
+            if jours_inter > 0:
+                indemnity_id = self.env['interval.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
+                if not indemnity_id:
+                    raise UserError("Aucun intervalle d’indemnité trouvé.")
+
+                limit1 = indemnity_id.interval2
+                limit2 = indemnity_id.interval4
+
+                palier_1 = min(jours_inter, limit1)
+                palier_2 = min(max(jours_inter - limit1, 0), limit2 - limit1)
+                palier_3 = max(jours_inter - limit2, 0)
+
+                if palier_1:
+                    rec.lines_ids = [(0, 0, {
+                        'name': f'Palier 1 : {palier_1} jours => {palier_1} * 2',
+                        'prix_unitaire': prix_unitaire,
+                        'nbre': palier_1 * 2,
+                        'montant': palier_1 * repas_par_jour * taux_100,
+                        'indemnity_id': indemnity.id,
+                    })]
+
+                if palier_2:
+                    rec.lines_ids = [(0, 0, {
+                        'name': f'Palier 2 : {palier_2} jours => {palier_2} * 2',
+                        'prix_unitaire': prix_unitaire,
+                        'nbre': palier_2 * 2,
+                        'montant': palier_2 * repas_par_jour * taux_75,
+                        'indemnity_id': indemnity.id,
+                    })]
+
+                if palier_3:
+                    rec.lines_ids = [(0, 0, {
+                        'name': f'Palier 3 : {palier_3} jours => {palier_3} * 2',
+                        'prix_unitaire': prix_unitaire,
+                        'nbre': palier_3 * 2,
+                        'montant': palier_3 * repas_par_jour * taux_50,
+                        'indemnity_id': indemnity.id,
+                    })]
+
+    def float_to_hour_min_str(self, h_float):
+        heures = int(h_float)
+        minutes = int(round((h_float - heures) * 60))
+        if minutes == 60:
+            heures = (heures + 1) % 24
+            minutes = 0
+        return f"{heures:02d}:{minutes:02d}"
+
+    def is_heure_in_range(self, heure, debut, fin):
+        if debut <= fin:
+            # intervalle normal, ex: 08:00 → 17:00
+            return debut <= heure <= fin
+        else:
+            # intervalle nuit, ex: 19:00 → 06:59
+            return heure >= debut or heure <= fin
+
+    @api.depends('lines_ids.montant')
+    def _get_montant(self):
+        for rec in self:
+            rec.montant = sum(line.montant for line in rec.lines_ids)
+
+    @api.depends('date_from', 'date_to')
+    def _compute_nb_jours(self):
+        for rec in self:
+            if rec.date_from and rec.date_to and rec.date_from <= rec.date_to:
+                rec.nb_jours = (rec.date_to - rec.date_from).days + 1
+            else:
+                rec.nb_jours = 0
+
+    def action_draft(self):
+        for rec in self:
+            #rec.lines_ids.filtered(lambda l: l.indemnity_id.type_indemnity == 'repas').unlink()
+            self.env['hr.expense'].search([('indemnity_id', '=', rec.id)]).sudo().unlink()
+            rec.state = 'draft'
+
+    def action_done(self):
+        for rec in self:
+            sheet_ids = self.env['hr.expense.sheet'].search([('state', '!=', 'done'),('is_mission', '=', 'yes'),('beneficiaire_id', '=', rec.beneficiaire_id.id)])
+            if sheet_ids:
+                raise UserError(_("Vous avez des encours de mission pour ce bénéficiaire !"))
+            rec.state = 'done'
+
+    def action_cancel(self):
+        for rec in self:
+            rec.state = 'cancel'
+
+    def create_note_frais(self):
+        product_id = self.env['product.product'].search([('default_code', '=', 'MISS')])
+        data = {
+            'name': self.name,
+            'type_destination': self.type_destination,
+            'total_amount_currency': self.montant,
+            'payment_mode': 'company_account',
+            'beneficiaire_id': self.beneficiaire_id.id,
+            'employee_id': self.employee_id.id,
+            'indemnity_id': self.id,
+            'is_mission': 'yes',
+            'product_id': product_id.id,
+            'type_nv': 'remboursement_avance',
+            'lines_ids': []
+        }
+        lines = []
+        for line in self.lines_ids:
+            data_dict = {
+                'indemnity_id': line.indemnity_id.id,
+                'name': line.name,
+                'nbre': line.nbre,
+                'prix_unitaire': line.prix_unitaire,
+                'montant': line.montant,
+                'hr_expense_indemnity_id': line.hr_expense_indemnity_id.id,
+            }
+            lines.append(data_dict)
+        if lines:
+            data['lines_ids'] = [(0, 0, d) for d in lines]
+        expense_id = self.env['hr.expense'].create(data)
+        self.state = 'ndf'
+        action = self.env["ir.actions.actions"]._for_xml_id("hr_expense.hr_expense_actions_my_all")
+        action['res_id'] = expense_id.id
+        action['views'] = [[self.env.ref('hr_expense.hr_expense_view_form').id, 'form']]
+        return action
+
+    def action_view_note_frais(self):
+        self.ensure_one()
+        action = self.env["ir.actions.actions"]._for_xml_id("hr_expense.hr_expense_actions_my_all")
+        #action['views'] = [[self.env.ref('hr_expense.hr_expense_view_form').id, 'form']]
+        action['domain'] = [('indemnity_id', 'in', self.ids)]
+        return action
+
+
+class HrExpenseIndemnityLine(models.Model):
+    _name = 'hr.expense_indemnity.line'
+
+    indemnity_id = fields.Many2one("indemnity.indemnity", "Indemnité")
+    name = fields.Char("Désignation")
+    prix_unitaire = fields.Float("Coût unitaire")
+    nbre = fields.Float("Nbre", default=1)
+    currency_id = fields.Many2one('res.currency', store=True, tracking=True, string='Currency',
+                                  default=lambda self: self.env.user.company_id.currency_id.id)
+    montant = fields.Monetary("Sous total", currency_field='currency_id', compute='_get_montant', store=True, precompute=True)
+    hr_expense_indemnity_id = fields.Many2one("hr.expense.indemnity")
+
+    @api.depends('prix_unitaire', 'nbre')
+    def _get_montant(self):
+        for rec in self:
+            rec.montant = rec.nbre * rec.prix_unitaire
+
+
+class CategoryIndemnity(models.Model):
+    _name = 'category.indemnity'
+    _rec_name = 'emploi_category_id'
+
+    #name = fields.Char("Nom")
+    emploi_category_id = fields.Many2one("hr.contract.category", string="Emploi/Catégorie")
+    lines_ids = fields.One2many("category.indemnity.line", "category_indemnity_id", "Ligne Indemnité")
+
+class CategoryIndemnityLine(models.Model):
+    _name = 'category.indemnity.line'
+
+    indemnity_id = fields.Many2one("indemnity.indemnity", "Indemnité")
+    currency_id = fields.Many2one('res.currency', store=True, tracking=True, string='Currency',
+                                  default=lambda self: self.env.user.company_id.currency_id.id)
+    amount = fields.Monetary("Montant", currency_field='currency_id')
+    type_indemnity = fields.Selection([
+        ('hebergement', 'Hébergement'),
+        ('repas', "Repas"),
+        ('transport', "Transport"),
+    ], "Type")
+    category_indemnity_id = fields.Many2one("category.indemnity")
+
+
+class Indemnity(models.Model):
+    _name = 'indemnity.indemnity'
+
+    name = fields.Char("Nom")
+    type_indemnity = fields.Selection([
+        ('hebergement', 'Hébergement'),
+        ('repas', "Repas"),
+        ('transport', "Transport"),
+    ], "Type")
+
+
+class HrContractCategory(models.Model):
+    _name = 'hr.contract.category'
+    _description = "Gestion des cetegories d'employee"
+    _order = 'sequence'
+
+    name = fields.Char('Désignation')
+    code = fields.Char('Code')
+    sequence = fields.Integer('Séquence')
+    description = fields.Text('Description')
+
+
+class IndemnityEmploiCategory(models.Model):
+    _name = 'indemnity.emploi.category'
+
+    name = fields.Char("Nom")
+
+class HrEmployee(models.Model):
+    _inherit = "hr.employee"
+
+    emploi_category_id = fields.Many2one("hr.contract.category", "Emploi/Catégorie")
+
 
 class HrExpense(models.Model):
     _inherit = "hr.expense"
 
+    @api.model
+    def _default_employee_id(self):
+        employee = self.env.user.employee_id
+        if not employee and not self.env.user.has_group('hr_expense.group_hr_expense_team_approver'):
+            raise ValidationError(_('The current user has no related employee. Please, create one.'))
+        return employee
+
+    indemnity_id = fields.Many2one("hr.expense.indemnity")
+    journal_ndf_id = fields.Many2one("account.journal", domain=[('type', '=', 'cash')], string="Caisse")
+    employee_id = fields.Many2one(
+        comodel_name='hr.employee',
+        string="Initiateur",
+        compute='_compute_employee_id', precompute=True, store=True, readonly=False,
+        required=True,
+        default=_default_employee_id,
+        check_company=True,
+        domain=[('filter_for_expense', '=', True)],
+        tracking=True,
+    )
+    beneficiaire_id = fields.Many2one(comodel_name='hr.employee', string="Bénéficiaire")
+    user_id = fields.Many2one(comodel_name='res.users',string="Manager", compute='_compute_from_beneficiaire_id',
+                              store=True, readonly=True, tracking=True)
+    hr_expense_indemnity_id = fields.Many2one("hr.expense.indemnity", "Emploi")
     type_nv = fields.Selection([
-        ('remboursement_no_avance', 'Remboursement sans avance'),
-        ('remboursement_avance', "Remboursement avance"),
+        ('remboursement_no_avance', 'Remboursement'),
+        ('remboursement_avance', "Avance"),
     ], "Type note de frais", default="remboursement_no_avance")
+    type_destination = fields.Selection([
+        ('local', "Côte d'ivoire"),
+        ('non_local', "Etranger"),
+    ], "Type destination", default="local")
+    lines_ids = fields.One2many("hr.expense.line", "hr_expense_id", "Ligne NDF")
+    total_indemnite = fields.Monetary("Total indemnité", compute="_get_total_indemnite", store=True)
+    state = fields.Selection(
+        selection=[
+            ('draft', 'To Report'),
+            ('reported', 'To Submit'),
+            ('submitted', 'Submitted'),
+            ('approved', 'Contrôleur'),
+            ('done', 'Done'),
+            ('refused', 'Refused'),
+            ('d_opp', 'Directeur des opérations'),
+            ('treso', "Trésorerie => Décaissement"),
+            ('treso_no_avance', "Trésorerie => Décaissement"),
+            ('compta', "Comptabilité"),
+            ('compta_no_avance', "Comptabilité"),
+            ('compta_no_avance_paiement', "Sortie de caisse enregistrée"),
+            ('av_regul', 'En attente de régularisation'),
+            ('is_remboursement_equal', 'Avance à régulariser'),
+            ('is_remboursement_greater', 'Moins perçu'),
+            ('is_remboursement_small', 'Trôp perçu'),
+            ('trop_percu', 'Trôp perçu => Montant à retourner'),
+            ('moins_percu', 'Moins perçu => Montant à rembourser'),
+            ('piece_trop_moins_percu', 'Comptabilisé'),
+            ('treso_trop_percu', 'Trôp perçu Comptabilisé'),
+            ('treso_moins_percu', 'Moins perçu Comptabilisé'),
+            ('moins_percu_paiement_ok', 'Paiement moins perçu effectué'),
+            ('trop_percu_paiement_ok', 'Restitution trop perçu effectué'),
+            ('treso_decaissement_ok', 'Décaissement effectué'),
+            ('post', 'Comptabilisé'),
+            ('done', 'Clotûré'),
+        ],
+        string="Status",
+        compute='_compute_state', store=True, readonly=True,
+        index=True,
+        copy=False,
+        default='draft',
+    )
+    is_mission = fields.Selection([
+        ('yes', 'Oui'),
+        ('no', "Non"),
+    ], "Est une mission", default="no")
+
+    @api.depends('sheet_id', 'sheet_id.account_move_ids', 'sheet_id.state')
+    def _compute_state(self):
+        for expense in self:
+            if not expense.sheet_id:
+                expense.state = 'draft'
+            elif expense.sheet_id.state == 'draft':
+                expense.state = 'reported'
+            elif expense.sheet_id.state == 'cancel':
+                expense.state = 'refused'
+            #elif expense.sheet_id.state in {'approve', 'post'}:
+            elif expense.sheet_id.state == 'approve':
+                expense.state = 'approved'
+            elif expense.sheet_id.state == 'submit':
+                 expense.state = 'submitted'
+            else:
+                #expense.state = 'done'
+                expense.state = expense.sheet_id.state
+
+    @api.depends('beneficiaire_id')
+    @api.onchange('beneficiaire_id')
+    def _compute_from_beneficiaire_id(self):
+        for sheet in self:
+            sheet.user_id = sheet.beneficiaire_id.expense_manager_id or sheet.beneficiaire_id.parent_id.user_id
+
+    @api.depends('lines_ids.montant')
+    def _get_total_indemnite(self):
+        for rec in self:
+            rec.total_indemnite = sum(line.montant for line in rec.lines_ids)
+
+
+    @api.depends("hr_expense_indemnity_id")
+    @api.onchange("hr_expense_indemnity_id")
+    def _get_lines_ids(self):
+        for rec in self:
+            if rec.hr_expense_indemnity_id:
+                lines_ids = rec.hr_expense_indemnity_id.mapped("lines_ids")
+                if lines_ids:
+                    if not rec.lines_ids:
+                        for line in lines_ids:
+                            rec.lines_ids = [(0, 0, {
+                                'indemnity_id': line.indemnity_id.id,
+                                'montant': line.montant,
+                                'hr_expense_indemnity_id': line.hr_expense_indemnity_id.id,
+                            })]
+                    else:
+                        if len(rec.lines_ids) > 0:
+                            for line in rec.lines_ids:
+                                line.unlink()
+                        for line in lines_ids:
+                            rec.lines_ids = [(0, 0, {
+                                'indemnity_id': line.indemnity_id.id,
+                                'montant': line.montant,
+                                'hr_expense_indemnity_id': line.hr_expense_indemnity_id.id,
+                            })]
 
     def _get_default_expense_sheet_values(self):
         # If there is an expense with total_amount == 0, it means that expense has not been processed by OCR yet
@@ -61,6 +657,20 @@ class HrExpense(models.Model):
                 'employee_id': self[0].employee_id.id,
                 'name': expense_name,
                 'type_nv': self.type_nv,
+                'beneficiaire_id': self.beneficiaire_id.id,
+                'is_mission': 'yes' if self.lines_ids else 'no',
+                'user_id': self.user_id.id,
+                'expense_line_ids': [Command.set(todo.ids)],
+                'state': 'draft',
+            })
+            print({
+                'company_id': self.company_id.id,
+                'employee_id': self[0].employee_id.id,
+                'name': expense_name,
+                'type_nv': self.type_nv,
+                'beneficiaire_id': self.beneficiaire_id.id,
+                'is_mission': 'yes' if self.lines_ids else 'no',
+                'user_id': self.user_id.id,
                 'expense_line_ids': [Command.set(todo.ids)],
                 'state': 'draft',
             })
@@ -70,6 +680,7 @@ class HrExpense(models.Model):
         if self.filtered(lambda expense: not expense.is_editable):
             raise UserError(_('You are not authorized to edit this expense.'))
         sheets = self.env['hr.expense.sheet'].create(self._get_default_expense_sheet_values())
+        self.create_indemnity_line(sheets)
         return {
             'name': _('New Expense Reports'),
             'type': 'ir.actions.act_window',
@@ -80,26 +691,136 @@ class HrExpense(models.Model):
             'res_id': sheets.id if len(sheets) == 1 else False,
         }
 
+    def create_indemnity_line(self, sheets):
+        lines = []
+        if self.lines_ids:
+            for line in self.lines_ids:
+                data_dict = {
+                    'indemnity_id': line.indemnity_id.id,
+                    'name': line.name,
+                    'nbre': line.nbre,
+                    'prix_unitaire': line.prix_unitaire,
+                    'montant': line.montant,
+                    'hr_expense_id': self.id,
+                    'hr_expense_sheet_id': sheets.id,
+                    'hr_expense_indemnity_id': line.hr_expense_indemnity_id.id,
+                }
+                lines.append(data_dict)
+            if lines:
+                for d in lines:
+                    self.env['hr.expense_sheet.line'].create(d)
+
+
+class HrExpenseLine(models.Model):
+    _name = "hr.expense.line"
+
+    name = fields.Char("Désignation")
+    indemnity_id = fields.Many2one("indemnity.indemnity", "Indemnité")
+    montant = fields.Float("Montant", currency_field='currency_id')
+    hr_expense_id = fields.Many2one("hr.expense")
+    prix_unitaire = fields.Float("Coût unitaire")
+    nbre = fields.Float("Nbre", default=1)
+    currency_id = fields.Many2one('res.currency', store=True, tracking=True, string='Currency',
+                                  default=lambda self: self.env.user.company_id.currency_id.id)
+    hr_expense_indemnity_id = fields.Many2one("hr.expense.indemnity")
+
+
 class AccountMove(models.Model):
     _inherit = "account.move"
 
     expense_sheet_id2 = fields.Many2one(comodel_name='hr.expense.sheet', ondelete='set null', copy=False, index='btree_not_null')
 
+class AccountBankStatementLine(models.Model):
+
+    _inherit = 'account.bank.statement.line'
+
+    hr_expense_sheet_id = fields.Many2one("hr.expense.sheet")
+    hr_expense_sheet_id2 = fields.Many2one("hr.expense.sheet")
+
+class HrExpenseRefuseLine(models.Model):
+    _name = "hr.expense.refuse.line"
+
+    date = fields.Datetime("Date")
+    user_id = fields.Many2one("res.users", "Utilisateur")
+    reason = fields.Char(string='Raison')
+    expense_sheet_id = fields.Many2one("hr.expense.sheet")
+
+
+class HrExpenseSheetLine(models.Model):
+    _name = "hr.expense_sheet.line"
+
+    name = fields.Char("Désignation")
+    indemnity_id = fields.Many2one("indemnity.indemnity", "Indemnité")
+    hr_expense_id = fields.Many2one("hr.expense")
+    hr_expense_sheet_id = fields.Many2one("hr.expense.sheet")
+    prix_unitaire = fields.Float("Coût unitaire")
+    nbre = fields.Float("Nbre", default=1)
+    montant = fields.Float("Montant")
+    montant_depense = fields.Float("Montant dépensé")
+    currency_id = fields.Many2one('res.currency', store=True, tracking=True, string='Currency',
+                                  default=lambda self: self.env.user.company_id.currency_id.id)
+    hr_expense_indemnity_id = fields.Many2one("hr.expense.indemnity")
+
 
 class HrExpenseSheet(models.Model):
     _inherit = "hr.expense.sheet"
 
+    @api.model
+    def _default_employee_id(self):
+        return self.env.user.employee_id
+
+    journal_ndf_id = fields.Many2one("account.journal", domain=[('type', '=', 'cash')], string="Caisse")
+    lines_ids = fields.One2many("hr.expense_sheet.line", "hr_expense_sheet_id", "Ligne NDF")
+    is_mission = fields.Selection([
+        ('yes', 'Oui'),
+        ('no', "Non"),
+    ], "Est une mission", default="no")
+    employee_id = fields.Many2one(
+        comodel_name='hr.employee',
+        string="Initiateur",
+        required=True,
+        readonly=True,
+        default=_default_employee_id,
+        domain=[('filter_for_expense', '=', True)],
+        check_company=True,
+        tracking=True,
+    )
+    beneficiaire_id = fields.Many2one(comodel_name='hr.employee', string="Bénéficiaire")
+    user_id = fields.Many2one(
+        comodel_name='res.users',
+        string="Manager",
+        #compute='_compute_from_employee_id', store=True, readonly=True,
+        #domain=lambda self: [('groups_id', 'in', self.env.ref('hr_expense.group_hr_expense_team_approver').id)],
+        #copy=False,
+        tracking=True,
+    )
     state = fields.Selection(
         selection=[
             ('draft', 'À soumettre'),
-            ('submit', 'Soumis'),
-            ('approve', 'Approuvé'),
+            ('submit', 'Senior manager'),
+            ('approve', 'Contrôleur'),
             ('d_opp', 'Directeur des opérations'),
-            ('treso', "Trésorerie"),
-            ('av_regul', 'Avance à régulariser'),
-            ('post', 'Publié'),
-            ('done', 'Fait'),
-            ('cancel', 'Refusée')
+            ('treso', "Trésorerie => Décaissement"),
+            ('treso_no_avance', "Trésorerie => Décaissement"),
+            ('compta', "Comptabilité"),
+            ('compta_no_avance', "Comptabilité"),
+            ('compta_no_avance_paiement', "Sortie de caisse enregistrée"),
+            ('av_regul', 'En attente de régularisation'),
+            ('is_remboursement_equal', 'Avance à régulariser'),
+            ('is_remboursement_greater', 'Moins perçu'),
+            ('is_remboursement_small', 'Trôp perçu'),
+            ('trop_percu', 'Trôp perçu => Montant à retourner'),
+            ('moins_percu', 'Moins perçu => Montant à rembourser'),
+            ('piece_trop_moins_percu', 'Comptabilisé'),
+            ('treso_trop_percu', 'Trôp perçu Comptabilisé'),
+            ('treso_moins_percu', 'Moins perçu Comptabilisé'),
+            ('moins_percu_paiement_ok', 'Paiement moins perçu effectué'),
+            ('trop_percu_paiement_ok', 'Restitution trop perçu effectué'),
+            ('treso_decaissement_ok', 'Décaissement effectué'),
+            ('post', 'Comptabilisé'),
+            ('done', 'Clotûré'),
+            ('refused', 'Refusée'),
+            ('cancel', 'Annulé')
         ],
         string="Status",
         compute='_compute_state', store=True, readonly=True,
@@ -111,58 +832,471 @@ class HrExpenseSheet(models.Model):
     )
     approval_state = fields.Selection(
         selection=[
-            ('submit', 'Soumis'),
-            ('approve', 'Approuvé'),
+            ('draft', 'À soumettre'),
+            ('submit', 'Senior manager'),
+            ('approve', 'Contrôleur'),
             ('d_opp', 'Directeur des opérations'),
-            ('treso', "Trésorerie"),
-            ('av_regul', 'Avance à régulariser'),
-            ('cancel', 'Refused'),
+            ('treso', "Trésorerie => Décaissement"),
+            ('treso_no_avance', "Trésorerie => Décaissement"),
+            ('compta', "Comptabilité"),
+            ('compta_no_avance', "Comptabilité"),
+            ('compta_no_avance_paiement', "Sortie de caisse enregistrée"),
+            ('av_regul', 'En attente de régularisation'),
+            ('is_remboursement_equal', 'Avance à régulariser'),
+            ('is_remboursement_greater', 'Moins perçu'),
+            ('is_remboursement_small', 'Trôp perçu'),
+            ('trop_percu', 'Trôp perçu => Avance à régulariser'),
+            ('moins_percu', 'Moins perçu => Avance à régulariser'),
+            ('piece_trop_moins_percu', 'Comptabilisé'),
+            ('treso_trop_percu', 'Trôp perçu Comptabilisé'),
+            ('treso_moins_percu', 'Moins perçu Comptabilisé'),
+            ('moins_percu_paiement_ok', 'Paiement moins perçu effectué'),
+            ('trop_percu_paiement_ok', 'Restitution trop perçu effectué'),
+            ('treso_decaissement_ok', 'Décaissement effectué'),
+            ('post', 'Comptabilisé'),
+            ('done', 'Clotûré'),
+            ('refused', 'Refusée'),
+            ('cancel', 'Annulé')
         ],
         copy=False,
     )
     type_nv = fields.Selection([
-        ('remboursement_no_avance', 'Remboursement sans avance'),
-        ('remboursement_avance', "Remboursement avance"),
+        ('remboursement_no_avance', 'Remboursement'),
+        ('remboursement_avance', "Avance"),
     ], "Type note de frais")
-    remboursement = fields.Monetary("Remboursement", currency_field='company_currency_id', tracking=True)
+    remboursement = fields.Monetary("Montant réel depensé", currency_field='company_currency_id', tracking=True)
     is_remboursement_greater = fields.Boolean(default=False)
     diff_remboursement = fields.Monetary("Différence", currency_field='company_currency_id', store=True, compute="_get_diff_remboursement")
     attachment_ids = fields.Many2many('ir.attachment', 'hr_expense_sheet_attachment_rel',
                                        'hr_expense_sheet_id',
                                        'attachment_id', "Pièce justificatif")
-    account_move_ids2 = fields.One2many(
-        string="Journal Entries",
-        comodel_name='account.move', inverse_name='expense_sheet_id2', readonly=True,
-    )
+    # account_move_ids2 = fields.One2many(
+    #     string="Journal Entries",
+    #     comodel_name='account.move', inverse_name='expense_sheet_id2', readonly=True,
+    # )
     nb_account_move2 = fields.Integer(string="Number of Journal Entries", compute='_compute_nb_account_move2')
+    email_to = fields.Char('Email', help="Email to")
+    email_cc = fields.Char('Email', help="Email cc")
+    url_link = fields.Char("Link", compute='get_url_direct_link')
+    account_move_total = fields.Integer(string='Total', compute="_get_accout_move_count")
+    account_move_total2 = fields.Integer(string='Total', compute="_get_accout_move_count")
+    expense_refuse_ids = fields.One2many("hr.expense.refuse.line", "expense_sheet_id", "Ligne de refus")
+    reason_refus = fields.Boolean()
+    total_indemnite = fields.Monetary("Total indemnité", compute="_get_total_indemnite", store=True)
+
+    @api.depends('lines_ids.montant')
+    def _get_total_indemnite(self):
+        for rec in self:
+            rec.total_indemnite = sum(line.montant for line in rec.lines_ids)
+            if rec.is_mission == 'yes':
+                rec.remboursement = sum(line.montant_depense for line in rec.lines_ids)
+
+    @api.depends('employee_id', 'employee_id.department_id')
+    def _compute_from_employee_id(self):
+        for sheet in self:
+            sheet.department_id = sheet.employee_id.department_id
+            #sheet.user_id = sheet.employee_id.expense_manager_id or sheet.employee_id.parent_id.user_id
+
+    def _get_accout_move_count(self):
+        for rec in self:
+            move_ids = self.env['account.bank.statement.line'].search([('hr_expense_sheet_id', '=', rec.id)])
+            move_ids2 = self.env['account.bank.statement.line'].search([('hr_expense_sheet_id2', '=', rec.id)])
+            rec.account_move_total = len(move_ids)
+            rec.account_move_total2 = len(move_ids2)
+
+    def send_notification(self, email_id, res_id, context=None):
+        template_id = self.env['ir.model.data'].check_object_reference('note_frais_occs', email_id)
+        try:
+            mail_templ = self.env['mail.template'].browse(template_id[1])
+            mail_templ.send_mail(res_id=res_id, force_send=True)
+            return True
+        except:
+            return False
+
+    @api.model
+    def get_url_direct_link(self):
+        base_url = request.env['ir.config_parameter'].sudo().get_param('web.base.url')
+        action = self.env.ref('hr_expense.hr_expense_actions_my_all')
+        menu = self.env.ref('hr_expense.menu_hr_expense_my_expenses_all')
+        base_url += '/web#id=%d&view_type=form&model=%s' % (self.id, self._name)
+        print(base_url)
+        if base_url:
+            # self.url_link = base_url
+            self.write({'url_link': base_url})
+            return base_url
+        else:
+            self.write({'url_link': '#'})
+            return '#'
+
+    @api.depends('account_move_ids', 'payment_state', 'approval_state', 'remboursement')
+    def _compute_state(self):
+        for sheet in self:
+            if sheet.type_nv == 'remboursement_avance':
+                if sheet.payment_state != 'not_paid' and not sheet.remboursement:
+                    sheet.state = 'av_regul'
+
+                elif sheet.account_move_ids and not sheet.remboursement:
+                    sheet.state = 'post'
+                elif sheet.approval_state:
+                    sheet.state = sheet.approval_state
+                elif sheet.state == 'piece_trop_moins_percu':
+                    if sheet.remboursement < sheet.total_amount:
+                        sheet.state = 'treso_trop_percu'
+                    if sheet.remboursement > sheet.total_amount:
+                        sheet.state = 'treso_moins_percu'
+                else:
+                    sheet.state = 'draft'
+            if sheet.type_nv == 'remboursement_no_avance':
+                if sheet.payment_state != 'not_paid':
+                    sheet.state = 'compta_no_avance_paiement'
+                #if sheet.account_move_ids:
+                #    sheet.state = 'post'
+                elif sheet.approval_state:
+                    sheet.state = sheet.approval_state
+                else:
+                    sheet.state = 'draft'
+
+    def action_refus_sheet(self):
+        self.get_url_direct_link()
+        self.send_notification('email_action_refus_sheet', self.id, self.env.context)
+        self.state = 'refused'
+
+
+    def _do_submit(self):
+        self.write({'approval_state': 'submit'})
+        #self.sudo().activity_update()
+
+    def test(self):
+        #self.write({'approval_state': 'compta_no_avance_paiement'})
+        #self.write({'state': 'compta'})
+        self.write({'state': 'is_remboursement_small'})
+
+    """ 
+    Initiateur : Soumettre au senior manager
+    """
+    def action_submit_sheet(self):
+        self._do_submit()
+        notif = []
+        group_id = self.env.ref('note_frais_occs.group_senior_manager').id
+        if group_id:
+            group = self.env['res.groups'].browse(group_id)
+            if group:
+                if group.users:
+                    for user in group.users:
+                        if user.email:
+                            notif.append(user.email)
+        if notif:
+            joined_emails = ','.join(notif) if len(notif) > 1 else notif[0]
+            self.write({'email_to': joined_emails})
+            self.get_url_direct_link()
+            self.send_notification('email_action_submit_sheet', self.id, self.env.context)
+
+    """
+    Senior manager : Approuver "Soumettre au contrôleur"
+    """
+    def action_approve_expense_sheets(self):
+        self._check_can_approve()
+        self._validate_analytic_distribution()
+        duplicates = self.expense_line_ids.duplicate_expense_ids.filtered(lambda exp: exp.state in {'approved', 'done'})
+        if duplicates:
+            action = self.env["ir.actions.act_window"]._for_xml_id('hr_expense.hr_expense_approve_duplicate_action')
+            action['context'] = {'default_sheet_ids': self.ids, 'default_expense_ids': duplicates.ids}
+            return action
+        notif = []
+        group_id = self.env.ref('note_frais_occs.group_controleur_gestion').id
+        if group_id:
+            group = self.env['res.groups'].browse(group_id)
+            if group:
+                if group.users:
+                    for user in group.users:
+                        if user.email:
+                            notif.append(user.email)
+        if notif:
+            joined_emails = ','.join(notif) if len(notif) > 1 else notif[0]
+            self.write({'email_to': joined_emails})
+            self.get_url_direct_link()
+            self.send_notification('email_action_approve_expense_sheets', self.id, self.env.context)
+            #reasons = _("You cannot approve %s " % joined_emails)
+            #raise UserError(reasons)
+        #self._do_approve()
+        #reasons = _("You cannot approv")
+        #raise UserError(reasons)
+        self.approval_state = 'approve'
+
+    def _do_approve(self):
+        for sheet in self.filtered(lambda s: s.state in {'submit', 'draft'}):
+            sheet.write({
+                'approval_state': 'approve',
+                'user_id': sheet.user_id.id or self.env.user.id,
+                'approval_date': fields.Date.context_today(sheet),
+            })
+        #self.activity_update()
+
+    def _do_reset_approval(self):
+        self.sudo().write({'approval_state': False})
+        #self.activity_update()
+
+    def _do_refuse(self, reason):
+        self.write({'state': 'cancel'})
+        subtype_id = self.env['ir.model.data']._xmlid_to_res_id('mail.mt_comment')
+        for sheet in self:
+            sheet.message_post_with_source(
+                'hr_expense.hr_expense_template_refuse_reason',
+                subtype_id=subtype_id,
+                render_values={'reason': reason, 'name': sheet.name},
+            )
+        #self.activity_update()
 
     # Contrôleur de gestion ⇒ Directeur des opérations
     def action_controleur_approve_sheets(self):
+        notif = []
+        group_id = self.env.ref('note_frais_occs.group_directeur_operations').id
+        if group_id:
+            group = self.env['res.groups'].browse(group_id)
+            if group:
+                if group.users:
+                    for user in group.users:
+                        if user.email:
+                            notif.append(user.email)
+        if notif:
+            joined_emails = ','.join(notif) if len(notif) > 1 else notif[0]
+            self.write({'email_to': joined_emails})
+            self.get_url_direct_link()
+            self.send_notification('email_action_controleur_approve_sheets', self.id, self.env.context)
         self.write({'approval_state': 'd_opp'})
 
-    # Directeur des opérations ⇒ Assistante
+    # Directeur des opérations ⇒ Trésorier ou Comptable
     def action_dopp_approve_sheets(self):
+        notif = []
+        group_id = self.env.ref('note_frais_occs.group_comptable').id if self.remboursement else self.env.ref('note_frais_occs.group_tresorier').id
+        if group_id:
+            group = self.env['res.groups'].browse(group_id)
+            if group:
+                if group.users:
+                    for user in group.users:
+                        if user.email:
+                            notif.append(user.email)
+        if notif:
+            joined_emails = ','.join(notif) if len(notif) > 1 else notif[0]
+            self.write({'email_to': joined_emails})
+        #raise UserError(_("%s", joined_emails))
         if self.type_nv == 'remboursement_avance':
-            self.write({'approval_state': 'av_regul'})
+            if self.remboursement:
+                self.write({'approval_state': 'compta'})
+                self.get_url_direct_link()
+                self.send_notification('email_action_dopp_approve_sheets_comptable', self.id, self.env.context)
+            else:
+                self.write({'approval_state': 'treso'})
+                self.get_url_direct_link()
+                self.send_notification('email_action_dopp_approve_sheets_treso', self.id, self.env.context)
         if self.type_nv == 'remboursement_no_avance':
-            self.write({'approval_state': 'treso'})
+            self.write({'approval_state': 'compta_no_avance'})
+            self.get_url_direct_link()
+            self.send_notification('email_action_dopp_approve_sheets_comptable', self.id, self.env.context)
+
+    # Comptable ⇒ Soumettre à la trésorie pour décaissement
+    def action_compta_to_treso(self):
+        notif = []
+        group_id = self.env.ref('note_frais_occs.group_tresorier').id
+        if group_id:
+            group = self.env['res.groups'].browse(group_id)
+            if group:
+                if group.users:
+                    for user in group.users:
+                        if user.email:
+                            notif.append(user.email)
+        if notif:
+            joined_emails = ','.join(notif) if len(notif) > 1 else notif[0]
+            self.write({'email_to': joined_emails})
+        self.write({'state': 'treso_no_avance'})
+        self.get_url_direct_link()
+        self.send_notification('email_action_compta_to_treso', self.id, self.env.context)
+
+    # Soumettre à l'assistante pour clôture
+    def action_done(self):
+        self._check_info_remboursement()
+        self.write({'state': 'done'})
+        self.get_url_direct_link()
+        self.send_notification('email_action_treso_decaissement_ok', self.id, self.env.context)
+
+    # Assistante ⇒ validation : Si Remboursement = Avance
+    def action_assistante_sheet_done(self):
+        self.write({'state': 'done'})
+        self.get_url_direct_link()
+        self.send_notification('email_action_assistante_sheet_done', self.id, self.env.context)
+
+    # Assistante ⇒ soumission pour validation : Si Remboursement < Avance
+    def action_assistante_to_compta(self):
+        for rec in self:
+            rec._check_info_remboursement()
+            if rec.state == 'is_remboursement_small':
+                notif = []
+                group_id = self.env.ref('note_frais_occs.group_comptable').id
+                if group_id:
+                    group = self.env['res.groups'].browse(group_id)
+                    if group:
+                        if group.users:
+                            for user in group.users:
+                                if user.email:
+                                    notif.append(user.email)
+                if notif:
+                    joined_emails = ','.join(notif) if len(notif) > 1 else notif[0]
+                    self.write({'email_to': joined_emails})
+                self.get_url_direct_link()
+                self.send_notification('email_action_assistante_sheet_trop_percu', self.id, self.env.context)
+                #raise UserError(_("trop_percu"))
+                rec.state = 'trop_percu'
+            if rec.state == 'is_remboursement_greater':
+                notif = []
+                group_id = self.env.ref('note_frais_occs.group_comptable').id
+                if group_id:
+                    group = self.env['res.groups'].browse(group_id)
+                    if group:
+                        if group.users:
+                            for user in group.users:
+                                if user.email:
+                                    notif.append(user.email)
+                if notif:
+                    joined_emails = ','.join(notif) if len(notif) > 1 else notif[0]
+                    self.write({'email_to': joined_emails})
+                self.get_url_direct_link()
+                self.send_notification('email_action_assistante_sheet_moins_percu', self.id, self.env.context)
+                #raise UserError(_("moins_percu"))
+                rec.state = 'moins_percu'
+
+    def account_move_list(self):
+        self.ensure_one()
+        return self.env['account.bank.statement.line']._action_open_bank_reconciliation_widget(
+            extra_domain=[('hr_expense_sheet_id', '=', self.id)],
+            default_context={
+                'search_default_journal_id': self.journal_ndf_id.id,
+                'default_journal_id': self.journal_ndf_id.id
+            },
+        )
+
+    def account_move_list2(self):
+        self.ensure_one()
+        return self.env['account.bank.statement.line']._action_open_bank_reconciliation_widget(
+            extra_domain=[('hr_expense_sheet_id2', '=', self.id)],
+            default_context={
+                'search_default_journal_id': self.journal_ndf_id.id,
+                'default_journal_id': self.journal_ndf_id.id
+            },
+        )
+
+    # Comptable ⇒ enregistrement paiement trop perçu
+    def action_register_trop_percu(self):
+        for rec in self:
+            if not rec.journal_ndf_id:
+                raise UserError(_("Merci de sélectionner un journal caisse"))
+            expense_name = rec.name.split('\n')[0][:64]
+            name = f'Trop perçu {rec.employee_id.name}: {expense_name}'
+            diff = rec.total_amount - rec.remboursement
+            data = {
+                'date': fields.Date.context_today(self),
+                'payment_ref': name,
+                'amount': diff,
+                'journal_id': rec.company_id.journal_id.id if rec.company_id.journal_id else rec.journal_ndf_id.id,
+                'hr_expense_sheet_id': rec.id
+            }
+            # Création de la pièce du trop perçu
+            rec.env['account.bank.statement.line'].create(data)
+
+            notif = []
+            group_id = rec.env.ref('note_frais_occs.group_tresorier').id
+            if group_id:
+                group = rec.env['res.groups'].browse(group_id)
+                if group:
+                    if group.users:
+                        for user in group.users:
+                            if user.email:
+                                notif.append(user.email)
+            if notif:
+                joined_emails = ','.join(notif) if len(notif) > 1 else notif[0]
+                rec.write({'email_to': joined_emails})
+            rec.get_url_direct_link()
+            rec.send_notification('email_action_notifier_tresorier_trop_percu', rec.id, rec.env.context)
+            rec.write({'approval_state': 'treso_trop_percu'})
+
+    # Comptable ⇒ enregistrement paiement moins perçu
+    def action_register_moins_percu(self):
+        for rec in self:
+            if not rec.journal_ndf_id:
+                raise UserError(_("Merci de sélectionner un journal de caisse"))
+            expense_name = rec.name.split('\n')[0][:64]
+            name = f'Moins perçu {rec.employee_id.name}: {expense_name}'
+            diff = rec.remboursement - rec.total_amount
+            data = {
+                'date': fields.Date.context_today(self),
+                'payment_ref': name,
+                'amount': diff,
+                'journal_id': rec.company_id.journal_id.id if rec.company_id.journal_id else rec.journal_ndf_id.id,
+                'hr_expense_sheet_id': rec.id
+            }
+            # Création de la pièce du moins perçu
+            rec.env['account.bank.statement.line'].create(data)
+            notif = []
+            group_id = rec.env.ref('note_frais_occs.group_tresorier').id
+            if group_id:
+                group = rec.env['res.groups'].browse(group_id)
+                if group:
+                    if group.users:
+                        for user in group.users:
+                            if user.email:
+                                notif.append(user.email)
+            if notif:
+                joined_emails = ','.join(notif) if len(notif) > 1 else notif[0]
+                rec.write({'email_to': joined_emails})
+            rec.get_url_direct_link()
+            rec.send_notification('email_action_notifier_tresorier_moins_percu', rec.id, rec.env.context)
+            rec.write({'approval_state': 'treso_moins_percu'})
+
+    # Comptable ⇒ paiement ok
+    def action_treso_paiement_ok(self):
+        if self.approval_state == 'treso_moins_percu':
+            self.write({'approval_state': 'moins_percu_paiement_ok'})
+        if self.approval_state == 'treso_trop_percu':
+            self.write({'approval_state': 'trop_percu_paiement_ok'})
+        self.get_url_direct_link()
+        self.send_notification('email_action_treso_paiement_ok', self.id, self.env.context)
+
 
     # Assistante ⇒ soumission pour validation : Si Remboursement > Avance
     def action_assistante_senior_manager(self):
-        self.is_remboursement_greater = False
+        self._check_info_remboursement()
+        notif = []
+        group_id = self.env.ref('note_frais_occs.group_senior_manager').id
+        if group_id:
+            group = self.env['res.groups'].browse(group_id)
+            if group:
+                if group.users:
+                    for user in group.users:
+                        if user.email:
+                            notif.append(user.email)
+        if notif:
+            joined_emails = ','.join(notif) if len(notif) > 1 else notif[0]
+            self.write({'email_to': joined_emails})
+            self.get_url_direct_link()
+            self.send_notification('email_action_submit_sheet', self.id, self.env.context)
         self.write({'approval_state': 'submit'})
+
 
     @api.depends("remboursement")
     @api.onchange("remboursement")
     def _get_diff_remboursement(self):
-
         for rec in self:
             if rec.remboursement:
                 if rec.remboursement > rec.total_amount:
                     rec.is_remboursement_greater = True
+                    self.write({'approval_state': 'is_remboursement_greater'})
+                    rec.state = 'is_remboursement_greater'
                 if rec.remboursement < rec.total_amount:
-                    rec.is_remboursement_greater = False
+                    print("is_remboursement_small")
+                    #rec.is_remboursement_greater = False
+                    rec.state = 'is_remboursement_small'
                 rec.diff_remboursement = rec.total_amount - rec.remboursement
+                if rec.remboursement == rec.total_amount:
+                    self.write({'approval_state': 'is_remboursement_equal'})
             else:
                 rec.diff_remboursement = 0
                 rec.is_remboursement_greater = False
@@ -183,16 +1317,71 @@ class HrExpenseSheet(models.Model):
 
 
     def _check_info_remboursement(self):
+        attachments = self.env['ir.attachment'].search([
+            ('res_model', '=', self._name),
+            ('res_id', '=', self.id),
+            #('type', '=', 'binary')
+        ])
+        if not attachments:
+            raise ValidationError(_("Veuillez joindre une pièce justificative !"))
+
+    def action_move_create(self):
+        #self._check_info_remboursement()
+        #raise ValidationError(_("Veuillez joindre une pièce justificative !"))
+        #self._check_can_create_move()
+        #self._do_create_moves()
         for rec in self:
-            if not rec.attachment_ids:
-                raise ValidationError(_("Veuillez joindre une pièce justificatif !"))
+            if not rec.journal_ndf_id:
+                raise UserError(_("Merci de sélectionner un journal caisse"))
+            expense_name = rec.name.split('\n')[0][:64]
+            name = f'Sortie de caisse {rec.employee_id.name}: {expense_name}'
+            data = {
+                'date': fields.Date.context_today(self),
+                'payment_ref': name,
+                'amount': - rec.total_amount,
+                'journal_id': rec.company_id.journal_id.id if rec.company_id.journal_id else rec.journal_ndf_id.id,
+                'hr_expense_sheet_id2': rec.id
+            }
+            # Création de la pièce du moins perçu
+            rec.env['account.bank.statement.line'].create(data)
+            if rec.type_nv == 'remboursement_avance':
+                if not rec.remboursement:
+                    rec.state = 'av_regul'
+            else:
+                rec.write({'approval_state': 'compta_no_avance_paiement'})
 
-    def action_sheet_move_create(self):
-        self._check_info_remboursement()
-        self._check_can_create_move()
-        self._do_create_moves()
+    @api.depends('account_move_ids.payment_state', 'account_move_ids.amount_residual')
+    def _compute_from_account_move_ids(self):
+        for sheet in self:
+            if sheet.payment_mode == 'company_account':
+                if sheet.account_move_ids:
+                    # when the sheet is paid by the company, the state/amount of the related account_move_ids are not relevant
+                    # unless all moves have been reversed
+                    sheet.amount_residual = 0.
+                    if sheet.account_move_ids - sheet.account_move_ids.filtered('reversal_move_id'):
+                        sheet.payment_state = 'paid'
+                    else:
+                        sheet.payment_state = 'reversed'
+                else:
+                    sheet.amount_residual = sum(sheet.account_move_ids.mapped('amount_residual'))
+                    payment_states = set(sheet.account_move_ids.mapped('payment_state'))
+                    print(payment_states)
+                    if len(payment_states) <= 1:  # If only 1 move or only one state
+                        sheet.payment_state = payment_states.pop() if payment_states else 'not_paid'
+                    elif 'partial' in payment_states or 'paid' in payment_states:  # else if any are (partially) paid
+                        sheet.payment_state = 'partial'
+                    else:
+                        sheet.payment_state = 'not_paid'
+            else:
+                # Only one move is created when the expenses are paid by the employee
+                if sheet.account_move_ids:
+                    sheet.amount_residual = sum(sheet.account_move_ids.mapped('amount_residual'))
+                    sheet.payment_state = sheet.account_move_ids[:1].payment_state
+                else:
+                    sheet.amount_residual = 0.0
+                    sheet.payment_state = 'not_paid'
 
-    def _create_piece(self, diff, move_type, journal_id, account_id, name):
+    def create_piece(self, diff, move_type, journal_id, account_id, name):
         mv_list = []
         for line in self.expense_line_ids:
             ml_data = {
@@ -221,69 +1410,11 @@ class HrExpenseSheet(models.Model):
             'currency_id': self.currency_id.id,
             'invoice_line_ids': [Command.create(data) for data in mv_list],
         }
-        print(data)
-        #raise ValidationError(_("remb = Avance : Clôture "))
         move = self.env['account.move'].sudo().create(data)
-        move.action_post()
+        #move.action_post()
         return move
 
-    def _do_create_moves(self):
-        self = self.with_context(clean_context(self.env.context))  # remove default_*
-        diff_remboursement = self.total_amount - self.remboursement
-        #raise ValidationError(_("remb = Avance : Clôture "))
-        skip_context = {
-            'skip_invoice_sync': True,
-            'skip_invoice_line_sync': True,
-            'skip_account_move_synchronization': True,
-            'check_move_validity': False,
-        }
-        own_account_sheets = self.filtered(lambda sheet: sheet.payment_mode == 'own_account')
-        company_account_sheets = self - own_account_sheets
-        if diff_remboursement == 0:
-            moves = self.env['account.move'].create([sheet._prepare_bills_vals() for sheet in own_account_sheets])
-            payments = self.env['account.payment'].with_context(**skip_context).create([
-                expense._prepare_payments_vals() for expense in company_account_sheets.expense_line_ids
-            ])
-            moves |= payments.move_id
-            moves.action_post()
-            self.activity_update()
-            return moves
-        if self.remboursement < self.total_amount:
-            #raise ValidationError(_("remb = Avance : Clôture "))
-            moves = self.env['account.move'].create([sheet._prepare_bills_vals() for sheet in own_account_sheets])
-            payments = self.env['account.payment'].with_context(**skip_context).create([
-                expense._prepare_payments_vals() for expense in company_account_sheets.expense_line_ids
-            ])
-            moves |= payments.move_id
-            moves.action_post()
-
-            # Création de la pièce du trop perçu
-            expense_name = self.name.split('\n')[0][:64]
-            name = f'Trop perçu {self.employee_id.name}: {expense_name}'
-            diff = self.total_amount - self.remboursement
-            self._create_piece(diff, 'out_invoice', self.company_id.journal_id.id, self.company_id.account_id.id, name)
-
-            self.activity_update()
-            return moves
-        if self.remboursement > self.total_amount:
-            #raise ValidationError(_("remb = Avance : Clôture "))
-            moves = self.env['account.move'].create([sheet._prepare_bills_vals() for sheet in own_account_sheets])
-            payments = self.env['account.payment'].with_context(**skip_context).create([
-                expense._prepare_payments_vals() for expense in company_account_sheets.expense_line_ids
-            ])
-            moves |= payments.move_id
-            moves.action_post()
-
-            # Création de la pièce du moins perçu
-            expense_name = self.name.split('\n')[0][:64]
-            name = f'Moins perçu {self.employee_id.name}: {expense_name}'
-            diff = self.remboursement - self.total_amount
-            self._create_piece(diff, 'in_invoice', self.company_id.journal_id2.id, self.company_id.account_id2.id, name)
-
-            self.activity_update()
-            return moves
-
-    def action_open_account_moves2(self):
+    """def action_open_account_moves2(self):
         self.ensure_one()
         if self.payment_mode == 'own_account':
             res_model = 'account.move'
@@ -307,9 +1438,39 @@ class HrExpenseSheet(models.Model):
                 'domain': [('id', 'in', record_ids.ids)],
                 'views': [(False, 'list'), (False, 'form')],
             })
-        return action
+        return action"""
 
-    @api.depends('account_move_ids2')
+    """@api.depends('account_move_ids2')
     def _compute_nb_account_move2(self):
         for sheet in self:
-            sheet.nb_account_move2 = len(sheet.account_move_ids2)
+            sheet.nb_account_move2 = len(sheet.account_move_ids2)"""
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        context = clean_context(self.env.context)
+        context.update({
+            'mail_create_nosubscribe': True,
+            'mail_auto_subscribe_no_notify': True,
+        })
+        sheets = super(HrExpenseSheet, self.with_context(context)).create(vals_list)
+        #sheets.activity_update()
+        return sheets
+
+
+    def activity_update(self):
+        reports_requiring_feedback = self.env['hr.expense.sheet']
+        reports_activity_unlink = self.env['hr.expense.sheet']
+        for expense_report in self:
+            if expense_report.state == 'submit':
+                expense_report.activity_schedule(
+                    'hr_expense.mail_act_expense_approval',
+                    user_id=expense_report.sudo()._get_responsible_for_approval().id or self.env.user.id)
+            elif expense_report.state == 'approve':
+                reports_requiring_feedback |= expense_report
+            elif expense_report.state in {'draft', 'cancel'}:
+                print('here !!')
+                reports_activity_unlink |= expense_report
+        if reports_requiring_feedback:
+            reports_requiring_feedback.activity_feedback(['hr_expense.mail_act_expense_approval'])
+        if reports_activity_unlink:
+            reports_activity_unlink.activity_unlink(['hr_expense.mail_act_expense_approval'])

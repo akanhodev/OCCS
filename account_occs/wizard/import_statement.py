@@ -35,7 +35,7 @@ class AccountJournal(models.Model):
 
     def action_open_import_wizard(self):
         self.ensure_one()
-        action = self.env["ir.actions.actions"]._for_xml_id("import_statement.action_import_oci_statement_import_form_view")
+        action = self.env["ir.actions.actions"]._for_xml_id("account_occs.action_import_oci_statement_import_form_view")
         context = {
             'default_journal_id': self.id,
         }

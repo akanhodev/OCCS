@@ -11,11 +11,11 @@
                     <page string="Configurations trop perçu">
                         <group>
                             <group>
-                                <field name="account_id"/>
+                                <field name="account_id" invisible="1"/>
                                 <field name="journal_id"/>
                             </group>
                             <group>
-                                <field name="account_id2"/>
+                                <field name="account_id2" invisible="1"/>
                                 <field name="journal_id2"/>
                             </group>
                         </group>

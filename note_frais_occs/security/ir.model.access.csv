@@ -1,2 +1,16 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_import.oci.statement,import.oci.statement,model_import_oci_statement,,1,1,1,1
+access_hr.expense.indemnity,hr.expense.indemnity,model_hr_expense_indemnity,,1,1,1,1
+access_hr.expense_indemnity.line,hr.expense_indemnity.line,model_hr_expense_indemnity_line,,1,1,1,1
+access_indemnity.indemnity,indemnity.indemnity,model_indemnity_indemnity,,1,1,1,1
+access_indemnity.emploi.category,indemnity.emploi.category,model_indemnity_emploi_category,,1,1,1,1
+access_hr.expense.refuse,hr.expense.refuse,model_hr_expense_refuse,,1,1,1,1
+access_hr.expense.refuse.line,hr.expense.refuse.line,model_hr_expense_refuse_line,,1,1,1,1
+access_interval.indemnity,interval.indemnity,model_interval_indemnity,,1,1,1,1
+access_indemnity.indemnity,indemnity.indemnity,model_indemnity_indemnity,,1,1,1,1
+access_category.indemnity.line,category.indemnity.line,model_category_indemnity_line,,1,1,1,1
+access_category.indemnity,category.indemnity,model_category_indemnity,,1,1,1,1
+access_hr.expense.line,hr.expense.line,model_hr_expense_line,,1,1,1,1
+access_hr.contract.category,hr.contract.category,model_hr_contract_category,,1,1,1,1
+access_hr.expense_sheet.line,hr.expense_sheet.line,model_hr_expense_sheet_line,,1,1,1,1
+access_forfais.repas.depart,forfais.repas.depart,model_forfais_repas_depart,,1,1,1,1
+access_forfais.repas.arrivee,forfais.repas.arrivee,model_forfais_repas_arrivee,,1,1,1,1

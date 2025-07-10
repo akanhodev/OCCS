@@ -20,37 +20,105 @@
 			<field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
 			<field name="arch" type="xml">
 				<xpath expr="//div[hasclass('oe_title')]" position="before">
-					<!--<separator string="Type note de frais"/>
-					<field name="type_nv" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>-->
 					<div class="oe_title">
                         <label for="type_nv" class="oe_edit_only"/>
                         <h5>
                             <field name="type_nv" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'" force_save="1"/>
                         </h5>
                     </div>
+					<!--<div class="oe_title">
+                        <label for="type_destination" class="oe_edit_only"/>
+                        <h5>
+                            <field name="type_destination" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'" force_save="1"/>
+                        </h5>
+                    </div>-->
 				</xpath>
+				<!--<xpath expr="//field[@name='price_unit']" position="before">
+					&lt;!&ndash;<field name="type_destination" widget="radio" options="{'horizontal': true}"/>&ndash;&gt;
+					<field name="hr_expense_indemnity_id" invisible="1"/>
+				</xpath>-->
+				<xpath expr="//div[@id='payment_mode']/field[@name='payment_mode']" position="attributes">
+					<attribute name="horizontal">true</attribute>
+				</xpath>
+				<xpath expr="//div[@id='payment_mode']" position="after">
+					<!--<label for="beneficiaire_id" invisible="payment_mode != 'own_account'"/>-->
+					<label for="beneficiaire_id"/>
+					<div>
+						<!--<field name="beneficiaire_id" required="payment_mode == 'own_account'"  invisible="payment_mode != 'own_account'"/>-->
+						<field name="beneficiaire_id" required="1"/>
+					</div>
+					<field name="is_mission" invisible="1"/>
+				</xpath>
+				<xpath expr="//field[@name='date']" position="before">
+					<field name="user_id" readonly="1" force_save="1"/>
+					<field name="journal_ndf_id"/>
+				</xpath>
+				<xpath expr="//field[@name='state']" position="attributes">
+					<attribute name="statusbar_visible">" "</attribute>
+				</xpath>
+				<xpath expr="//field[@name='description']" position="attributes">
+					<attribute name="invisible">is_mission == 'yes'</attribute>
+				</xpath>
+
+				<xpath expr="//sheet" position="inside">
+					<notebook>
+						<page string="Lignes indemnités" invisible="is_mission != 'yes'">
+							<field name="lines_ids">
+								<tree editable="bottom">
+									<field name="indemnity_id" readonly="1"/>
+									<field name="name" readonly="1"/>
+									<field name="nbre" readonly="1"/>
+									<field name="prix_unitaire" readonly="1"/>
+									<field name="montant" readonly="1"/>
+									<field name="hr_expense_id" column_invisible="True"/>
+									<field name="hr_expense_indemnity_id" column_invisible="True"/>
+								</tree>
+							</field>
+							<group col="12" class="oe_invoice_lines_tab">
+								<group colspan="8" string="Note interne">
+									<field name="description" placeholder="Notes..." readonly="not is_editable" colspan="2" nolabel="1"/>
+								</group>
+								<group colspan="4">
+									<group class="oe_subtotal_footer">
+										<field name="total_indemnite" colspan="2"/>
+									</group>
+								</group>
+							</group>
+						</page>
+					</notebook>
+				</xpath>
+
 			</field>
 		</record>
-		<!--
 
-				<xpath expr="//button[@name='create_action']" position="replace">
-                    <button name="method_direct_trigger" type="object" string="Run Manually" class="oe_highlight" invisible="state != 'code'"/>
+		<record id="hr_expense.hr_expense_view_form_without_header" model="ir.ui.view">
+            <field name="name">hr.expense.view.form</field>
+            <field name="model">hr.expense</field>
+            <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+            <field eval="35" name="priority"/>
+            <field name="mode">primary</field>
+            <field name="arch" type="xml">
+                <xpath expr="/form/header" position="attributes">
+                    <attribute name="invisible">1</attribute>
                 </xpath>
-                <xpath expr="//button[@name='unlink_action']" position="replace">
-                </xpath>
-                <xpath expr="//button[@name='run']" position="replace">
-                </xpath>
+                <field name="employee_id" position="attributes">
+                    <attribute name="readonly">1</attribute>
+					<attribute name="string">Initiateur</attribute>
+                </field>
+				<xpath expr="//field[@name='beneficiaire_id']" position="after">
+					<field name="beneficiaire_id"/>
+				</xpath>
+                <field name="company_id" position="attributes">
+                    <attribute name="readonly">1</attribute>
+                </field>
+            </field>
+        </record>
 
-		-->
 		<record id="view_hr_expense_sheet_form_inherit" model="ir.ui.view">
 			<field name="name">hr.expense.sheet.view.form.inherit</field>
 			<field name="model">hr.expense.sheet</field>
 			<field name="inherit_id" ref="hr_expense.view_hr_expense_sheet_form"/>
 			<field name="arch" type="xml">
-				<xpath expr="//field[@name='account_move_ids']" position="after">
-					<field name="account_move_ids2" invisible="1"/>
-					<field name="is_remboursement_greater" invisible="1"/>
-				</xpath>
 				<xpath expr="//div[hasclass('oe_title')]" position="before">
 					<div class="oe_title">
                         <label for="type_nv" class="oe_edit_only"/>
@@ -59,11 +127,51 @@
                         </h5>
                     </div>
 				</xpath>
+				<xpath expr="//field[@name='payment_mode']" position="after">
+					<field name="beneficiaire_id" readonly="1"/>
+					<field name="is_remboursement_greater" invisible="1"/>
+				</xpath>
+				<xpath expr="//button[@name='action_open_account_moves']" position="replace">
+					<button name="account_move_list2" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="account_move_total2 == 0">
+						<div class="o_stat_info">
+							<field name="account_move_total2" class="o_stat_value"/>
+							<span class="o_stat_text">Relevés sortie de caisse</span>
+						</div>
+					</button>
+					<button name="action_open_account_moves"
+                            class="oe_stat_button"
+                            icon="fa-file-text-o"
+                            type="object"
+							invisible="1"
+                            groups="account.group_account_invoice">
+                            <div class="o_stat_info">
+                                <field name="nb_account_move" class="o_stat_value"/>
+                                <span class="o_stat_text">Journal Entry</span>
+                            </div>
+                        </button>
+						<!--<button name="action_open_account_moves"
+                            class="oe_stat_button"
+                            icon="fa-file-text-o"
+                            type="object"
+                            invisible="state not in ['moins_percu_paiement_ok', 'trop_percu_paiement_ok', 'treso_moins_percu', 'treso_trop_percu', 'piece_trop_moins_percu', 'post', 'done', 'av_regul','trop_percu', 'moins_percu', 'is_remboursement_small', 'is_remboursement_greater'] or nb_account_move == 0"
+                            groups="account.group_account_invoice">
+                            <div class="o_stat_info">
+                                <field name="nb_account_move" class="o_stat_value"/>
+                                <span class="o_stat_text">Journal Entry</span>
+                            </div>
+                        </button>-->
+				</xpath>
 				<xpath expr="//button[@name='action_open_expense_view']" position="after">
-					<button name="action_open_account_moves2" class="oe_stat_button" icon="fa-file-text-o" type="object" invisible="nb_account_move2 == 0" groups="account.group_account_invoice">
+					<!--<button name="action_open_account_moves2" class="oe_stat_button" icon="fa-file-text-o" type="object" invisible="nb_account_move2 == 0" groups="account.group_account_invoice">
 						<div class="o_stat_info">
 							<field name="nb_account_move2" class="o_stat_value"/>
 							<span class="o_stat_text">Pièce comptable trop / mois perçu</span>
+						</div>
+					</button>-->
+					<button name="account_move_list" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="account_move_total == 0">
+						<div class="o_stat_info">
+							<field name="account_move_total" class="o_stat_value"/>
+							<span class="o_stat_text">Relevés de caisse ⇒ trop / mois perçu</span>
 						</div>
 					</button>
 				</xpath>
@@ -76,6 +184,7 @@
                             invisible="not can_approve or state != 'submit'"
 							groups="note_frais_occs.group_senior_manager"
                             class="oe_highlight o_expense_sheet_approve"/>
+
 					<button name="action_controleur_approve_sheets"
                             string="Soumettre au DO"
                             type="object"
@@ -84,39 +193,157 @@
                             invisible="state != 'approve'"
 							groups="note_frais_occs.group_controleur_gestion"
                             class="oe_highlight o_expense_sheet_approve"/>
+
+					<!-- DO Soumettre à la comptabilité ou à la trésorie-->
 					<button name="action_dopp_approve_sheets"
-                            string="Soumettre à l'assistante"
+                            string="Valider"
                             type="object"
                             data-hotkey="q"
                             context="{'validate_analytic': True}"
                             invisible="state != 'd_opp'"
 							groups="note_frais_occs.group_directeur_operations"
                             class="oe_highlight o_expense_sheet_approve"/>
-                </xpath>
-				<xpath expr="//button[@name='action_sheet_move_create']" position="replace">
-					<button name="action_sheet_move_create"
+
+					<!--<button name="action_sheet_move_create"
                             string="Enregistrer les pièces comptables"
                             type="object"
                             data-hotkey="y"
                             class="oe_highlight o_expense_sheet_post"
-                            invisible="state not in ('av_regul', 'treso') or is_remboursement_greater"
-                            groups="note_frais_occs.group_assistante"/>
-					<button name="action_assistante_senior_manager"
-                            string="Soumettre au Senior manager"
+							invisible="state != 'compta_no_avance'"
+                            groups="note_frais_occs.group_comptable"/>-->
+
+					<button name="action_move_create"
+                            string="Enregistrer la sortie de caisse"
+                            type="object"
+                            data-hotkey="y"
+                            class="oe_highlight o_expense_sheet_post"
+							invisible="state != 'compta_no_avance'"
+                            groups="note_frais_occs.group_comptable"/>
+
+					<button name="action_move_create"
+                            string="Enregistrer la sortie de caisse"
+                            type="object"
+                            data-hotkey="y"
+                            class="oe_highlight o_expense_sheet_post"
+							invisible="state != 'treso'"
+                            groups="note_frais_occs.group_tresorier"/>
+
+					<button name="action_compta_to_treso"
+                            string="Soumettre à la trésorie pour décaissement"
+                            type="object"
+                            data-hotkey="y"
+                            class="oe_highlight o_expense_sheet_post"
+							invisible="state != 'compta_no_avance_paiement'"
+                            groups="note_frais_occs.group_comptable"/>
+
+					<!-- Soumettre à la comptabilité pour trop perçu-->
+					<button name="action_assistante_to_compta"
+                            string="Soumettre à la comptabilité"
                             type="object"
                             data-hotkey="Z"
                             class="oe_highlight o_expense_sheet_post"
-                            invisible="not is_remboursement_greater"
+							invisible="state != 'is_remboursement_small'"
                             groups="note_frais_occs.group_assistante"/>
+
+					<!-- Comptable ⇒ enregistrement du retour en caisse du trop ou moins perçu -->
+					<button name="action_register_trop_percu"
+                            string="Comptabiliser et notifier le trésorier"
+                            type="object"
+                            data-hotkey="Z"
+                            class="oe_highlight o_expense_sheet_post"
+							invisible="state != 'trop_percu'"
+                            groups="note_frais_occs.group_comptable"/>
+
+					<button name="action_register_moins_percu"
+                            string="Enregistrer la sortie en caisse"
+                            type="object"
+                            data-hotkey="Z"
+                            class="oe_highlight o_expense_sheet_post"
+							invisible="state != 'compta'"
+                            groups="note_frais_occs.group_comptable"/>
+
+					<!-- invisible="state != 'treso_moins_percu'" -->
+					<!--<button name="action_treso_paiement_ok"
+                            string="Soumettre à l'assistante pour clôture"
+                            type="object"
+                            data-hotkey="Z"
+                            class="oe_highlight o_expense_sheet_post"
+							invisible="state not in ('treso_moins_percu', 'treso_trop_percu')"
+                            groups="note_frais_occs.group_tresorier"/>-->
+
+					<button name="action_done"
+                            string="Clôturer la note de frais"
+                            type="object"
+                            data-hotkey="y"
+                            class="oe_highlight o_expense_sheet_post"
+							invisible="state not in ('treso_no_avance', 'is_remboursement_equal', 'treso_trop_percu', 'treso_moins_percu')"
+                            groups="note_frais_occs.group_tresorier,note_frais_occs.group_assistante"/>
+
+
+					<!--<button name="action_assistante_sheet_done"
+                            string="Clôturer la note de frais"
+                            type="object"
+                            data-hotkey="Z"
+                            class="oe_highlight o_expense_sheet_post"
+							invisible="state not in ('is_remboursement_equal', 'trop_percu_paiement_ok', 'moins_percu_paiement_ok', 'treso_decaissement_ok')"
+                            groups="note_frais_occs.group_assistante"/>-->
+
+					<button name="test"
+                            string="Test"
+                            type="object"
+							invisible="1"
+                            data-hotkey="Z"
+                            class="oe_highlight o_expense_sheet_post"/>
+					<!-- Soumettre au Senior manager pour validation en cas de moins perçu-->
+					<button name="action_assistante_senior_manager"
+                            string="Soumettre au SM pour validation"
+                            type="object"
+                            data-hotkey="Z"
+                            class="oe_highlight o_expense_sheet_post"
+							invisible="state != 'is_remboursement_greater'"
+                            groups="note_frais_occs.group_assistante"/>
+					<button name="%(hr_expense_refuse_action)d"
+                            string="Refuser"
+                            type="action"
+                            data-hotkey="Z"
+                            class="oe_highlight o_expense_sheet_post"
+							invisible="state in ('draft', 'done', 'cancel')"
+                            groups="note_frais_occs.group_senior_manager,note_frais_occs.group_controleur_gestion,note_frais_occs.group_directeur_operations,note_frais_occs.group_tresorier,note_frais_occs.group_comptable"/>
+                </xpath>
+
+				<xpath expr="//button[@name='action_register_payment']" position="replace">
+					<button name="action_register_payment"
+							string="Register Payment" type="object"
+							data-hotkey="w" class="oe_highlight o_expense_sheet_pay"
+							context="{'dont_redirect_to_payments': True}"
+							invisible="1"
+							groups="account.group_account_invoice"/>
+
+				</xpath>
+				<xpath expr="//button[@name='action_sheet_move_create']" position="replace">
+					 <button name="action_sheet_move_create"
+							 string="Post Journal Entries" type="object"
+							 data-hotkey="y" class="oe_highlight o_expense_sheet_post"
+							 invisible="1"
+							 groups="account.group_account_invoice"/>
 				</xpath>
 				<xpath expr="//field[@name='accounting_date']" position="after">
-					<field name="attachment_ids" widget="many2many_binary" invisible="state not in ('av_regul', 'treso', 'post', 'done')"/>
+					<field name="attachment_ids" widget="many2many_binary" invisible="1"/>
+					<field name="journal_ndf_id" required="state in ('compta', 'treso')"/>
+				</xpath>
+				<xpath expr="//field[@name='employee_journal_id']" position="attributes">
+					<attribute name="invisible">1</attribute>
+				</xpath>
+				<xpath expr="//field[@name='payment_method_line_id']" position="attributes">
+					<attribute name="invisible">1</attribute>
 				</xpath>
 				<xpath expr="//group[@name='expense_total']" position="replace">
 					<group>
-						<group string="Infor remboursement" invisible="state not in ('av_regul', 'treso', 'post', 'done')">
-							<field name="remboursement" readonly="state in ('post', 'done', 'cancel')"/>
+						<!--<group string="Info Avance" invisible="type_nv == 'remboursement_no_avance' or state not in ('moins_percu_paiement_ok', 'trop_percu_paiement_ok', 'compta', 'av_regul', 'treso_moins_percu', 'treso_trop_percu', 'piece_trop_moins_percu', 'moins_percu', 'trop_percu', 'is_remboursement_equal', 'is_remboursement_greater', 'is_remboursement_small', 'post', 'done', 'cancel')">-->
+						<group string="Info Avance">
+							<field name="remboursement" string="Mt. réel depensé" readonly="state in ('moins_percu_paiement_ok', 'trop_percu_paiement_ok', 'compta', 'treso_moins_percu', 'treso_trop_percu', 'piece_trop_moins_percu','moins_percu', 'trop_percu', 'post', 'done', 'cancel')"/>
 							<field name="diff_remboursement"/>
+							<field name="is_mission" invisible="1"/>
 						</group>
 						<group class="oe_subtotal_footer" colspan="2" name="expense_total">
 							<field name="untaxed_amount"/>
@@ -132,10 +359,94 @@
 						</group>
 					</group>
 				</xpath>
-				<!--<xpath expr="//field[@name='state']" position="replace">
-					<field name="state" widget="statusbar" statusbar_visible="draft,submit,d_opp,av_regul,post,cancel" force_save="1" invisible="state != 'cancel'"/>
-				</xpath>-->
+				<xpath expr="//field[@name='state']" position="attributes">
+					<attribute name="statusbar_visible">" "</attribute>
+					<!--<field name="state" widget="statusbar" statusbar_visible="draft,submit,d_opp,av_regul,post,cancel" force_save="1" invisible="state != 'cancel'"/>-->
+				</xpath>
+
+				<xpath expr="//page[@name='expenses']" position="attributes">
+					<attribute name="invisible">is_mission == 'yes'</attribute>
+				</xpath>
+				<xpath expr="//page[@name='expenses']" position="after">
+					<page string="Lignes indemnités mission" invisible="is_mission != 'yes'">
+						<field name="lines_ids">
+							<tree editable="bottom">
+								<field name="indemnity_id" readonly="1"/>
+								<field name="name" readonly="1"/>
+								<field name="nbre" readonly="1"/>
+								<field name="prix_unitaire" readonly="1"/>
+								<field name="montant" readonly="1"/>
+								<field name="montant_depense"/>
+								<field name="hr_expense_id" column_invisible="True"/>
+								<field name="hr_expense_sheet_id" column_invisible="True"/>
+								<field name="hr_expense_indemnity_id" column_invisible="True"/>
+							</tree>
+						</field>
+						<group col="12" class="oe_invoice_lines_tab">
+							<group colspan="8">
+								<field name="remboursement" string="Mt. réel depensé" readonly="state in ('moins_percu_paiement_ok', 'trop_percu_paiement_ok', 'compta', 'treso_moins_percu', 'treso_trop_percu', 'piece_trop_moins_percu','moins_percu', 'trop_percu', 'post', 'done', 'cancel')"/>
+								<field name="diff_remboursement"/>
+							</group>
+							<group colspan="4">
+								<group class="oe_subtotal_footer">
+									<field name="total_indemnite" colspan="2"/>
+								</group>
+							</group>
+						</group>
+					</page>
+					<page string="Ligne de refus" invisible="not reason_refus">
+						<field name="reason_refus" invisible="1"/>
+						<field name="expense_refuse_ids" widget="section_and_note_one2many" readonly="1">
+							<tree editable="bottom" string="Ligne de retour">
+								<field name="date" readonly="1" force_save="1"/>
+								<field name="user_id" readonly="1" force_save="1"/>
+								<field name="reason" readonly="1" force_save="1"/>
+								<field name="expense_sheet_id" invisible="1"/>
+							</tree>
+						</field>
+					</page>
+				</xpath>
+
 			</field>
 		</record>
+
+		<!--Senior manager-->
+        <record id="action_sm_voir_ses_notes_frais" model="ir.actions.act_window">
+            <field name="name">Senior Manager ⇒ Notes de frais à valider</field>
+             <field name="domain">[('state', '=', 'submit'),('user_id', '=', uid)]</field>
+            <field name="res_model">hr.expense.sheet</field>
+        </record>
+
+		<!--Contrôle de gestion-->
+        <record id="action_voir_all_ses_notes_frais" model="ir.actions.act_window">
+            <field name="name">Toutes les notes de frais</field>
+            <field name="res_model">hr.expense.sheet</field>
+        </record>
+
+		<record model="ir.ui.menu" id="hr_expense.menu_hr_expense_my_expenses">
+          <field name="groups_id" eval="[(6,0, [ref('note_frais_occs.group_assistante')])]"/>
+        </record>
+
+		<menuitem id="menu_voir_ses_notes_frais_root" name="Notes de frais à valider"
+				  parent="hr_expense.menu_hr_expense_root" sequence="2" groups="note_frais_occs.group_senior_manager,note_frais_occs.group_controleur_gestion,note_frais_occs.group_directeur_operations,note_frais_occs.group_tresorier,note_frais_occs.group_comptable"/>
+
+		<menuitem id="menu_sm_voir_ses_notes_frais" name="Senior Manager ⇒ Notes de frais à valider"
+				  parent="menu_voir_ses_notes_frais_root" action="action_sm_voir_ses_notes_frais" sequence="1" groups="note_frais_occs.group_senior_manager"/>
+
+		<menuitem id="menu_voir_all_les_notes_frais" name="Toutes les notes de frais"
+				  parent="menu_voir_ses_notes_frais_root" action="action_voir_all_ses_notes_frais" sequence="2" groups="note_frais_occs.group_controleur_gestion,note_frais_occs.group_directeur_operations,note_frais_occs.group_tresorier,note_frais_occs.group_comptable"/>
+
+
+		<menuitem id="hr_expense.menu_hr_expense_report" name="Expense Reports" sequence="3" parent="hr_expense.menu_hr_expense_root"
+                   action="hr_expense.action_hr_expense_sheet_all"
+                   groups="account.group_account_user,hr_expense.group_hr_expense_team_approver"/>
+
+		<menuitem id="hr_expense.menu_hr_expense_report"
+				  name="Expense Reports" sequence="2" parent="hr_expense.menu_hr_expense_root"
+				  action="hr_expense.action_hr_expense_sheet_all"
+				  groups="account.group_account_user,hr_expense.group_hr_expense_team_approver"
+				  active="False"
+		/>
+
     </data>
 </odoo>
