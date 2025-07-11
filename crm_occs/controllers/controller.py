@@ -642,8 +642,8 @@ class OdooAPIController(http.Controller):
             for payment in payments:
                 result.append({
                     'id': payment.id,
-                    'memo': payment.ref,
-                    'ref': payment.name,
+                    'ref': payment.ref,
+                    'reference_interne': payment.name,
                     'amount': payment.amount,
                     'date': payment.date.isoformat(),
                     'partner_name': payment.partner_id.name,
