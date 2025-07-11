@@ -1,0 +1,672 @@
+import json
+import logging
+import uuid
+from datetime import datetime, timedelta
+from functools import wraps
+from werkzeug.exceptions import BadRequest, Unauthorized, NotFound, Conflict
+from odoo import http, fields, models, api
+from odoo.http import request
+from odoo.exceptions import ValidationError, AccessDenied
+
+_logger = logging.getLogger(__name__)
+
+class SessionManager:
+    """Gestionnaire de sessions personnalisé pour l'API REST"""
+    
+    def __init__(self):
+        self.sessions = {}
+        self.session_timeout = 3600
+    
+    def create_session(self, uid, db_name):
+        """Crée une nouvelle session"""
+        session_id = str(uuid.uuid4())
+        expiration = datetime.now() + timedelta(seconds=self.session_timeout)
+        
+        self.sessions[session_id] = {
+            'uid': uid,
+            'db_name': db_name,
+            'expiration': expiration,
+            'created_at': datetime.now()
+        }
+        
+        return session_id, expiration
+    
+    def validate_session(self, session_id):
+        """Valide une session existante"""
+        if session_id not in self.sessions:
+            return False
+        
+        session = self.sessions[session_id]
+        if datetime.now() > session['expiration']:
+            del self.sessions[session_id]
+            return False
+        
+        return True
+    
+    def get_session(self, session_id):
+        """Récupère les données d'une session"""
+        return self.sessions.get(session_id)
+    
+    def refresh_session(self, session_id):
+        """Renouvelle une session"""
+        if session_id in self.sessions:
+            expiration = datetime.now() + timedelta(seconds=self.session_timeout)
+            self.sessions[session_id]['expiration'] = expiration
+            return expiration
+        return None
+    
+    def destroy_session(self, session_id):
+        """Supprime une session"""
+        if session_id in self.sessions:
+            del self.sessions[session_id]
+            return True
+        return False
+
+# Instance globale du gestionnaire de sessions
+session_manager = SessionManager()
+
+def require_session(f):
+    """Décorateur pour vérifier l'authentification par session"""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        session_id = request.httprequest.headers.get('session_id')
+        
+        if not session_id:
+            return http.Response(
+                json.dumps({'error': 'Session ID manquant'}),
+                content_type='application/json',
+                status=401
+            )
+        
+        if not session_manager.validate_session(session_id):
+            return http.Response(
+                json.dumps({'error': 'Session invalide ou expirée'}),
+                content_type='application/json',
+                status=401
+            )
+        
+        session_data = session_manager.get_session(session_id)
+        request.session.uid = session_data['uid']
+        request.session.db = session_data['db_name']
+        
+        return f(*args, **kwargs)
+    
+    return decorated_function
+
+class OdooAPIController(http.Controller):
+    """Contrôleur principal pour l'API REST Odoo"""
+    
+    # ==================== AUTHENTIFICATION ====================
+    
+    @http.route('/auth/login', type='json', auth='none', methods=['POST'], csrf=False)
+    def login(self, **kwargs):
+        """Authentification utilisateur"""
+        try:
+            data = json.loads(request.httprequest.data)
+            login = data.get('login')
+            password = data.get('password')
+            database = data.get('database', request.session.db)
+            
+            if not login or not password:
+                return {'error': 'Login et mot de passe requis'}, 400
+            
+            # Authentification Odoo
+            uid = request.session.authenticate(database, login, password)
+            
+            if not uid:
+                return {'error': 'Identifiants invalides'}, 401
+            
+            # Création de la session
+            session_id, expiration = session_manager.create_session(uid, database)
+            
+            return {
+                'session_id': session_id,
+                'uid': uid,
+                'expiration': expiration.isoformat()
+            }
+            
+        except Exception as e:
+            _logger.error(f"Erreur login: {str(e)}")
+            return {'error': 'Erreur interne'}, 500
+    
+    @http.route('/auth/refresh', type='json', auth='none', methods=['POST'], csrf=False)
+    def refresh_session(self, **kwargs):
+        """Renouvellement de session"""
+        try:
+            data = json.loads(request.httprequest.data)
+            session_id = data.get('session_id')
+            
+            if not session_id:
+                return {'error': 'Session ID requis'}, 400
+            
+            expiration = session_manager.refresh_session(session_id)
+            
+            if not expiration:
+                return {'error': 'Session invalide'}, 401
+            
+            return {
+                'session_id': session_id,
+                'expiration': expiration.isoformat()
+            }
+            
+        except Exception as e:
+            _logger.error(f"Erreur refresh: {str(e)}")
+            return {'error': 'Erreur interne'}, 500
+    
+    @http.route('/auth/logout', type='json', auth='none', methods=['POST'], csrf=False)
+    def logout(self, **kwargs):
+        """Déconnexion"""
+        try:
+            data = json.loads(request.httprequest.data)
+            session_id = data.get('session_id')
+            
+            if not session_id:
+                return {'error': 'Session ID requis'}, 400
+            
+            session_manager.destroy_session(session_id)
+            
+            return {'message': 'Session fermée'}
+            
+        except Exception as e:
+            _logger.error(f"Erreur logout: {str(e)}")
+            return {'error': 'Erreur interne'}, 500
+    
+    # ==================== CLIENTS ====================
+    
+    @http.route('/clients', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_clients(self, **kwargs):
+        """Liste des clients B2B"""
+        try:
+            session_id = request.httprequest.headers.get('session_id')
+            
+            if not session_id:
+                return http.Response(
+                json.dumps({'error': 'Session ID requis'}),
+                content_type='application/json',
+                status=400
+            )
+        
+            expiration = session_manager.refresh_session(session_id)
+            
+            if not expiration:
+                return http.Response(
+                    json.dumps({'error': 'Session invalide'}),
+                    content_type='application/json',
+                    status=401
+                )
+            clients = request.env['res.partner'].sudo().search([
+                ('is_company', '=', True),
+                ('customer_rank', '>', 0)
+            ])
+            
+            result = []
+            for client in clients:
+                result.append({
+                    'id': client.id,
+                    'name': client.name,
+                    'email': client.email,
+                    'phone': client.phone,
+                    'numero_rc': client.numero_rc,
+                    'vat': client.vat,
+                    'city': client.city,
+                    'country': client.country_id.name if client.country_id else None
+                })
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+        except Exception as e:
+            _logger.error(f"Erreur get_clients: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+    
+    @http.route('/clients', type='http', auth='none', methods=['POST'], csrf=False)
+    @require_session
+    def create_client(self, **kwargs):
+        """Création d'un client B2B avec représentant"""
+        try:
+            data = json.loads(request.httprequest.data)
+            company_data = data.get('company', {})
+            representative_data = data.get('representative', {})
+            
+            # Vérification des données obligatoires
+            required_company_fields = ['name', 'email', 'phone', 'numero_rc', 'vat', 'legal_status_id', 'segmentation_id', 'regime_imposition_id']
+            for field in required_company_fields:
+                if not company_data.get(field):
+                    return http.Response(
+                        json.dumps({'error': f'Champ obligatoire manquant: {field}'}),
+                        content_type='application/json',
+                        status=400
+                    )
+            
+            required_representative_fields = ['name',  'email', 'poste', 'title']
+            for field in required_representative_fields:
+                if not representative_data.get(field):
+                    return http.Response(
+                        json.dumps({'error': f'Champ obligatoire manquant: {field}'}),
+                        content_type='application/json',
+                        status=400
+                    )
+            
+            # Vérification unicité RCCM
+            existing_client = request.env['res.partner'].sudo().search([
+                ('numero_rc', '=', company_data['numero_rc'])
+                
+            ])
+            _logger.info(f"existing_client: {existing_client}")
+            if existing_client:
+                return http.Response(
+                    json.dumps({'error': 'Client avec ce RCCM existe déjà'}),
+                    content_type='application/json',
+                    status=409
+                )
+            
+            # Création du client entreprise
+            client_vals = {
+                'name': company_data['name'],
+                'email': company_data['email'],
+                'phone': company_data['phone'],
+                'mobile': company_data.get('mobile'),
+                'website': company_data.get('website'),
+                'numero_rc': company_data['numero_rc'],
+                'vat': company_data['vat'],
+                'street': company_data.get('street'),
+                'city': company_data.get('city'),
+                'country_id': request.env['res.country'].sudo().search([('name', '=', company_data.get('country'))]).id if company_data.get('country') else None,
+                'is_company': True,
+                'customer_rank': 1,
+                'legal_status_id': company_data['legal_status_id'],
+                'segmentation_id': company_data['segmentation_id'],
+                'regime_imposition_id': company_data['regime_imposition_id']
+            }
+            
+            client = request.env['res.partner'].sudo().create(client_vals)
+            _logger.info(f"Client créé: {client}")
+            
+            
+            # Création du représentant
+            if representative_data:
+                representative_vals = {
+                    'name': representative_data['name'],
+                    'email': representative_data['email'],
+                    'phone': representative_data.get('phone'),
+                    'mobile': representative_data.get('mobile'),
+                    'function': representative_data.get('function'),
+                    'title': request.env['res.partner.title'].sudo().search([('name', '=', representative_data['title'].capitalize())]).id if representative_data.get('title') else None,
+                    'parent_id': client.id,
+                    'is_company': False
+                }
+                
+                request.env['res.partner'].sudo().create(representative_vals)
+            
+            return http.Response(
+                json.dumps({'message': 'Client créé avec succès', 'client_id': client.id}),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur create_client: {str(e)}")
+            
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                status=500,
+                content_type='application/json'
+            )
+    
+    @http.route('/clients/<string:numero_rc>', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_client(self, numero_rc, **kwargs):
+        """Détail d'un client B2B"""
+        try:
+            client = request.env['res.partner'].sudo().search([
+                ('numero_rc', '=', numero_rc),
+                ('is_company', '=', True)
+            ])
+            
+            if not client:
+                return http.Response(
+                    json.dumps({'error': 'Client non trouvé'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Récupération des représentants
+            representatives = request.env['res.partner'].sudo().search([
+                ('parent_id', '=', client.id),
+                ('is_company', '=', False)
+            ])
+            
+            result = {
+                'id': client.id,
+                'name': client.name,
+                'email': client.email,
+                'phone': client.phone,
+                'mobile': client.mobile,
+                'website': client.website,
+                'numero_rc': client.numero_rc,
+                'vat': client.vat,
+                'street': client.street,
+                'city': client.city,
+                'country': client.country_id.name if client.country_id else None,
+                'representatives': [
+                    {
+                        'name': rep.name,
+                        'email': rep.email,
+                        'phone': rep.phone,
+                        'mobile': rep.mobile,
+                        'function': rep.function,
+                        'title': request.env['res.partner.title'].sudo().search([('id', '=', rep.title.id)]).name if rep.title else None
+                    } for rep in representatives
+                ]
+            }
+            
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_client: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+    @http.route('/clients/<string:numero_rc>', type='http', auth='none', methods=['PUT'], csrf=False)
+    @require_session
+    def update_client(self, numero_rc, **kwargs):
+        """Mise à jour d’un client B2B"""
+        try:
+            client = request.env['res.partner'].sudo().search([
+                ('numero_rc', '=', numero_rc),
+                ('is_company', '=', True)
+            ], limit=1)
+
+            if not client:
+                return http.Response(
+                    json.dumps({'error': 'Client non trouvé'}),
+                    content_type='application/json',
+                    status=404
+                )
+
+            allowed_fields = [
+                'email', 'phone', 'website', 'mobile', 'vat',
+                'legal_status_id', 'segmentation_id', 'regime_imposition_id'
+            ]
+
+            data = json.loads(request.httprequest.data)
+
+            update_vals = {field: data[field] for field in allowed_fields if field in data}
+
+            if not update_vals:
+                return http.Response(
+                    json.dumps({'error': 'Aucune donnée à mettre à jour'}),
+                    content_type='application/json',
+                    status=400
+                )
+
+            client.write(update_vals)
+
+            return http.Response(
+                json.dumps({'message': 'Client mis à jour avec succès'}),
+                content_type='application/json',
+                status=200
+            )
+
+        except Exception as e:
+            _logger.error(f"Erreur update_client: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+            
+    @http.route('/clients/<string:numero_rc>', type='http', auth='none', methods=['DELETE'], csrf=False)
+    @require_session
+    def delete_client(self, numero_rc, **kwargs):
+        """Suppression d’un client B2B"""
+        try:
+            client = request.env['res.partner'].sudo().search([
+                ('numero_rc', '=', numero_rc),
+                ('is_company', '=', True)
+            ], limit=1)
+
+            if not client:
+                return http.Response(
+                    json.dumps({'error': 'Client non trouvé'}),
+                    content_type='application/json',
+                    status=404
+                )
+
+            # Sauvegarder le nom AVANT la suppression
+            client_name = client.name
+
+            # Supprimer les représentants liés
+            representatives = request.env['res.partner'].sudo().search([
+                ('parent_id', '=', client.id),
+                ('is_company', '=', False)
+            ])
+            representatives.unlink()
+
+            # Supprimer le client
+            client.unlink()
+
+            return http.Response(
+                json.dumps({'message': f'Client {client_name} supprimé avec succès'}),
+                content_type='application/json',
+                status=200
+            )
+
+        except Exception as e:
+            _logger.error(f"Erreur delete_client: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+
+
+    # ==================== ABONNEMENTS ====================
+    
+    @http.route('/abonnements', type='http', auth='none', methods=['POST'], csrf=False)
+    @require_session
+    def create_subscription(self, **kwargs):
+        """Création d'un abonnement avec plusieurs lignes"""
+        try:
+            data = json.loads(request.httprequest.data)
+            
+            # Vérification client
+            client = request.env['res.partner'].sudo().search([
+                ('numero_rc', '=', data['numero_rc'])
+            ])
+            if not client:
+                return http.Response(
+                    json.dumps({'error': 'Client non trouvé'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Création de l'abonnement
+            subscription_vals = {
+                'partner_id': client.id,
+                'date_order': data.get('date_order', fields.Date.today()),
+                'start_date': data['start_date'],
+                'next_invoice_date': data.get('next_invoice_date'),
+                'origin': data.get('origin', 'C4A'),
+                'state': 'draft'
+            }
+            
+            subscription = request.env['sale.subscription'].sudo().create(subscription_vals)
+            
+            # Ajout des lignes
+            for line_data in data.get('lines', []):
+                product = request.env['product.product'].sudo().search([
+                    ('default_code', '=', line_data['ref_product'])
+                ])
+                
+                if product:
+                    line_vals = {
+                        'subscription_id': subscription.id,
+                        'product_id': product.id,
+                        'product_uom_qty': line_data['product_uom_quantity'],
+                        'price_unit': line_data['price_unit']
+                    }
+                    
+                    request.env['sale.subscription.line'].sudo().create(line_vals)
+            
+            return {'message': 'Abonnement créé', 'subscription_id': subscription.id}
+            
+        except Exception as e:
+            _logger.error(f"Erreur create_subscription: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+    
+    # ==================== FACTURES ====================
+    
+    @http.route('/factures', type='http', auth='none', methods=['POST'], csrf=False)
+    @require_session
+    def create_invoice(self, **kwargs):
+        """Création d'une facture client"""
+        try:
+            data = json.loads(request.httprequest.data)
+            
+            # Vérification client
+            client = request.env['res.partner'].sudo().search([
+                ('numero_rc', '=', data['numero_rc'])
+            ])
+            if not client:
+                return http.Response(
+                    json.dumps({'error': 'Client non trouvé'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Création de la facture
+            invoice_vals = {
+                'partner_id': client.id,
+                'move_type': 'out_invoice',
+                'invoice_date': data['invoice_date'],
+                'journal_id': data['journal_id'],
+                'invoice_origin': data.get('origin'),
+                'invoice_line_ids': []
+            }
+            
+            # Ajout des lignes
+            for line_data in data.get('invoice_lines', []):
+                product = request.env['product.product'].sudo().search([
+                    ('default_code', '=', line_data['ref_product'])
+                ])
+                
+                if product:
+                    line_vals = (0, 0, {
+                        'product_id': product.id,
+                        'name': line_data.get('description', product.name),
+                        'quantity': line_data['product_uom_quantity'],
+                        'price_unit': line_data['price_unit']
+                    })
+                    
+                    invoice_vals['invoice_line_ids'].append(line_vals)
+            
+            invoice = request.env['account.move'].sudo().create(invoice_vals)
+            
+            return {'message': 'Facture créée', 'invoice_id': invoice.id, 'name': invoice.name}
+            
+        except Exception as e:
+            _logger.error(f"Erreur create_invoice: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+    
+    # ==================== PAIEMENTS ====================
+    
+    @http.route('/paiements', type='http', auth='none', methods=['POST'], csrf=False)
+    @require_session
+    def create_payment(self, **kwargs):
+        """Enregistrement d'un paiement client"""
+        try:
+            data = json.loads(request.httprequest.data)
+            
+            # Vérification client
+            client = request.env['res.partner'].sudo().search([
+                ('numero_rc', '=', data['numero_rc'])
+            ])
+            if not client:
+                return http.Response(
+                    json.dumps({'error': 'Client non trouvé'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Création du paiement
+            payment_vals = {
+                'partner_id': client.id,
+                'amount': data['amount'],
+                'date': data['date'],
+                'payment_type': data['payment_type'],
+                'partner_type': 'customer',
+                'journal_id': data['journal_id'],
+                'payment_method_line_id': data['payment_method_line_id'],
+                'ref': data['ref'],
+                'memo': data.get('origin')
+            }
+            
+            payment = request.env['account.payment'].sudo().create(payment_vals)
+            payment.action_post()
+            
+            return {'message': 'Paiement enregistré', 'payment_id': payment.id}
+            
+        except Exception as e:
+            _logger.error(f"Erreur create_payment: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+    
+    @http.route('/paiements/<string:ref>', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_payment(self, ref, **kwargs):
+        """Détail d'un paiement par référence"""
+        try:
+            payment = request.env['account.payment'].sudo().search([
+                ('ref', '=', ref)
+            ])
+            
+            if not payment:
+                return http.Response(
+                    json.dumps({'error': 'Paiement non trouvé'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            result = {
+                'id': payment.id,
+                'ref': payment.ref,
+                'amount': payment.amount,
+                'date': payment.date.isoformat(),
+                'partner_name': payment.partner_id.name,
+                'state': payment.state,
+                'memo': payment.memo
+            }
+            
+            return result
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_payment: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
