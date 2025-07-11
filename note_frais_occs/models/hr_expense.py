@@ -113,7 +113,7 @@ class HrExpenseIndemnity(models.Model):
         tracking=True,
     )
     beneficiaire_id = fields.Many2one(comodel_name='hr.employee', string="Bénéficiaire")
-    emploi_category_id = fields.Many2one(related='beneficiaire_id.emploi_category_id', store=True, string="Emploi/Catégorie")
+    emploi_category_id = fields.Many2one("hr.contract.category", string="Emploi/Catégorie")
     note_frais_count = fields.Integer(string='Total', compute="_get_note_frais_count")
     montant = fields.Monetary("Montant", compute="_get_montant", store=True, precompute=True)
     nb_jours = fields.Integer("Nombre de jours", compute="_compute_nb_jours", store=True)
@@ -130,30 +130,31 @@ class HrExpenseIndemnity(models.Model):
             for indemnity in self:
                 indemnity.employee_id = self.env.user.with_company(indemnity.company_id).employee_id
 
-    @api.depends('emploi_category_id')
-    @api.onchange('emploi_category_id')
+    @api.onchange('beneficiaire_id')
+    def _compute_beneficiaire_id(self):
+        for rec in self:
+            if rec.beneficiaire_id:
+                rec.emploi_category_id =  rec.beneficiaire_id.emploi_category_id.id
+
+    @api.depends('beneficiaire_id')
+    @api.onchange('beneficiaire_id')
     def _get_lines_ids(self):
         for rec in self:
             if rec.emploi_category_id:
-                indemnity_id = self.env['category.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
-                if indemnity_id:
-                    lines_ids = indemnity_id.mapped("lines_ids")
-                    if lines_ids:
-                        if not rec.lines_ids:
-                            for line in lines_ids:
-                                rec.lines_ids = [(0, 0, {
-                                    'indemnity_id': line.indemnity_id.id,
-                                    'prix_unitaire': line.amount,
-                                })]
-                        else:
-                            if len(rec.lines_ids) > 0:
-                                for line in rec.lines_ids:
-                                    line.unlink()
-                            for line in lines_ids:
-                                rec.lines_ids = [(0, 0, {
-                                    'indemnity_id': line.indemnity_id.id,
-                                    'prix_unitaire': line.amount,
-                                })]
+                indemnity_id = self.env['category.indemnity'].search([
+                    ('emploi_category_id', '=', rec.emploi_category_id.id)
+                ], limit=1)
+
+                if indemnity_id and indemnity_id.lines_ids:
+                    # Construire les lignes à créer
+                    new_lines = [
+                        (0, 0, {
+                            'indemnity_id': line.indemnity_id.id,
+                            'prix_unitaire': line.amount,
+                        }) for line in indemnity_id.lines_ids
+                    ]
+                    # Remplacer toutes les lignes existantes
+                    rec.lines_ids = [(5, 0, 0)] + new_lines
 
     @api.depends('date_from', 'date_to')
     @api.onchange('date_from', 'date_to')
