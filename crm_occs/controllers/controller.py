@@ -543,11 +543,9 @@ class OdooAPIController(http.Controller):
             for invoice in invoices:
                 result.append({
                     'id': invoice.id,
-                    'name': invoice.name,
-                    'reference': invoice.ref,
+                    'reference_interne': invoice.name,
+                    'ref': invoice.ref,
                     'type_facture': invoice.type_impression,
-                    # 'date': invoice.date,
-                    # 'invoice_date': invoice.invoice_date,
                     'partner_name': invoice.partner_id.name,
                     'journal_id': invoice.journal_id.name,
                     'invoice_lines': [
@@ -555,7 +553,7 @@ class OdooAPIController(http.Controller):
                             'ref_product': line.product_id.default_code,
                             'product_uom_quantity': line.quantity,
                             'price_unit': line.price_unit,
-                            # 'description': line.description
+                            'description': line.name
                         } for line in invoice.invoice_line_ids
                     ]
                 })
@@ -630,6 +628,191 @@ class OdooAPIController(http.Controller):
                 status=500
             )
     
+    
+    @http.route('/factures/<path:reference>', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_invoice(self, reference, **kwargs):
+        """Récupération des détails d'une facture par référence"""
+        try:
+            # Recherche de la facture par référence/nom
+            invoice = request.env['account.move'].sudo().search([
+                ('name', '=', reference),
+                ('move_type', '=', 'out_invoice'),
+                ('state', '=', 'posted')
+            ], limit=1)
+            
+            if not invoice:
+                return http.Response(
+                    json.dumps({'error': 'Facture non trouvée'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Préparation des données de la facture
+            invoice_data = {
+                'id': invoice.id,
+                'reference_interne': invoice.name,
+                'partner_id': invoice.partner_id.id,
+                'partner_name': invoice.partner_id.name,
+                'numero_rc': invoice.partner_id.numero_rc,
+                'invoice_date': invoice.invoice_date.strftime('%Y-%m-%d') if invoice.invoice_date else None,
+                'amount_untaxed': invoice.amount_untaxed,
+                'amount_tax': invoice.amount_tax,
+                'amount_total': invoice.amount_total,
+                'state': invoice.state,
+                'invoice_origin': invoice.invoice_origin,
+                'journal_id': invoice.journal_id.id,
+                'journal_name': invoice.journal_id.name,
+                'currency': invoice.currency_id.name,
+                'invoice_lines': []
+            }
+            
+            # Ajout des lignes de facture
+            for line in invoice.invoice_line_ids:
+                if line.product_id:  # Ignorer les lignes sans produit
+                    line_data = {
+                        'id': line.id,
+                        'product_id': line.product_id.id,
+                        'product_name': line.product_id.name,
+                        'ref_product': line.product_id.default_code,
+                        'description': line.name,
+                        'quantity': line.quantity,
+                        'price_unit': line.price_unit,
+                        'price_subtotal': line.price_subtotal,
+                        'price_total': line.price_total
+                    }
+                    invoice_data['invoice_lines'].append(line_data)
+            
+            return http.Response(
+                json.dumps(invoice_data),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_invoice: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+            
+    @http.route('/factures/<string:reference>', type='http', auth='none', methods=['PUT'], csrf=False)
+    @require_session
+    def update_invoice(self, reference, **kwargs):
+        """Mise à jour d'une facture non comptabilisée"""
+        try:
+            data = json.loads(request.httprequest.data)
+            
+            # Recherche de la facture par référence (seulement les brouillons)
+            invoice = request.env['account.move'].sudo().search([
+                ('name', '=', reference),
+                ('move_type', '=', 'out_invoice'),
+                ('state', '=', 'draft')  # Seulement les factures non comptabilisées
+            ], limit=1)
+            
+            if not invoice:
+                return http.Response(
+                    json.dumps({'error': 'Facture non trouvée ou déjà comptabilisée'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Préparation des données de mise à jour
+            update_vals = {}
+            
+            if 'invoice_date' in data:
+                update_vals['invoice_date'] = data['invoice_date']
+            if 'journal_id' in data:
+                update_vals['journal_id'] = data['journal_id']
+            if 'domaine_id' in data:
+                update_vals['domaine_id'] = data['domaine_id']
+            if 'origin' in data:
+                update_vals['invoice_origin'] = data['origin']
+            
+            # Mise à jour des lignes de facture si nécessaire
+            if 'invoice_lines' in data:
+                # Supprimer les anciennes lignes
+                invoice.invoice_line_ids.unlink()
+                
+                # Ajouter les nouvelles lignes
+                new_lines = []
+                for line_data in data['invoice_lines']:
+                    product = request.env['product.product'].sudo().search([
+                        ('default_code', '=', line_data['ref_product'])
+                    ])
+                    
+                    if product:
+                        line_vals = (0, 0, {
+                            'product_id': product.id,
+                            'name': line_data.get('description', product.name),
+                            'quantity': line_data['product_uom_quantity'],
+                            'price_unit': line_data['price_unit']
+                        })
+                        new_lines.append(line_vals)
+                
+                if new_lines:
+                    update_vals['invoice_line_ids'] = new_lines
+            
+            # Mise à jour de la facture
+            invoice.write(update_vals)
+            
+            return http.Response(
+                json.dumps({
+                    'message': 'Facture mise à jour',
+                    'invoice_id': invoice.id,
+                    'name': invoice.name
+                }),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur update_invoice: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+
+    @http.route('/factures/<int:id>', type='http', auth='none', methods=['DELETE'], csrf=False)
+    @require_session
+    def delete_invoice(self, id, **kwargs):
+        """Suppression d'une facture non comptabilisée"""
+        try:
+            # Recherche de la facture par ID (seulement les brouillons)
+            invoice = request.env['account.move'].sudo().search([
+                ('id', '=', id),
+                ('move_type', '=', 'out_invoice'),
+                ('state', '=', 'draft')  # Seulement les factures non comptabilisées
+            ], limit=1)
+            
+            if not invoice:
+                return http.Response(
+                    json.dumps({'error': 'Facture non trouvée ou déjà comptabilisée'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Suppression de la facture
+            invoice_id = invoice.id
+            invoice.unlink()
+            
+            return http.Response(
+                json.dumps({
+                    'message': f'Facture #{invoice_id} supprimée avec succès'
+                }),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur delete_invoice: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
     # ==================== PAIEMENTS ====================
     @http.route('/paiements', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
