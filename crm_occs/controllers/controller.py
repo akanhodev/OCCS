@@ -532,6 +532,47 @@ class OdooAPIController(http.Controller):
             )
     
     # ==================== FACTURES ====================
+    @http.route('/factures', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_invoices(self, **kwargs):
+        """Liste des factures client"""
+        try:
+            invoices = request.env['account.move'].sudo().search([('move_type', '=', 'out_invoice') , ('state', '=', 'posted')])
+            
+            result = []
+            for invoice in invoices:
+                result.append({
+                    'id': invoice.id,
+                    'name': invoice.name,
+                    'reference': invoice.ref,
+                    'type_facture': invoice.type_impression,
+                    # 'date': invoice.date,
+                    # 'invoice_date': invoice.invoice_date,
+                    'partner_name': invoice.partner_id.name,
+                    'journal_id': invoice.journal_id.name,
+                    'invoice_lines': [
+                        {   'produit_id': line.product_id.name,
+                            'ref_product': line.product_id.default_code,
+                            'product_uom_quantity': line.quantity,
+                            'price_unit': line.price_unit,
+                            # 'description': line.description
+                        } for line in invoice.invoice_line_ids
+                    ]
+                })
+            
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_invoices: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
     
     @http.route('/factures', type='http', auth='none', methods=['POST'], csrf=False)
     @require_session
@@ -590,7 +631,39 @@ class OdooAPIController(http.Controller):
             )
     
     # ==================== PAIEMENTS ====================
-    
+    @http.route('/paiements', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_payments(self, **kwargs):
+        """Liste des paiements client"""
+        try:
+            payments = request.env['account.payment'].sudo().search([('state', '=', 'posted')])
+            
+            result = []
+            for payment in payments:
+                result.append({
+                    'id': payment.id,
+                    'memo': payment.ref,
+                    'ref': payment.name,
+                    'amount': payment.amount,
+                    'date': payment.date.isoformat(),
+                    'partner_name': payment.partner_id.name,
+                    'journal_id': payment.journal_id.name,
+                    # 'state': payment.state,
+                })
+            
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_payments: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
     @http.route('/paiements', type='http', auth='none', methods=['POST'], csrf=False)
     @require_session
     def create_payment(self, **kwargs):
@@ -598,34 +671,54 @@ class OdooAPIController(http.Controller):
         try:
             data = json.loads(request.httprequest.data)
             
+            company = request.env['res.company'].sudo().search([], limit=1)
+
+            
+            
+            # Vérifier que 'numero_rc' est présent
+            numero_rc = data.get('numero_rc')
+            if not numero_rc:
+                return http.Response(
+                    json.dumps({'error': "'numero_rc' est requis dans les données."}),
+                    content_type='application/json',
+                    status=400
+                )
             # Vérification client
             client = request.env['res.partner'].sudo().search([
                 ('numero_rc', '=', data['numero_rc'])
             ])
             if not client:
                 return http.Response(
-                    json.dumps({'error': 'Client non trouvé'}),
+                    json.dumps({'error': 'Client non trouvé ou ne contient de Registre de commerce'}),
                     content_type='application/json',
                     status=404
                 )
+                
+            _logger.info(f"client: {client.id}")
             
             # Création du paiement
             payment_vals = {
-                'partner_id': client.id,
+                "partner_id": client.id,
+                'company_id':  company.id,
                 'amount': data['amount'],
+                'ref': data['ref'],
                 'date': data['date'],
                 'payment_type': data['payment_type'],
                 'partner_type': 'customer',
                 'journal_id': data['journal_id'],
                 'payment_method_line_id': data['payment_method_line_id'],
-                'ref': data['ref'],
-                'memo': data.get('origin')
             }
             
             payment = request.env['account.payment'].sudo().create(payment_vals)
             payment.action_post()
             
-            return {'message': 'Paiement enregistré', 'payment_id': payment.id}
+            
+            return http.Response(
+                json.dumps({'message': 'Paiement enregistré', 'payment_id': payment.id}),
+                content_type='application/json',
+                status=200
+            )
+            # return {'message': 'Paiement enregistré', 'payment_id': payment.id}
             
         except Exception as e:
             _logger.error(f"Erreur create_payment: {str(e)}")
@@ -640,6 +733,7 @@ class OdooAPIController(http.Controller):
     def get_payment(self, ref, **kwargs):
         """Détail d'un paiement par référence"""
         try:
+            _logger.info(f"ref: {ref}")
             payment = request.env['account.payment'].sudo().search([
                 ('ref', '=', ref)
             ])
@@ -658,10 +752,14 @@ class OdooAPIController(http.Controller):
                 'date': payment.date.isoformat(),
                 'partner_name': payment.partner_id.name,
                 'state': payment.state,
-                'memo': payment.memo
+                'reference_interne': payment.name if payment.name else ""
             }
             
-            return result
+            return  http.Response(
+                json.dumps({'message': result}),
+                content_type='application/json',
+                status=200
+            )
             
         except Exception as e:
             _logger.error(f"Erreur get_payment: {str(e)}")
