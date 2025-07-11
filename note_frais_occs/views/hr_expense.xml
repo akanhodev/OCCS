@@ -307,7 +307,7 @@
                             type="action"
                             data-hotkey="Z"
                             class="oe_highlight o_expense_sheet_post"
-							invisible="state in ('draft', 'done', 'cancel')"
+							invisible="state in ('done', 'post', 'treso_decaissement_ok', 'trop_percu_paiement_ok', 'moins_percu_paiement_ok', 'treso_moins_percu', 'treso_trop_percu', 'moins_percu', 'trop_percu', 'is_remboursement_small', 'draft', 'done', 'cancel', 'treso', 'compta', 'av_regul', 'is_remboursement_equal', 'is_remboursement_greater')"
                             groups="note_frais_occs.group_senior_manager,note_frais_occs.group_controleur_gestion,note_frais_occs.group_directeur_operations,note_frais_occs.group_tresorier,note_frais_occs.group_comptable"/>
                 </xpath>
 
@@ -318,8 +318,8 @@
 							context="{'dont_redirect_to_payments': True}"
 							invisible="1"
 							groups="account.group_account_invoice"/>
-
 				</xpath>
+
 				<xpath expr="//button[@name='action_sheet_move_create']" position="replace">
 					 <button name="action_sheet_move_create"
 							 string="Post Journal Entries" type="object"
@@ -327,9 +327,16 @@
 							 invisible="1"
 							 groups="account.group_account_invoice"/>
 				</xpath>
+				<xpath expr="//button[@name='action_refuse_expense_sheets']" position="replace">
+					   <button name="action_refuse_expense_sheets"
+							   string="Refuse"
+							   type="object" groups="hr_expense.group_hr_expense_team_approver"
+							   invisible="1"
+							   data-hotkey="x"/>
+				</xpath>
 				<xpath expr="//field[@name='accounting_date']" position="after">
 					<field name="attachment_ids" widget="many2many_binary" invisible="1"/>
-					<field name="journal_ndf_id" required="state in ('compta', 'treso')"/>
+					<field name="journal_ndf_id" string="Journal de caisse"/>
 				</xpath>
 				<xpath expr="//field[@name='employee_journal_id']" position="attributes">
 					<attribute name="invisible">1</attribute>

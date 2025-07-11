@@ -553,9 +553,11 @@ class HrExpense(models.Model):
             ('done', 'Clotûré'),
         ],
         string="Status",
-        compute='_compute_state', store=True, readonly=True,
-        index=True,
-        copy=False,
+        #compute='_compute_state',
+        #store=True,
+        #readonly=True,
+        #index=True,
+        #copy=False,
         default='draft',
     )
     is_mission = fields.Selection([
@@ -929,33 +931,35 @@ class HrExpenseSheet(models.Model):
             self.write({'url_link': '#'})
             return '#'
 
-    @api.depends('account_move_ids', 'payment_state', 'approval_state', 'remboursement')
-    def _compute_state(self):
-        for sheet in self:
-            if sheet.type_nv == 'remboursement_avance':
-                if sheet.payment_state != 'not_paid' and not sheet.remboursement:
-                    sheet.state = 'av_regul'
-
-                elif sheet.account_move_ids and not sheet.remboursement:
-                    sheet.state = 'post'
-                elif sheet.approval_state:
-                    sheet.state = sheet.approval_state
-                elif sheet.state == 'piece_trop_moins_percu':
-                    if sheet.remboursement < sheet.total_amount:
-                        sheet.state = 'treso_trop_percu'
-                    if sheet.remboursement > sheet.total_amount:
-                        sheet.state = 'treso_moins_percu'
-                else:
-                    sheet.state = 'draft'
-            if sheet.type_nv == 'remboursement_no_avance':
-                if sheet.payment_state != 'not_paid':
-                    sheet.state = 'compta_no_avance_paiement'
-                #if sheet.account_move_ids:
-                #    sheet.state = 'post'
-                elif sheet.approval_state:
-                    sheet.state = sheet.approval_state
-                else:
-                    sheet.state = 'draft'
+    # @api.depends('account_move_ids', 'payment_state', 'approval_state', 'remboursement')
+    # def _compute_state(self):
+    #     for sheet in self:
+    #         #reasons = _("You cannot approve %s ")
+    #         #raise UserError(reasons)
+    #         if sheet.type_nv == 'remboursement_avance':
+    #             if sheet.payment_state != 'not_paid' and not sheet.remboursement:
+    #                 sheet.state = 'av_regul'
+    #
+    #             elif sheet.account_move_ids and not sheet.remboursement:
+    #                 sheet.state = 'post'
+    #             elif sheet.approval_state:
+    #                 sheet.state = sheet.approval_state
+    #             elif sheet.state == 'piece_trop_moins_percu':
+    #                 if sheet.remboursement < sheet.total_amount:
+    #                     sheet.state = 'treso_trop_percu'
+    #                 if sheet.remboursement > sheet.total_amount:
+    #                     sheet.state = 'treso_moins_percu'
+    #             else:
+    #                 sheet.state = 'draft'
+    #         if sheet.type_nv == 'remboursement_no_avance':
+    #             if sheet.payment_state != 'not_paid':
+    #                 sheet.state = 'compta_no_avance_paiement'
+    #             #if sheet.account_move_ids:
+    #             #    sheet.state = 'post'
+    #             elif sheet.approval_state:
+    #                 sheet.state = sheet.approval_state
+    #             else:
+    #                 sheet.state = 'draft'
 
     def action_refus_sheet(self):
         self.get_url_direct_link()
@@ -976,7 +980,7 @@ class HrExpenseSheet(models.Model):
     Initiateur : Soumettre au senior manager
     """
     def action_submit_sheet(self):
-        self._do_submit()
+        #self._do_submit()
         notif = []
         group_id = self.env.ref('note_frais_occs.group_senior_manager').id
         if group_id:
@@ -991,6 +995,7 @@ class HrExpenseSheet(models.Model):
             self.write({'email_to': joined_emails})
             self.get_url_direct_link()
             self.send_notification('email_action_submit_sheet', self.id, self.env.context)
+        self.write({'state': 'submit'})
 
     """
     Senior manager : Approuver "Soumettre au contrôleur"
@@ -1022,7 +1027,7 @@ class HrExpenseSheet(models.Model):
         #self._do_approve()
         #reasons = _("You cannot approv")
         #raise UserError(reasons)
-        self.approval_state = 'approve'
+        self.state = 'approve'
 
     def _do_approve(self):
         for sheet in self.filtered(lambda s: s.state in {'submit', 'draft'}):
@@ -1064,7 +1069,7 @@ class HrExpenseSheet(models.Model):
             self.write({'email_to': joined_emails})
             self.get_url_direct_link()
             self.send_notification('email_action_controleur_approve_sheets', self.id, self.env.context)
-        self.write({'approval_state': 'd_opp'})
+        self.write({'state': 'd_opp'})
 
     # Directeur des opérations ⇒ Trésorier ou Comptable
     def action_dopp_approve_sheets(self):
@@ -1083,15 +1088,15 @@ class HrExpenseSheet(models.Model):
         #raise UserError(_("%s", joined_emails))
         if self.type_nv == 'remboursement_avance':
             if self.remboursement:
-                self.write({'approval_state': 'compta'})
+                self.write({'state': 'compta'})
                 self.get_url_direct_link()
                 self.send_notification('email_action_dopp_approve_sheets_comptable', self.id, self.env.context)
             else:
-                self.write({'approval_state': 'treso'})
+                self.write({'state': 'treso'})
                 self.get_url_direct_link()
                 self.send_notification('email_action_dopp_approve_sheets_treso', self.id, self.env.context)
         if self.type_nv == 'remboursement_no_avance':
-            self.write({'approval_state': 'compta_no_avance'})
+            self.write({'state': 'compta_no_avance'})
             self.get_url_direct_link()
             self.send_notification('email_action_dopp_approve_sheets_comptable', self.id, self.env.context)
 
@@ -1115,7 +1120,7 @@ class HrExpenseSheet(models.Model):
 
     # Soumettre à l'assistante pour clôture
     def action_done(self):
-        self._check_info_remboursement()
+        #self._check_info_remboursement()
         self.write({'state': 'done'})
         self.get_url_direct_link()
         self.send_notification('email_action_treso_decaissement_ok', self.id, self.env.context)
@@ -1129,7 +1134,7 @@ class HrExpenseSheet(models.Model):
     # Assistante ⇒ soumission pour validation : Si Remboursement < Avance
     def action_assistante_to_compta(self):
         for rec in self:
-            rec._check_info_remboursement()
+            #rec._check_info_remboursement()
             if rec.state == 'is_remboursement_small':
                 notif = []
                 group_id = self.env.ref('note_frais_occs.group_comptable').id
@@ -1217,7 +1222,7 @@ class HrExpenseSheet(models.Model):
                 rec.write({'email_to': joined_emails})
             rec.get_url_direct_link()
             rec.send_notification('email_action_notifier_tresorier_trop_percu', rec.id, rec.env.context)
-            rec.write({'approval_state': 'treso_trop_percu'})
+            rec.write({'state': 'treso_trop_percu'})
 
     # Comptable ⇒ enregistrement paiement moins perçu
     def action_register_moins_percu(self):
@@ -1250,14 +1255,14 @@ class HrExpenseSheet(models.Model):
                 rec.write({'email_to': joined_emails})
             rec.get_url_direct_link()
             rec.send_notification('email_action_notifier_tresorier_moins_percu', rec.id, rec.env.context)
-            rec.write({'approval_state': 'treso_moins_percu'})
+            rec.write({'state': 'treso_moins_percu'})
 
     # Comptable ⇒ paiement ok
     def action_treso_paiement_ok(self):
-        if self.approval_state == 'treso_moins_percu':
-            self.write({'approval_state': 'moins_percu_paiement_ok'})
-        if self.approval_state == 'treso_trop_percu':
-            self.write({'approval_state': 'trop_percu_paiement_ok'})
+        if self.state == 'treso_moins_percu':
+            self.write({'state': 'moins_percu_paiement_ok'})
+        if self.state == 'treso_trop_percu':
+            self.write({'state': 'trop_percu_paiement_ok'})
         self.get_url_direct_link()
         self.send_notification('email_action_treso_paiement_ok', self.id, self.env.context)
 
@@ -1279,7 +1284,7 @@ class HrExpenseSheet(models.Model):
             self.write({'email_to': joined_emails})
             self.get_url_direct_link()
             self.send_notification('email_action_submit_sheet', self.id, self.env.context)
-        self.write({'approval_state': 'submit'})
+        self.write({'state': 'submit'})
 
 
     @api.depends("remboursement")
@@ -1289,7 +1294,7 @@ class HrExpenseSheet(models.Model):
             if rec.remboursement:
                 if rec.remboursement > rec.total_amount:
                     rec.is_remboursement_greater = True
-                    self.write({'approval_state': 'is_remboursement_greater'})
+                    self.write({'state': 'is_remboursement_greater'})
                     rec.state = 'is_remboursement_greater'
                 if rec.remboursement < rec.total_amount:
                     print("is_remboursement_small")
@@ -1297,7 +1302,7 @@ class HrExpenseSheet(models.Model):
                     rec.state = 'is_remboursement_small'
                 rec.diff_remboursement = rec.total_amount - rec.remboursement
                 if rec.remboursement == rec.total_amount:
-                    self.write({'approval_state': 'is_remboursement_equal'})
+                    self.write({'state': 'is_remboursement_equal'})
             else:
                 rec.diff_remboursement = 0
                 rec.is_remboursement_greater = False
@@ -1349,38 +1354,7 @@ class HrExpenseSheet(models.Model):
                 if not rec.remboursement:
                     rec.state = 'av_regul'
             else:
-                rec.write({'approval_state': 'compta_no_avance_paiement'})
-
-    @api.depends('account_move_ids.payment_state', 'account_move_ids.amount_residual')
-    def _compute_from_account_move_ids(self):
-        for sheet in self:
-            if sheet.payment_mode == 'company_account':
-                if sheet.account_move_ids:
-                    # when the sheet is paid by the company, the state/amount of the related account_move_ids are not relevant
-                    # unless all moves have been reversed
-                    sheet.amount_residual = 0.
-                    if sheet.account_move_ids - sheet.account_move_ids.filtered('reversal_move_id'):
-                        sheet.payment_state = 'paid'
-                    else:
-                        sheet.payment_state = 'reversed'
-                else:
-                    sheet.amount_residual = sum(sheet.account_move_ids.mapped('amount_residual'))
-                    payment_states = set(sheet.account_move_ids.mapped('payment_state'))
-                    print(payment_states)
-                    if len(payment_states) <= 1:  # If only 1 move or only one state
-                        sheet.payment_state = payment_states.pop() if payment_states else 'not_paid'
-                    elif 'partial' in payment_states or 'paid' in payment_states:  # else if any are (partially) paid
-                        sheet.payment_state = 'partial'
-                    else:
-                        sheet.payment_state = 'not_paid'
-            else:
-                # Only one move is created when the expenses are paid by the employee
-                if sheet.account_move_ids:
-                    sheet.amount_residual = sum(sheet.account_move_ids.mapped('amount_residual'))
-                    sheet.payment_state = sheet.account_move_ids[:1].payment_state
-                else:
-                    sheet.amount_residual = 0.0
-                    sheet.payment_state = 'not_paid'
+                rec.write({'state': 'compta_no_avance_paiement'})
 
     def create_piece(self, diff, move_type, journal_id, account_id, name):
         mv_list = []

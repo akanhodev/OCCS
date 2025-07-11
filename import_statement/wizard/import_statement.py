@@ -67,6 +67,10 @@ class ImportOCIStatement(models.TransientModel):
             return date_obj
         return date_string
 
+    def nettoyer_montant(self, valeur):
+        """ Nettoie les montants : supprime espaces, remplace virgules par points. """
+        return valeur.replace(" ", "").replace(",", ".")
+
     def get_data(self):
         # Vérifier que le fichier est bien du type sélectionné
         if not self.data_file:
@@ -190,7 +194,19 @@ class ImportOCIStatement(models.TransientModel):
                             self.env['account.bank.statement.line'].create(data)
 
             if self.type_extension == "csv":
+                try:
+                    # Décoder le fichier CSV
+                    csv_data = base64.b64decode(self.data_file).decode('utf-8')
+                    csv_file = StringIO(csv_data)
+
+                    # Lire le CSV avec le délimiteur ';'
+                    reader = csv.reader(csv_file, delimiter=';')
+                except Exception as e:
+                    raise ValidationError(_("Erreur lors de l'ouverture du fichier CSV: %s") % str(e))
+
+                dict_list = []
                 pass
+
 
         if self.journal_id.bank_code == 'OBA':
             if self.type_extension == "csv":
