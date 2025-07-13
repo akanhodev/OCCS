@@ -572,12 +572,13 @@ class OdooAPIController(http.Controller):
                 status=500
             )
     
-    @http.route('/factures', type='http', auth='none', methods=['POST'], csrf=False)
+    @http.route('/factures', type='http', auth='public', methods=['POST'], csrf=False)
     @require_session
     def create_invoice(self, **kwargs):
         """Création d'une facture client"""
         try:
             data = json.loads(request.httprequest.data)
+            company = request.env['res.company'].sudo().search([], limit=1)
             
             # Vérification client
             client = request.env['res.partner'].sudo().search([
@@ -593,6 +594,7 @@ class OdooAPIController(http.Controller):
             # Création de la facture
             invoice_vals = {
                 'partner_id': client.id,
+                'company_id': company.id,
                 'move_type': 'out_invoice',
                 'invoice_date': data['invoice_date'],
                 'journal_id': data['journal_id'],
@@ -606,7 +608,26 @@ class OdooAPIController(http.Controller):
                     ('default_code', '=', line_data['ref_product'])
                 ])
                 
-                if product:
+                
+                if not product:
+                    # Gestion du cas où le produit n'est pas trouvé
+                    return http.Response(
+                        json.dumps({'error': f'Produit non trouvé: {line_data["ref_product"]}'}),
+                        content_type='application/json',
+                        status=404
+                    )
+                elif len(product) > 1:
+                    # Gestion du cas où plusieurs produits ont la même référence
+                    product_ids = [str(p.id) for p in product]
+                    return http.Response(
+                        json.dumps({
+                            'error': f'Plusieurs produits trouvés pour la référence: {line_data["ref_product"]}',
+                            'details': f'IDs trouvés: {", ".join(product_ids)}. Veuillez vérifier l\'unicité des références produits.'
+                        }),
+                        content_type='application/json',
+                        status=409  # 409 Conflict pour indiquer un conflit de données
+                    )
+                else:
                     line_vals = (0, 0, {
                         'product_id': product.id,
                         'name': line_data.get('description', product.name),
@@ -618,7 +639,13 @@ class OdooAPIController(http.Controller):
             
             invoice = request.env['account.move'].sudo().create(invoice_vals)
             
-            return {'message': 'Facture créée', 'invoice_id': invoice.id, 'name': invoice.name}
+            
+            return http.Response(
+                    json.dumps({'message': 'Facture créée', 'invoice_id': invoice.id, 'name': invoice.name}),
+                    content_type='application/json',
+                    status=200
+                )
+            
             
         except Exception as e:
             _logger.error(f"Erreur create_invoice: {str(e)}")
@@ -951,3 +978,179 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
+            
+    @http.route('/produits', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_products(self, **kwargs):
+        """Récupération des produits avec pagination et filtres"""
+        try:
+            # Récupération des paramètres de requête
+            limit = int(request.params.get('limit', 100))  # Limite par défaut : 100
+            offset = int(request.params.get('offset', 0))   # Décalage par défaut : 0
+            search = request.params.get('search', '')       # Recherche textuelle
+            active_only = request.params.get('active', 'true').lower() == 'true'
+            
+            # Construction du domaine de recherche
+            domain = []
+            
+            # Filtre sur les produits actifs
+            if active_only:
+                domain.append(('active', '=', True))
+            
+            # Filtre de recherche textuelle
+            if search:
+                domain.append('|')
+                domain.append(('name', 'ilike', search))
+                domain.append(('default_code', 'ilike', search))
+            
+            # Récupération des produits
+            products = request.env['product.product'].sudo().search(
+                domain, 
+                limit=limit, 
+                offset=offset,
+                order='name asc'
+            )
+            
+            # Comptage total pour la pagination
+            total_count = request.env['product.product'].sudo().search_count(domain)
+            
+            # Formatage des données
+            products_data = []
+            for product in products:
+                product_data = {
+                    'id': product.id,
+                    'name': product.name,
+                    'default_code': product.default_code,
+                    'list_price': product.list_price,
+                    'standard_price': product.standard_price,
+                    'uom_name': product.uom_id.name if product.uom_id else '',
+                    'categ_name': product.categ_id.name if product.categ_id else '',
+                    'active': product.active,
+                    'sale_ok': product.sale_ok,
+                    'purchase_ok': product.purchase_ok,
+                    'type': product.type,
+                }
+                products_data.append(product_data)
+            
+            # Réponse avec métadonnées de pagination
+            response_data = {
+                'products': products_data,
+                'pagination': {
+                    'total_count': total_count,
+                    'limit': limit,
+                    'offset': offset,
+                    'has_next': (offset + limit) < total_count,
+                    'has_previous': offset > 0
+                }
+            }
+            
+            return http.Response(
+                json.dumps(response_data, default=str),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_products: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur lors de la récupération des produits'}),
+                content_type='application/json',
+                status=500
+            )
+    @http.route('/produits/<string:default_code>', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_product_detail(self, default_code, **kwargs):
+        """Récupération du détail d'un produit spécifique"""
+        try:
+            product = request.env['product.product'].sudo().search([('default_code', '=', default_code)], limit=1)
+            
+            if not product.exists():
+                return http.Response(
+                    json.dumps({'error': 'Produit non trouvé'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Données détaillées du produit
+            product_data = {
+                'id': product.id,
+                'name': product.name,
+                'default_code': product.default_code,
+                'description': product.description,
+                'description_sale': product.description_sale,
+                'description_purchase': product.description_purchase,
+                'list_price': product.list_price,
+                'standard_price': product.standard_price,
+                'uom_id': product.uom_id.id if product.uom_id else None,
+                'uom_name': product.uom_id.name if product.uom_id else '',
+                'categ_id': product.categ_id.id if product.categ_id else None,
+                'categ_name': product.categ_id.name if product.categ_id else '',
+                'active': product.active,
+                'sale_ok': product.sale_ok,
+                'purchase_ok': product.purchase_ok,
+                'type': product.type,
+                'weight': product.weight,
+                'volume': product.volume,
+                'barcode': product.barcode,
+                'taxes_id': [tax.name for tax in product.taxes_id],
+                'company_id': product.company_id.name if product.company_id else ""
+            }
+            
+            return http.Response(
+                json.dumps(product_data, default=str),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_product_detail: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur lors de la récupération du produit'}),
+                content_type='application/json',
+                status=500
+            )
+    
+    @http.route('/journaux/banques', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_banks(self, **kwargs):
+        try:
+            # Récupération des journaux
+            banks = request.env['account.journal'].sudo().search([])
+            
+            banks_data = []
+            for bank in banks:
+                bank_data = {
+                    'id': bank.id,
+                    'name': bank.name,
+                    'code': bank.code,
+                    'type': bank.type,
+                    'active': bank.active,
+                    'currency_id': bank.currency_id.id if bank.currency_id else None,
+                    'currency_name': bank.currency_id.name if bank.currency_id else '',
+                    'company_id': bank.company_id.id if bank.company_id else None,
+                    'company_name': bank.company_id.name if bank.company_id else '',
+                    'bank_account_id': bank.bank_account_id.id if bank.bank_account_id else None,
+                    'bank_id': bank.bank_id.id if bank.bank_id else None,
+                    'bank_name': bank.bank_id.name if bank.bank_id else '',
+                    'sequence': bank.sequence,
+                }
+                banks_data.append(bank_data)
+            
+            return http.Response(
+                json.dumps({
+                    'banks': banks_data,
+                    'total': len(banks_data)
+                }, default=str),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_banks: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur lors de la récupération des banques'}),
+                content_type='application/json',
+                status=500
+            )
+
+
