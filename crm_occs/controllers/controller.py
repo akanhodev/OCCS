@@ -1152,5 +1152,41 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
+            
+    @http.route('/partner/titres', type='http', auth='public', methods=['GET'], csrf=False)
+    @require_session
+    def get_partner_titles(self, **kwargs):
+        """Récupération de la liste des titres de partenaires"""
+        try:
+            # Récupération de tous les titres
+            titles = request.env['res.partner.title'].sudo().search([])
+            
+            titles_data = []
+            for title in titles:
+                title_data = {
+                    'id': title.id,
+                    'name': title.name,
+                    'shortcut': title.shortcut,
+                }
+                titles_data.append(title_data)
+            
+            return http.Response(
+                json.dumps({
+                    'titles': titles_data,
+                    'total': len(titles_data)
+                }, default=str),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_partner_titles: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur lors de la récupération des titres'}),
+                content_type='application/json',
+                status=500
+            )
+
+
 
 
