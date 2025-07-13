@@ -724,19 +724,19 @@ class OdooAPIController(http.Controller):
                 status=500
             )
             
-    @http.route('/factures/<string:reference>', type='http', auth='none', methods=['PUT'], csrf=False)
+    @http.route('/factures/<int:id>', type='http', auth='none', methods=['PUT'], csrf=False)
     @require_session
-    def update_invoice(self, reference, **kwargs):
+    def update_invoice(self, id, **kwargs):
         """Mise à jour d'une facture non comptabilisée"""
         try:
             data = json.loads(request.httprequest.data)
             
             # Recherche de la facture par référence (seulement les brouillons)
             invoice = request.env['account.move'].sudo().search([
-                ('name', '=', reference),
+                ('id', '=', id),
                 ('move_type', '=', 'out_invoice'),
                 ('state', '=', 'draft')  # Seulement les factures non comptabilisées
-            ], limit=1)
+            ])
             
             if not invoice:
                 return http.Response(
@@ -751,6 +751,17 @@ class OdooAPIController(http.Controller):
             if 'invoice_date' in data:
                 update_vals['invoice_date'] = data['invoice_date']
             if 'journal_id' in data:
+                journal = request.env['account.journal'].sudo().search([
+                ('id', '=', data['journal_id']),
+                ('type', '=', 'sale'),
+                ('active', '=', True)
+                ])
+                if not journal:
+                    return http.Response(
+                    json.dumps({'error': f"Journal ID {data['journal_id']} non trouvé ou n'est pas un journal de vente. Utilisez un journal de type 'vente(sale)' et actif."}),
+                    content_type='application/json',
+                    status=404
+                )
                 update_vals['journal_id'] = data['journal_id']
             if 'domaine_id' in data:
                 update_vals['domaine_id'] = data['domaine_id']
@@ -768,6 +779,13 @@ class OdooAPIController(http.Controller):
                     product = request.env['product.product'].sudo().search([
                         ('default_code', '=', line_data['ref_product'])
                     ])
+                    
+                    if not product:
+                        return http.Response(
+                        json.dumps({'error': f"Produit avec la référence '{line_data['ref_product']}' non trouvé"}),
+                        content_type='application/json',
+                        status=404
+                )
                     
                     if product:
                         line_vals = (0, 0, {
