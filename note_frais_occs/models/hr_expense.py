@@ -481,11 +481,6 @@ class IndemnityEmploiCategory(models.Model):
 
     name = fields.Char("Nom")
 
-class HrEmployee(models.Model):
-    _inherit = "hr.employee"
-
-    emploi_category_id = fields.Many2one("hr.contract.category", "Emploi/Catégorie")
-
 
 class HrExpense(models.Model):
     _inherit = "hr.expense"
@@ -529,7 +524,6 @@ class HrExpense(models.Model):
             ('reported', 'To Submit'),
             ('submitted', 'Submitted'),
             ('approved', 'Contrôleur'),
-            ('done', 'Done'),
             ('refused', 'Refused'),
             ('d_opp', 'Directeur des opérations'),
             ('treso', "Trésorerie => Décaissement"),
@@ -543,12 +537,8 @@ class HrExpense(models.Model):
             ('is_remboursement_small', 'Trôp perçu'),
             ('trop_percu', 'Trôp perçu => Montant à retourner'),
             ('moins_percu', 'Moins perçu => Montant à rembourser'),
-            ('piece_trop_moins_percu', 'Comptabilisé'),
             ('treso_trop_percu', 'Trôp perçu Comptabilisé'),
             ('treso_moins_percu', 'Moins perçu Comptabilisé'),
-            ('moins_percu_paiement_ok', 'Paiement moins perçu effectué'),
-            ('trop_percu_paiement_ok', 'Restitution trop perçu effectué'),
-            ('treso_decaissement_ok', 'Décaissement effectué'),
             ('post', 'Comptabilisé'),
             ('done', 'Clotûré'),
         ],
@@ -656,17 +646,6 @@ class HrExpense(models.Model):
                 expense_name = min_date if max_date == min_date else f'{min_date} - {max_date}'
 
             values.append({
-                'company_id': self.company_id.id,
-                'employee_id': self[0].employee_id.id,
-                'name': expense_name,
-                'type_nv': self.type_nv,
-                'beneficiaire_id': self.beneficiaire_id.id,
-                'is_mission': 'yes' if self.lines_ids else 'no',
-                'user_id': self.user_id.id,
-                'expense_line_ids': [Command.set(todo.ids)],
-                'state': 'draft',
-            })
-            print({
                 'company_id': self.company_id.id,
                 'employee_id': self[0].employee_id.id,
                 'name': expense_name,
@@ -817,9 +796,6 @@ class HrExpenseSheet(models.Model):
             ('piece_trop_moins_percu', 'Comptabilisé'),
             ('treso_trop_percu', 'Trôp perçu Comptabilisé'),
             ('treso_moins_percu', 'Moins perçu Comptabilisé'),
-            ('moins_percu_paiement_ok', 'Paiement moins perçu effectué'),
-            ('trop_percu_paiement_ok', 'Restitution trop perçu effectué'),
-            ('treso_decaissement_ok', 'Décaissement effectué'),
             ('post', 'Comptabilisé'),
             ('done', 'Clotûré'),
             ('refused', 'Refusée'),
@@ -850,12 +826,8 @@ class HrExpenseSheet(models.Model):
             ('is_remboursement_small', 'Trôp perçu'),
             ('trop_percu', 'Trôp perçu => Avance à régulariser'),
             ('moins_percu', 'Moins perçu => Avance à régulariser'),
-            ('piece_trop_moins_percu', 'Comptabilisé'),
             ('treso_trop_percu', 'Trôp perçu Comptabilisé'),
             ('treso_moins_percu', 'Moins perçu Comptabilisé'),
-            ('moins_percu_paiement_ok', 'Paiement moins perçu effectué'),
-            ('trop_percu_paiement_ok', 'Restitution trop perçu effectué'),
-            ('treso_decaissement_ok', 'Décaissement effectué'),
             ('post', 'Comptabilisé'),
             ('done', 'Clotûré'),
             ('refused', 'Refusée'),
@@ -886,6 +858,41 @@ class HrExpenseSheet(models.Model):
     expense_refuse_ids = fields.One2many("hr.expense.refuse.line", "expense_sheet_id", "Ligne de refus")
     reason_refus = fields.Boolean()
     total_indemnite = fields.Monetary("Total indemnité", compute="_get_total_indemnite", store=True)
+    flow_id = fields.Many2one('workflow.model', string='Flow', compute='_get_workflow_validation')
+    check_validation = fields.Boolean("Etat de validation", default=False, compute="_check_validation")
+    final_state = fields.Boolean(string="État Final", default=False)
+
+    # Moteur de Workfow
+    def _get_workflow_validation(self):
+        wrkflw_obj = self.env['workflow.model']
+        for res in self:
+            workflow = wrkflw_obj.search([('model_name', '=', self._name), ('active', '=', True)])
+            res.flow_id = workflow
+
+    def _check_validation(self):
+        for res in self:
+            _logger.warning(res.state)
+            res.check_validation = True
+            transition = res.flow_id.get_transition(res.flow_id, res.state)
+            if transition:
+                # Vérifier les groupes de l'utilisateur
+                user_groups_ids = self.env.user.groups_id.ids
+                if transition.allowed_groups and not any(
+                        group.id in user_groups_ids for group in transition.allowed_groups):
+                    res.check_validation = False
+
+    def submit_to_validate(self):
+        for res in self:
+            _logger.warning(res.state)
+            transition = res.flow_id.get_transition(res.flow_id, res.state)
+            if transition:
+                res.state = transition.to_state.code
+                res.final_state =  transition.to_state.is_final
+                if transition.send_email:
+                    for template in transition.mail_template_ids:
+                        res._manage_notification(template)
+            else:
+                raise ValidationError("Aucune transition disponible")
 
     @api.depends('lines_ids.montant')
     def _get_total_indemnite(self):
@@ -1022,11 +1029,7 @@ class HrExpenseSheet(models.Model):
             self.write({'email_to': joined_emails})
             self.get_url_direct_link()
             self.send_notification('email_action_approve_expense_sheets', self.id, self.env.context)
-            #reasons = _("You cannot approve %s " % joined_emails)
-            #raise UserError(reasons)
         #self._do_approve()
-        #reasons = _("You cannot approv")
-        #raise UserError(reasons)
         self.state = 'approve'
 
     def _do_approve(self):
@@ -1085,7 +1088,6 @@ class HrExpenseSheet(models.Model):
         if notif:
             joined_emails = ','.join(notif) if len(notif) > 1 else notif[0]
             self.write({'email_to': joined_emails})
-        #raise UserError(_("%s", joined_emails))
         if self.type_nv == 'remboursement_avance':
             if self.remboursement:
                 self.write({'state': 'compta'})
@@ -1125,12 +1127,6 @@ class HrExpenseSheet(models.Model):
         self.get_url_direct_link()
         self.send_notification('email_action_treso_decaissement_ok', self.id, self.env.context)
 
-    # Assistante ⇒ validation : Si Remboursement = Avance
-    def action_assistante_sheet_done(self):
-        self.write({'state': 'done'})
-        self.get_url_direct_link()
-        self.send_notification('email_action_assistante_sheet_done', self.id, self.env.context)
-
     # Assistante ⇒ soumission pour validation : Si Remboursement < Avance
     def action_assistante_to_compta(self):
         for rec in self:
@@ -1150,7 +1146,6 @@ class HrExpenseSheet(models.Model):
                     self.write({'email_to': joined_emails})
                 self.get_url_direct_link()
                 self.send_notification('email_action_assistante_sheet_trop_percu', self.id, self.env.context)
-                #raise UserError(_("trop_percu"))
                 rec.state = 'trop_percu'
             if rec.state == 'is_remboursement_greater':
                 notif = []
@@ -1167,7 +1162,6 @@ class HrExpenseSheet(models.Model):
                     self.write({'email_to': joined_emails})
                 self.get_url_direct_link()
                 self.send_notification('email_action_assistante_sheet_moins_percu', self.id, self.env.context)
-                #raise UserError(_("moins_percu"))
                 rec.state = 'moins_percu'
 
     def account_move_list(self):
@@ -1257,16 +1251,6 @@ class HrExpenseSheet(models.Model):
             rec.send_notification('email_action_notifier_tresorier_moins_percu', rec.id, rec.env.context)
             rec.write({'state': 'treso_moins_percu'})
 
-    # Comptable ⇒ paiement ok
-    def action_treso_paiement_ok(self):
-        if self.state == 'treso_moins_percu':
-            self.write({'state': 'moins_percu_paiement_ok'})
-        if self.state == 'treso_trop_percu':
-            self.write({'state': 'trop_percu_paiement_ok'})
-        self.get_url_direct_link()
-        self.send_notification('email_action_treso_paiement_ok', self.id, self.env.context)
-
-
     # Assistante ⇒ soumission pour validation : Si Remboursement > Avance
     def action_assistante_senior_manager(self):
         self._check_info_remboursement()
@@ -1297,8 +1281,6 @@ class HrExpenseSheet(models.Model):
                     self.write({'state': 'is_remboursement_greater'})
                     rec.state = 'is_remboursement_greater'
                 if rec.remboursement < rec.total_amount:
-                    print("is_remboursement_small")
-                    #rec.is_remboursement_greater = False
                     rec.state = 'is_remboursement_small'
                 rec.diff_remboursement = rec.total_amount - rec.remboursement
                 if rec.remboursement == rec.total_amount:
@@ -1388,37 +1370,6 @@ class HrExpenseSheet(models.Model):
         move = self.env['account.move'].sudo().create(data)
         #move.action_post()
         return move
-
-    """def action_open_account_moves2(self):
-        self.ensure_one()
-        if self.payment_mode == 'own_account':
-            res_model = 'account.move'
-            record_ids = self.account_move_ids2
-        else:
-            res_model = 'account.payment'
-            record_ids = self.account_move_ids2.mapped('payment_id')
-
-        action = {'type': 'ir.actions.act_window', 'res_model': res_model}
-        if len(self.account_move_ids) == 1:
-            action.update({
-                'name': record_ids.name,
-                'view_mode': 'form',
-                'res_id': record_ids.id,
-                'views': [(False, 'form')],
-            })
-        else:
-            action.update({
-                'name': _("Journal entries"),
-                'view_mode': 'list',
-                'domain': [('id', 'in', record_ids.ids)],
-                'views': [(False, 'list'), (False, 'form')],
-            })
-        return action"""
-
-    """@api.depends('account_move_ids2')
-    def _compute_nb_account_move2(self):
-        for sheet in self:
-            sheet.nb_account_move2 = len(sheet.account_move_ids2)"""
 
     @api.model_create_multi
     def create(self, vals_list):

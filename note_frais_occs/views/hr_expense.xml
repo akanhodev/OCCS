@@ -153,7 +153,6 @@
                             class="oe_stat_button"
                             icon="fa-file-text-o"
                             type="object"
-                            invisible="state not in ['moins_percu_paiement_ok', 'trop_percu_paiement_ok', 'treso_moins_percu', 'treso_trop_percu', 'piece_trop_moins_percu', 'post', 'done', 'av_regul','trop_percu', 'moins_percu', 'is_remboursement_small', 'is_remboursement_greater'] or nb_account_move == 0"
                             groups="account.group_account_invoice">
                             <div class="o_stat_info">
                                 <field name="nb_account_move" class="o_stat_value"/>
@@ -176,6 +175,9 @@
 					</button>
 				</xpath>
 				<xpath expr="//button[@name='action_approve_expense_sheets']" position="replace">
+					<field name="flow_id" invisible="1"/>
+					<field name="final_state" invisible="1"/>
+					<field name="check_validation" invisible="1"/>
                     <button name="action_approve_expense_sheets"
                             string="Soumettre au contrôleur"
                             type="object"
@@ -279,15 +281,6 @@
 							invisible="state not in ('treso_no_avance', 'is_remboursement_equal', 'treso_trop_percu', 'treso_moins_percu')"
                             groups="note_frais_occs.group_tresorier,note_frais_occs.group_assistante"/>
 
-
-					<!--<button name="action_assistante_sheet_done"
-                            string="Clôturer la note de frais"
-                            type="object"
-                            data-hotkey="Z"
-                            class="oe_highlight o_expense_sheet_post"
-							invisible="state not in ('is_remboursement_equal', 'trop_percu_paiement_ok', 'moins_percu_paiement_ok', 'treso_decaissement_ok')"
-                            groups="note_frais_occs.group_assistante"/>-->
-
 					<button name="test"
                             string="Test"
                             type="object"
@@ -307,7 +300,7 @@
                             type="action"
                             data-hotkey="Z"
                             class="oe_highlight o_expense_sheet_post"
-							invisible="state in ('done', 'post', 'treso_decaissement_ok', 'trop_percu_paiement_ok', 'moins_percu_paiement_ok', 'treso_moins_percu', 'treso_trop_percu', 'moins_percu', 'trop_percu', 'is_remboursement_small', 'draft', 'done', 'cancel', 'treso', 'compta', 'av_regul', 'is_remboursement_equal', 'is_remboursement_greater')"
+							invisible="state in ('done', 'post', 'treso_moins_percu', 'treso_trop_percu', 'moins_percu', 'trop_percu', 'is_remboursement_small', 'draft', 'done', 'cancel', 'treso', 'compta', 'av_regul', 'is_remboursement_equal', 'is_remboursement_greater')"
                             groups="note_frais_occs.group_senior_manager,note_frais_occs.group_controleur_gestion,note_frais_occs.group_directeur_operations,note_frais_occs.group_tresorier,note_frais_occs.group_comptable"/>
                 </xpath>
 
@@ -346,9 +339,8 @@
 				</xpath>
 				<xpath expr="//group[@name='expense_total']" position="replace">
 					<group>
-						<!--<group string="Info Avance" invisible="type_nv == 'remboursement_no_avance' or state not in ('moins_percu_paiement_ok', 'trop_percu_paiement_ok', 'compta', 'av_regul', 'treso_moins_percu', 'treso_trop_percu', 'piece_trop_moins_percu', 'moins_percu', 'trop_percu', 'is_remboursement_equal', 'is_remboursement_greater', 'is_remboursement_small', 'post', 'done', 'cancel')">-->
 						<group string="Info Avance">
-							<field name="remboursement" string="Mt. réel depensé" readonly="state in ('moins_percu_paiement_ok', 'trop_percu_paiement_ok', 'compta', 'treso_moins_percu', 'treso_trop_percu', 'piece_trop_moins_percu','moins_percu', 'trop_percu', 'post', 'done', 'cancel')"/>
+							<field name="remboursement" string="Mt. réel depensé" readonly="state in ('compta', 'treso_moins_percu', 'treso_trop_percu', 'moins_percu', 'trop_percu', 'post', 'done', 'cancel')"/>
 							<field name="diff_remboursement"/>
 							<field name="is_mission" invisible="1"/>
 						</group>
@@ -391,7 +383,7 @@
 						</field>
 						<group col="12" class="oe_invoice_lines_tab">
 							<group colspan="8">
-								<field name="remboursement" string="Mt. réel depensé" readonly="state in ('moins_percu_paiement_ok', 'trop_percu_paiement_ok', 'compta', 'treso_moins_percu', 'treso_trop_percu', 'piece_trop_moins_percu','moins_percu', 'trop_percu', 'post', 'done', 'cancel')"/>
+								<field name="remboursement" string="Mt. réel depensé" readonly="state in ('compta', 'treso_moins_percu', 'treso_trop_percu', 'moins_percu', 'trop_percu', 'post', 'done', 'cancel')"/>
 								<field name="diff_remboursement"/>
 							</group>
 							<group colspan="4">

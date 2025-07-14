@@ -22,6 +22,7 @@
         'views/hr_expense.xml',
         'views/res_company_view.xml',
         'views/hr_expense_indemnity.xml',
+        'views/hr.xml',
     ],
     'auto_install': False,
     'application':False,
