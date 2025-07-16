@@ -1204,7 +1204,151 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
+            
+    @http.route('/legal-status', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_legal_status(self, **kwargs):
+        """Liste des statuts légaux"""
+        try:
+            session_id = request.httprequest.headers.get('session_id')
+            
+            if not session_id:
+                return http.Response(
+                    json.dumps({'error': 'Session ID requis'}),
+                    content_type='application/json',
+                    status=400
+                )
+        
+            expiration = session_manager.refresh_session(session_id)
+            
+            if not expiration:
+                return http.Response(
+                    json.dumps({'error': 'Session invalide'}),
+                    content_type='application/json',
+                    status=401
+                )
+            
+            legal_statuses = request.env['legal.status'].sudo().search([
+                ('active', '=', True)
+            ])
+            
+            result = []
+            for status in legal_statuses:
+                result.append({
+                    'id': status.id,
+                    'name': status.name,
+                    'description': status.description,
+                    'active': status.active
+                })
+            
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+        except Exception as e:
+            _logger.error(f"Erreur get_legal_status: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
 
+    @http.route('/segmentations', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_segmentations(self, **kwargs):
+        """Liste des segmentations"""
+        try:
+            session_id = request.httprequest.headers.get('session_id')
+            
+            if not session_id:
+                return http.Response(
+                    json.dumps({'error': 'Session ID requis'}),
+                    content_type='application/json',
+                    status=400
+                )
+        
+            expiration = session_manager.refresh_session(session_id)
+            
+            if not expiration:
+                return http.Response(
+                    json.dumps({'error': 'Session invalide'}),
+                    content_type='application/json',
+                    status=401
+                )
+            
+            segmentations = request.env['res.segmentation'].sudo().search([
+                ('active', '=', True)
+            ])
+            
+            result = []
+            for segmentation in segmentations:
+                result.append({
+                    'id': segmentation.id,
+                    'name': segmentation.name,
+                    'description': segmentation.description,
+                    'active': segmentation.active
+                })
+            
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+        except Exception as e:
+            _logger.error(f"Erreur get_segmentations: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
 
-
+    @http.route('/regime-imposition', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_regime_imposition(self, **kwargs):
+        """Liste des régimes d'imposition"""
+        try:
+            session_id = request.httprequest.headers.get('session_id')
+            
+            if not session_id:
+                return http.Response(
+                    json.dumps({'error': 'Session ID requis'}),
+                    content_type='application/json',
+                    status=400
+                )
+        
+            expiration = session_manager.refresh_session(session_id)
+            
+            if not expiration:
+                return http.Response(
+                    json.dumps({'error': 'Session invalide'}),
+                    content_type='application/json',
+                    status=401
+                )
+            
+            regimes = request.env['res.regime.imposition'].sudo().search([
+                ('active', '=', True)
+            ])
+            
+            result = []
+            for regime in regimes:
+                result.append({
+                    'id': regime.id,
+                    'name': regime.name,
+                    'description': regime.description,
+                    'active': regime.active
+                })
+            
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+        except Exception as e:
+            _logger.error(f"Erreur get_regime_imposition: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
 
