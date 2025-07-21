@@ -1,5 +1,5 @@
 {
-    'name': 'Personnalisation OCCS',
+    'name': 'Personnalisation Comptable OCCS',
     'version': '17.0.1.0.0',
     'summary': 'Summery',
     'description': 'Description',
@@ -11,6 +11,7 @@
         'base',
         'account',
         'hr',
+        'project',
         'contacts',
         'project_occs',
         'purchase_occs',
