@@ -27,6 +27,7 @@
         'views/helpdesk_stage_views.xml',
         'views/helpdesk_sla_views.xml',
         'views/helpdesk_ticket_escalation_views.xml',
+        'reports/helpdesk_ticket_report.xml',
     ],
     'installable': True,
     'application': False,
