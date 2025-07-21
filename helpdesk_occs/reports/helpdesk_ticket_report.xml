@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-        <!-- Template du rapport d'intervention -->
         <template id="helpdesk_intervention_report_template">
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="ticket">
@@ -19,16 +18,32 @@
                                 <tr>
                                     <td class="header-cell"><strong>Référence de l'incident</strong></td>
                                     <td class="value-cell"><t t-esc="ticket.id and ('INC-' + str(ticket.create_date.year) + str(ticket.create_date.month).zfill(2) + str(ticket.create_date.day).zfill(2) + '-' + str(ticket.id).zfill(2)) or ''"/></td>
-                                    <td rowspan="4" class="classification-header"><strong>Classification</strong></td>
+                                    <!-- <td rowspan="4" class="classification-header"><strong>Classification</strong></td> -->
+                                </tr>
+                                    <tr>
+                                    <td class="header-cell"><strong>Plateforme(s) concernée(s)</strong></td>
+                                    <td class="value-cell">
+                                        <t t-if="ticket.product_id and ticket.product_id.product_id">
+                                            <t t-esc="ticket.product_id.product_id.name"/>
+                                        </t>
+                                        <t t-else="">Non spécifié</t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="header-cell"><strong>Intervenants</strong></td>
+                                    <td class="value-cell"><t t-esc="ticket.user_id.name or 'Non assigné'"/><t t-if="ticket.team_id">, <t t-esc="ticket.team_id.name"/></t></td>
                                 </tr>
                                 <tr>
                                     <td class="header-cell"><strong>Début de l'incident</strong></td>
                                     <td class="value-cell"><t t-esc="ticket.create_date and ticket.create_date.strftime('%d/%m/%Y %Hh%Mmin') or ''"/></td>
-                                    <td class="header-cell"><strong>Type</strong></td>
+                                    <!-- <td class="header-cell"><strong>Type</strong></td> -->
                                 </tr>
                                 <tr>
                                     <td class="header-cell"><strong>Fin de l'incident</strong></td>
                                     <td class="value-cell"><t t-esc="ticket.resolution_date and ticket.resolution_date.strftime('%d/%m/%Y %Hh%Mmin') or ''"/></td>
+                                </tr>
+                                <tr>
+                                    
                                     <td>
                                         <span class="checkbox" t-att-class="'checked' if ticket.type_intervention == 'materiel' else ''">
                                             <t t-if="ticket.type_intervention == 'materiel'">✓</t>
@@ -42,18 +57,11 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="header-cell"><strong>Plateforme(s) concernée(s)</strong></td>
-                                    <td class="value-cell">
-                                        <t t-if="ticket.product_id and ticket.product_id.product_id">
-                                            <t t-esc="ticket.product_id.product_id.name"/>
-                                        </t>
-                                        <t t-else="">Non spécifié</t>
-                                    </td>
+                                   
                                     <td class="header-cell"><strong>Gravité</strong></td>
                                 </tr>
                                 <tr>
-                                    <td class="header-cell"><strong>Intervenants</strong></td>
-                                    <td class="value-cell"><t t-esc="ticket.user_id.name or 'Non assigné'"/><t t-if="ticket.team_id">, <t t-esc="ticket.team_id.name"/></t></td>
+                                    
                                     <td>
                                         <span class="checkbox" t-att-class="'checked' if ticket.niveau_impact == 'critique' else ''">
                                             <t t-if="ticket.niveau_impact == 'critique'">✓</t>
@@ -186,7 +194,7 @@
         <record id="action_helpdesk_intervention_report" model="ir.actions.report">
             <field name="name">Rapport d'intervention</field>
             <field name="model">helpdesk.ticket</field>
-            <field name="report_type">qweb-pdf</field>
+            <field name="report_type">qweb-html</field>
             <field name="report_name">helpdesk_occs.helpdesk_intervention_report_template</field>
             <field name="report_file">helpdesk_occs.helpdesk_intervention_report_template</field>
             <field name="print_report_name">'Rapport_intervention_' + str(object.id)</field>
