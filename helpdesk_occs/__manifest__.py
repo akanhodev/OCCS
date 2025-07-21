@@ -15,6 +15,18 @@
         'sav_contract_management',
         'purchase_occs'
     ],
+     'assets': {
+        'web.assets_common': [
+            'helpdesk_occs/static/src/scss/style.scss',
+        ],
+        'web.report_assets_common': [
+            'helpdesk_occs/static/src/scss/style.scss',
+        ],
+        'web.report_assets_pdf': [
+            'helpdesk_occs/static/src/scss/style.scss',
+        ],
+        
+    },
     'data': [
         'security/ir.model.access.csv',
         'data/mail_template.xml',
