@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="res_partner_reject_wizard_form_view" model="ir.ui.view">
+            <field name="name">res.partner.rejection.wizard.form</field>
+            <field name="model">res.partner.rejection.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Rejet">
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="rejection_reason"/>
+                            <h10>
+                                <field name="rejection_reason" placeholder="La raison du rejet"/>
+                            </h10>
+                        </div>
+
+                    </sheet>
+                    <footer>
+                        <button name="action_reject" string="Valider" type="object" class="oe_highlight" />
+                        <button string="Cancel" class="btn-secondary" special="cancel" />
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="res_partner_rejection_wizard_act_window" model="ir.actions.act_window">
+            <field name="name">Rejet du parténaire</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">res.partner.rejection.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">
+                    There is no examples click here to add new ModelTitle.
+                </p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

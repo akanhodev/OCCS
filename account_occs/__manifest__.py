@@ -11,12 +11,14 @@
         'base',
         'account',
         'hr',
-        'project',
-        'contact',
+        'contacts',
         'project_occs',
-        'purchase_occs'
+        'purchase_occs',
+        'crm_occs'
     ],
     'data': [
+        "security/security_view.xml",
+        "security/ir.model.access.csv",
         "views/account_move_view.xml",
     ],
     'installable': True,

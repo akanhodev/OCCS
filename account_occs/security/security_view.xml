@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Définition des groupes de sécurité -->
+    <record id="group_invoice_sm_validator" model="res.groups">
+        <field name="name">Senior Manager Validateur Factures</field>
+        <field name="category_id" ref="base.module_category_accounting_accounting"/>
+        <field name="implied_ids" eval="[(4, ref('account.group_account_invoice'))]"/>
+    </record>
+
+    <record id="group_invoice_controller" model="res.groups">
+        <field name="name">Contrôleur de Gestion Factures</field>
+        <field name="category_id" ref="base.module_category_accounting_accounting"/>
+        <field name="implied_ids" eval="[(4, ref('account.group_account_invoice'))]"/>
+    </record>
+
+    <!-- Règles de sécurité -->
+    <record id="rule_account_move_sm_validation" model="ir.rule">
+        <field name="name">Accès aux factures en validation SM</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="groups" eval="[(4, ref('group_invoice_sm_validator'))]"/>
+        <field name="domain_force">[
+            '|',
+            ('sm_prescripteur_user_id', '=', user.id),
+            ('state', 'not in', ['sm_validation'])
+            ]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_account_move_controller_validation" model="ir.rule">
+        <field name="name">Accès aux factures en validation Contrôleur</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="groups" eval="[(4, ref('group_invoice_controller'))]"/>
+        <field name="domain_force">[
+            '|',
+            ('controller_user_id', '=', user.id),
+            ('state', 'not in', ['controller_validation'])
+            ]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

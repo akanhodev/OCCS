@@ -20,14 +20,14 @@
                     </div>
                     <group>
                         <group>
-                            <field name="service_id"/>
+                            <field name="domaine_id"/>
                             <field name="sequence"/>
                             <field name="priority" widget="priority"/>
                             <field name="category" />
                         </group>
                         <group>
                             <field name="team_id"/>
-                            <field name="partent_id" />
+                            <field name="parent_id" />
                             <field name="gravity" />
                             <field name="complexity" />
                         </group>
@@ -55,7 +55,8 @@
             <tree string="Motifs SAV" decoration-muted="not active" decoration-danger="priority == '3'" decoration-warning="priority == '2'">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
-                <field name="service_id"/>
+                <field name="domaine_id"/>
+                <field name="parent_id" />
                 <field name="team_id"/>
                 <field name="priority" widget="priority"/>
                 <field name="active" invisible="1"/>
@@ -70,14 +71,16 @@
         <field name="arch" type="xml">
             <search string="Rechercher un motif">
                 <field name="name"/>
-                <field name="service_id"/>
+                <field name="domaine_id"/>
                 <field name="team_id"/>
+                <field name="parent_id" />
                 <separator/>
                 <filter string="Haute priorité" name="high_priority" domain="[('priority', 'in', ['2', '3'])]"/>
                 <filter string="Priorité normale" name="normal_priority" domain="[('priority', 'in', ['0', '1'])]"/>
                 <filter string="Archivé" name="inactive" domain="[('active', '=', False)]"/>
                 <group expand="0" string="Regrouper par">
-                    <filter string="Service" name="service" context="{'group_by': 'service_id'}"/>
+                    <filter string="Service" name="Domaine" context="{'group_by': 'domaine_id'}"/>
+                    <filter string="Motif" name="Parent" context="{'group_by': 'parent_id'}"/>
                     <filter string="Équipe" name="team" context="{'group_by': 'team_id'}"/>
                     <filter string="Priorité" name="priority" context="{'group_by': 'priority'}"/>
                 </group>
@@ -92,7 +95,7 @@
         <field name="arch" type="xml">
             <kanban class="o_kanban_mobile">
                 <field name="name"/>
-                <field name="service_id"/>
+                <field name="domaine_id"/>
                 <field name="team_id"/>
                 <field name="priority"/>
                 <templates>
@@ -111,7 +114,7 @@
                             <div class="row">
                                 <div class="col-12">
                                     <span>Service: </span>
-                                    <field name="service_id"/>
+                                    <field name="domaine_id"/>
                                 </div>
                             </div>
                             <div class="row">

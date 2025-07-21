@@ -8,22 +8,39 @@
             <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
             <field name="arch" type="xml">
                 <header position="inside">
-                    <button name="action_assign_to_level2"
-                            string="Affecter au Niveau 2"
+                    <button name="action_assign_to_me" type="object" string="M'assigner"
+                        class="btn-primary"  />
+                    <button
+                            name="action_assign_ticket"
                             type="object"
-                            class="oe_highlight"
-                            invisible="stage_id.is_level2"
-                            groups="helpdesk.group_helpdesk_user"/>
+                            string="Assigner"
+                            class="btn-primary"
+                    />
+                    <button name="%(action_escalade_ticket)s" string="Escalader un ticket" type="action" class="oe_highlight" />
+                    <button
+                            name="action_close_ticket"
+                            type="object"
+                            string="Clôturer le ticket"
+                            class="btn-primary"
+                    />
                 </header>
 
                 <xpath expr="//field[@name='user_id']" position="after">
-                    <field name="service_id"/>
-                    <field name="reason_id"/>
+                    <field name="domaine_id" options="{'edit': '0', 'delete': '0'}"/>
+                    <field name="reason_id"  options="{'edit': '0', 'delete': '0'}"/>
+                    <field name="sub_reason_id"  options="{'edit': '0', 'delete': '0'}"/>
+                    <field name="gravity" />
                 </xpath>
-                <xpath expr="//field[@name='email_cc']" position="before">
-                    <field name="saler_user_id" />
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="contract_id"  options="{'edit': '0', 'delete': '0'}"/>
+                    <field name="product_id"  options="{'edit': '0', 'delete': '0'}"/>
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="before">
                     <field name="plaignant"/>
                     <field name="plaignant_phone"/>
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="saler_user_id" />
                 </xpath>
                 <xpath expr="//div[@name='button_box']" position="inside">
                     <button name="action_escalate_ticket"
@@ -36,14 +53,45 @@
                         </div>
                     </button>
                 </xpath>
+                <xpath expr="//notebook" position="before">
+                    <group>
+                        <group>
+                            <field name="first_assignment_date" />
+                            <field name="assignment_time" />
+                            <field name="resolution_date" />
+                            <field name="resolution_time" />
+                        </group>
+                    </group>
+                </xpath>
                 <xpath expr="//notebook" position="inside">
+                    <page name="impact" string="Impact">
+                        <field name="impact" />
+                    </page>
                     <page string="Résolution" name="resolution">
                         <group>
                             <field name="rootcause_id" options="{'no_create': True}"/>
+                            <field name="rootcause" options="{'no_create': True}"/>
                             <field name="resolution_details"
                                    placeholder="Décrivez comment le ticket a été résolu..."
                                    required="[('stage_id.is_close', '=', True)]"/>
                         </group>
+                        <group invisible="1">
+                            <field name="reason_escalade" />
+                            <field name="type_operation" />
+                        </group>
+                    </page>
+                    <page name="escalade_history" string="Historisation des escalades">
+                        <field name="escalation_history_ids">
+                            <tree string="Historique des escalades" create="0" delete="0">
+                                <field name="date_start"/>
+                                <field name="date_end"/>
+                                <field name="duration" widget="float_time"/>
+                                <field name="type" />
+                                <field name="team_id"/>
+                                <field name="stage_id"/>
+                                <field name="user_id"/>
+                            </tree>
+                        </field>
                     </page>
                 </xpath>
 

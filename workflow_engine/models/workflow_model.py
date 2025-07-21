@@ -21,7 +21,7 @@ class WorkflowModel(models.Model):
     states = fields.One2many('workflow.state', 'workflow_id', string='États')
     transitions = fields.One2many('workflow.transition', 'workflow_id', string='Transitions')
     used_specifc_field = fields.Boolean('Utilisé un champ spécifique', default=False)
-    specifc_filed = fields.Char('Champ spécifique', default=False)
+    specifc_field = fields.Char('Champ spécifique', default=False)
     value_specific_field = fields.Char('Valeurs des champs', default=False)
     amount_field = fields.Char(string='Champ Montant', help="Nom du champ contenant"
                                                             " le montant à contrôler (ex: amount_total)")

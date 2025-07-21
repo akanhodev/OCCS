@@ -8,3 +8,5 @@ access_crm_lead_requirement_all_user,crm.lead.requirement all_user,model_crm_lea
 access_crm_lead_sale_line,access_crm.lead.sale_line,model_crm_lead_sale_line,base.group_user,1,1,1,1
 access_sale_order_margin_validation,access_sale.order.margin_validation,model_sale_order_margin_validation,base.group_user,1,1,1,1
 access_sale_order_rejection_wizard_all_users,access_sale.order.rejection.wizard all_user,model_sale_order_rejection_wizard,base.group_user,1,1,1,1
+access_res_partner_rejection_wizard_all_users,access_res.partner.rejection.wizard all_user,model_res_partner_rejection_wizard,base.group_user,1,1,1,1
+
