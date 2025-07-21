@@ -1,7 +1,28 @@
 .report-table {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 15px;
+  table-layout: fixed;
+}
+
+.row-header {
+  background-color: black;
+  font-weight: bold;
+  width: 100% !important;
+}
+.section-header {
+  width: 50%;
+  padding: 8px;
+  text-align: center;
+  font-weight: bold;
+  color: white;
+  font-size: 20px;
+}
+h2 strong {
+  font-weight: bold;
+  color: #333 !important;
+}
+tr {
+  width: 100% !important;
 }
 .report-table td,
 .report-table th {
@@ -20,6 +41,7 @@
 }
 .value-cell {
   width: 50%;
+  font-weight: bold;
 }
 .classification-header {
   background-color: #d9d9d9;
