@@ -30,6 +30,9 @@
                     <field name="reason_id"  options="{'edit': '0', 'delete': '0'}"/>
                     <field name="sub_reason_id"  options="{'edit': '0', 'delete': '0'}"/>
                     <field name="gravity" />
+                    <field name="frequence" />
+                    <field name="type_intervention" />
+                    <field name="niveau_impact" />
                 </xpath>
                 <xpath expr="//field[@name='partner_id']" position="after">
                     <field name="contract_id"  options="{'edit': '0', 'delete': '0'}"/>
@@ -69,15 +72,20 @@
                     </page>
                     <page string="Résolution" name="resolution">
                         <group>
-                            <field name="rootcause_id" options="{'no_create': True}"/>
-                            <field name="rootcause" options="{'no_create': True}"/>
-                            <field name="resolution_details"
-                                   placeholder="Décrivez comment le ticket a été résolu..."
-                                   required="[('stage_id.is_close', '=', True)]"/>
-                        </group>
-                        <group invisible="1">
-                            <field name="reason_escalade" />
-                            <field name="type_operation" />
+                            <group>
+                                <field name="rootcause_id" options="{'no_create': True}"/>
+                                <field name="rootcause" options="{'no_create': True}"/>
+                                <field name="resolution_details"
+                                       placeholder="Décrivez comment le ticket a été résolu..."
+                                       required="[('stage_id.is_close', '=', True)]"/>
+                            </group>
+                            <group invisible="1">
+                                <field name="reason_escalade" />
+                                <field name="type_operation" />
+                            </group>
+                            <group>
+                                <field name="observation" />
+                            </group>
                         </group>
                     </page>
                     <page name="escalade_history" string="Historisation des escalades">

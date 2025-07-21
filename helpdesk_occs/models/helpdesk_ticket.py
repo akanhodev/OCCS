@@ -106,6 +106,10 @@ class HelpdeskTicket(models.Model):
     frequence = fields.Selection([('alea', "Aléatoire"), ('syst', "Systématique")], string="Fréquence", default='alea')
     impact = fields.Text('Impact', required=False)
     observation = fields.Text('Observation', required=False)
+    type_intervention = fields.Selection([('materiel', "Matériel"), ('logiciel', "Logiciel"), ('other', "Autres")],
+                                         string="Type d'intervention", required=False)
+    niveau_impact = fields.Selection([('critique', "Critique"), ('majeur', "Majeur"), ('mineur', "Mineur")],
+                                         string="Niveau d'impact", required=False, default='critique')
 
     @api.depends('create_date', 'first_escalation_date')
     def _compute_time_to_escalation(self):
