@@ -7,7 +7,6 @@
 .row-header {
   background-color: black;
   font-weight: bold;
-  width: 100% !important;
 }
 .section-header {
   width: 50%;
@@ -39,9 +38,17 @@ tr {
   font-weight: bold;
   width: 50%;
 }
+.header-celll {
+  font-weight: bold;
+  width: 50%;
+}
 .value-cell {
   width: 50%;
   font-weight: bold;
+}
+.value-celll {
+  width: 50%;
+  margin-top: 30px;
 }
 .classification-header {
   background-color: #d9d9d9;
@@ -64,9 +71,12 @@ tr {
 .full-width-section {
   width: 100%;
   margin-bottom: 15px;
+  margin-top: 15px;
 }
 .section-title {
-  background-color: #e6e6e6;
+  background-color: black;
+  color: white;
+  text-align: center;
   font-weight: bold;
   padding: 8px;
   border: 1px solid #000;
@@ -76,4 +86,13 @@ tr {
   border: 1px solid #000;
   border-top: none;
   min-height: 80px;
+}
+.myMarge {
+  margin-right: 10px;
+}
+
+.section-content-content {
+  border: 1.5px solid #000;
+  border-top: none;
+  border-bottom: none;
 }
