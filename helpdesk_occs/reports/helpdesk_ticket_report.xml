@@ -45,20 +45,86 @@
                             </table>
 
                             <!-- Section Impacts -->
-                            <div class="row row-header">
+                            <div class="d-flex row-header">
                                 <div class="section-header">Description</div>
                                 <div class="section-header">Classification</div>
                             </div>
-                            
-                            <div class="full-width-section">
-                                <div class="section-title"><strong>Impacts</strong></div>
-                                <div class="section-content">
-                                    <t t-esc="ticket.impact or 'Aucun impact spécifié'"/>
+                            <div class="col-12">
+                                <div class="d-flex" style="border: 1px solid #000 ; height:580px;">
+                                    <div class="col-7 section-content-content" style="background-color: #f8cbab">
+                                        <div style="padding: 20px;">
+                                            <t t-esc="ticket.description or 'Aucune description fournie'"/>
+                                        </div>
+                                        <div class="d-flex row-header">
+                                            <div class="section-header">Impacts</div>
+                                        </div>
+                                        <div class="w-full" style="padding: 20px;">
+                                            <t t-esc="ticket.impact or 'Aucun impact spécifié'"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-5 section-content-content">
+                                        <div style="padding: 20px; width: 100%" class="d-flex" >
+                                            <div style="width: 50%">
+                                                <span class="header-celll"><strong>Type</strong></span>
+                                            </div>
+                                            <div style="width: 50% ; margin-top : 20px">
+                                                <div class="value-celll " style="margin-top: 20px;">
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.type_intervention == 'materiel' else ''">
+                                                        <t class="myMarge" t-if="ticket.type_intervention == 'materiel'">✓</t>
+                                                    </span> Matériel<br/>
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.type_intervention == 'logiciel' else ''">
+                                                        <t class="myMarge" t-if="ticket.type_intervention == 'logiciel'">✓</t>
+                                                    </span> Logiciel<br/>
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.type_intervention == 'other' else ''">
+                                                        <t class="myMarge" t-if="ticket.type_intervention == 'other'">✓</t>
+                                                    </span> Autre
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="padding: 20px; width: 100%" class="d-flex">
+                                            <div style="width: 50%">
+                                                <span class="header-celll"><strong>Gravité</strong></span>
+                                            </div>
+                                            <div style="width: 50% ; margin-top : 20px;">
+                                                <div class="value-celll" style="margin-top: 20px;">
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'critique' else ''">
+                                                    <t class="myMarge" t-if="ticket.niveau_impact == 'critique'">✓</t>
+                                                    </span> Critique<br/>
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'majeur' else ''">
+                                                        <t class="myMarge" t-if="ticket.niveau_impact == 'majeur'">✓</t>
+                                                    </span> Majeur<br/>
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'mineur' else ''">
+                                                        <t class="myMarge" t-if="ticket.niveau_impact == 'mineur'">✓</t>
+                                                    </span> Mineur
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="padding: 20px; width: 100%" class="d-flex">
+                                            <div style="width: 50%">
+                                                <span class="header-celll"><strong>Fréquence</strong></span>
+                                            </div>
+                                            <div style="width: 50% ; margin-top : 20px;"  >
+                                                <div class="value-celll" style="margin-top: 20px;">
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'majeur' else ''">
+                                                        <t class="myMarge" t-if="ticket.niveau_impact == 'majeur'">✓</t>
+                                                    </span> Majeur<br/>
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'mineur' else ''">
+                                                        <t class="myMarge" t-if="ticket.niveau_impact == 'mineur'">✓</t>
+                                                    </span> Mineur
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
 
+                            </div>                        
+                            
+                        </div>
+                    </t>
+                    <t t-call="web.external_layout">
+                        <div class="page">
                             <!-- Section Root-cause -->
-                            <div class="full-width-section">
+                            <div class="full-width-section ">
                                 <div class="section-title"><strong>Root-cause</strong></div>
                                 <div class="section-content">
                                     <t t-if="ticket.rootcause_id">
@@ -69,7 +135,7 @@
                             </div>
 
                             <!-- Section Actions/Solutions -->
-                            <div class="full-width-section">
+                            <div class="full-width-section ">
                                 <div class="section-title"><strong>Actions / Solutions</strong></div>
                                 <div class="section-content">
                                     <t t-esc="ticket.resolution_details or 'Résolution en cours...'"/>
@@ -90,8 +156,8 @@
                             </div>
 
                             <!-- Section Observations -->
-                            <div class="full-width-section">
-                                <div class="section-title"><strong>Observations</strong></div>
+                            <div class="full-width-section ">
+                                <div class="section-title "><strong>Observations</strong></div>
                                 <div class="section-content">
                                     <t t-if="ticket.resolution_date">
                                         - Le service a été rétabli à <t t-esc="ticket.resolution_date.strftime('%Hh%M')"/><br/>
@@ -108,7 +174,7 @@
                             </div>
 
                             <!-- Section Recommandations -->
-                            <div class="full-width-section">
+                            <div class="full-width-section ">
                                 <div class="section-title"><strong>Recommandations</strong></div>
                                 <div class="section-content">
                                     <t t-if="ticket.stage_id.is_close">
@@ -121,19 +187,8 @@
                                     </t>
                                 </div>
                             </div>
-
-                            <!-- Informations supplémentaires -->
-                            <div class="row mt-3">
-                                <div class="col-6">
-                                    <strong>Contrat :</strong> <t t-esc="ticket.contract_id.name or 'Non spécifié'"/><br/>
-                                    <strong>Client :</strong> <t t-esc="ticket.partner_id.name or 'Non spécifié'"/>
-                                </div>
-                                <div class="col-6">
-                                    <strong>Commercial :</strong> <t t-esc="ticket.saler_user_id.name or 'Non assigné'"/><br/>
-                                    <strong>Temps d'affectation :</strong> <t t-esc="'%.2f heures' % ticket.assignment_time if ticket.assignment_time else 'N/A'"/>
-                                </div>
-                            </div>
                         </div>
+
                     </t>
                 </t>
             </t>
@@ -143,7 +198,7 @@
         <record id="action_helpdesk_intervention_report" model="ir.actions.report">
             <field name="name">Rapport d'intervention</field>
             <field name="model">helpdesk.ticket</field>
-            <field name="report_type">qweb-html</field>
+            <field name="report_type">qweb-pdf</field>
             <field name="report_name">helpdesk_occs.helpdesk_intervention_report_template</field>
             <field name="report_file">helpdesk_occs.helpdesk_intervention_report_template</field>
             <field name="print_report_name">'Rapport_intervention_' + str(object.id)</field>
