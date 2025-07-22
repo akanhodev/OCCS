@@ -18,7 +18,6 @@
                                 <tr>
                                     <td class="header-cell"><strong>Référence de l'incident</strong></td>
                                     <td class="value-cell"><t t-esc="ticket.id and ('INC-' + str(ticket.create_date.year) + str(ticket.create_date.month).zfill(2) + str(ticket.create_date.day).zfill(2) + '-' + str(ticket.id).zfill(2)) or ''"/></td>
-                                    <!-- <td rowspan="4" class="classification-header"><strong>Classification</strong></td> -->
                                 </tr>
                                     <tr>
                                     <td class="header-cell"><strong>Plateforme(s) concernée(s)</strong></td>
@@ -55,7 +54,7 @@
                                         <div style="padding: 20px;">
                                             <t t-esc="ticket.description or 'Aucune description fournie'"/>
                                         </div>
-                                        <div class="d-flex row-header">
+                                        <div class="d-flex row-header" style="margin-top: 200px;">
                                             <div class="section-header">Impacts</div>
                                         </div>
                                         <div class="w-full" style="padding: 20px;">
@@ -88,7 +87,7 @@
                                             <div style="width: 50% ; margin-top : 20px;">
                                                 <div class="value-celll" style="margin-top: 20px;">
                                                     <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'critique' else ''">
-                                                    <t class="myMarge" t-if="ticket.niveau_impact == 'critique'">✓</t>
+                                                        <t class="myMarge" t-if="ticket.niveau_impact == 'critique'">✓</t>
                                                     </span> Critique<br/>
                                                     <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'majeur' else ''">
                                                         <t class="myMarge" t-if="ticket.niveau_impact == 'majeur'">✓</t>
@@ -105,12 +104,12 @@
                                             </div>
                                             <div style="width: 50% ; margin-top : 20px;"  >
                                                 <div class="value-celll" style="margin-top: 20px;">
-                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'majeur' else ''">
-                                                        <t class="myMarge" t-if="ticket.niveau_impact == 'majeur'">✓</t>
-                                                    </span> Majeur<br/>
-                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'mineur' else ''">
-                                                        <t class="myMarge" t-if="ticket.niveau_impact == 'mineur'">✓</t>
-                                                    </span> Mineur
+                                                    <span class="checkbox myMarge" style="white-space: nowrap" t-att-class="'checked' if ticket.frequence == 'alea' else ''">
+                                                        <t class="myMarge" t-if="ticket.frequence == 'alea'">✓</t>
+                                                    </span> Aléatoire
+                                                    <span class="checkbox myMarge" style="white-space: nowrap" t-att-class="'checked' if ticket.frequence == 'syst' else ''">
+                                                        <t class="myMarge" t-if="ticket.frequence == 'syst'">✓</t>
+                                                    </span> Systématique 
                                                 </div>
                                             </div>
                                         </div>
