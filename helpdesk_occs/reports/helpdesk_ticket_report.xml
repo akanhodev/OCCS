@@ -126,10 +126,10 @@
                             <div class="full-width-section ">
                                 <div class="section-title"><strong>Root-cause</strong></div>
                                 <div class="section-content">
-                                    <t t-if="ticket.rootcause_id">
-                                        <strong>Catégorie :</strong> <t t-esc="ticket.rootcause_id.name"/><br/><br/>
+                                    <t t-if="ticket.rootcause">
+                                        <t t-esc="ticket.rootcause or 'Analyse en cours...'"/>
                                     </t>
-                                    <t t-esc="ticket.rootcause or 'Analyse en cours...'"/>
+                                    
                                 </div>
                             </div>
 
@@ -138,19 +138,6 @@
                                 <div class="section-title"><strong>Actions / Solutions</strong></div>
                                 <div class="section-content">
                                     <t t-esc="ticket.resolution_details or 'Résolution en cours...'"/>
-                                    
-                                    <t t-if="ticket.escalation_count > 0">
-                                        <br/><br/><strong>Escalades :</strong>
-                                        <ul>
-                                            <t t-foreach="ticket.escalation_history_ids" t-as="escalation">
-                                                <li>
-                                                    <t t-esc="escalation.date_start and escalation.date_start.strftime('%d/%m/%Y %H:%M') or ''"/> - 
-                                                    <t t-esc="escalation.team_id.name"/> 
-                                                    <t t-if="escalation.reason">(<t t-esc="escalation.reason"/>)</t>
-                                                </li>
-                                            </t>
-                                        </ul>
-                                    </t>
                                 </div>
                             </div>
 
@@ -158,16 +145,8 @@
                             <div class="full-width-section ">
                                 <div class="section-title "><strong>Observations</strong></div>
                                 <div class="section-content">
-                                    <t t-if="ticket.resolution_date">
-                                        - Le service a été rétabli à <t t-esc="ticket.resolution_date.strftime('%Hh%M')"/><br/>
-                                        - Durée totale de l'incident : <t t-esc="'%02dh%02dmin' % (int(ticket.resolution_time), int((ticket.resolution_time % 1) * 60))"/>
-                                    </t>
                                     <t t-if="ticket.observation">
                                         <br/><br/><t t-esc="ticket.observation"/>
-                                    </t>
-                                    
-                                    <t t-if="not ticket.resolution_date and not ticket.observation">
-                                        Incident en cours de traitement...
                                     </t>
                                 </div>
                             </div>
@@ -176,13 +155,8 @@
                             <div class="full-width-section ">
                                 <div class="section-title"><strong>Recommandations</strong></div>
                                 <div class="section-content">
-                                    <t t-if="ticket.stage_id.is_close">
-                                        - Mise en place de mesures préventives pour éviter la récurrence<br/>
-                                        - Documentation de la procédure de résolution<br/>
-                                        - Formation des équipes sur les bonnes pratiques identifiées
-                                    </t>
-                                    <t t-if="not ticket.stage_id.is_close">
-                                        Recommandations à définir après résolution de l'incident
+                                    <t t-if="ticket.recommandation">
+                                        <t t-esc="ticket.recommandation"/>
                                     </t>
                                 </div>
                             </div>
