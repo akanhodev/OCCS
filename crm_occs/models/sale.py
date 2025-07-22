@@ -62,6 +62,12 @@ class SaleOrder(models.Model):
     rejected_by = fields.Many2one("res.users", "Rejeté par")
     perc_accompte = fields.Float("% acompte", default=30)
     record_url = fields.Char("URL", compute='_compute_record_url')
+    # partner_id = fields.Many2one(
+    #     comodel_name='res.partner',
+    #     string="Customer",
+    #     required=True, change_default=True, index=True,
+    #     tracking=1,
+    #     domain="[('company_id', 'in', (False, company_id)),('state', '=', 'done')]")
 
     @api.model
     def _compute_record_url(self):
