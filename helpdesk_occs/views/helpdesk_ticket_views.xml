@@ -88,6 +88,17 @@
                             </group>
                         </group>
                     </page>
+                    <page name="action_done_history" string="Historique des actions menées">
+                        <field name="action_done_history_ids">
+                            <tree string="Historique des actions menées" editable="bottom">
+                                <field name="date" readonly="1"/>
+                                <field name="user_id" readonly="1"/>
+                                <field name="action_done"/>
+                                <field name="result"/>
+                                <field name="ticket_id" column_invisible="True"/>
+                            </tree>
+                        </field>
+                    </page>
                     <page name="escalade_history" string="Historisation des escalades">
                         <field name="escalation_history_ids">
                             <tree string="Historique des escalades" create="0" delete="0">

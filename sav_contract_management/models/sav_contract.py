@@ -9,13 +9,6 @@ class SAVContract(models.Model):
     _rec_name = 'display_name'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    def name_get(self):
-        return [(rec.id, f"{rec.name} - {rec.partner_id.name}") for rec in self]
-
-    def _compute_display_name(self):
-        for rec in self:
-            rec.display_name = f"{rec.partner_id.name} - {rec.name} - {rec.state}"
-
     name = fields.Char(string='Numéro du contrat', required=True, copy=False, default='Nouveau')
     display_name = fields.Char(string='Nom', compute='_compute_display_name', store=True)
     saler_user_id = fields.Many2one(
@@ -41,6 +34,23 @@ class SAVContract(models.Model):
     ], string="État", default='draft', tracking=True)
     line_ids = fields.One2many('sav.contract.line', 'contract_id', string='Produits et Services')
     terms = fields.Text(string="Conditions contractuelles")
+
+
+    """def name_get(self):
+        return [(rec.id, f"{rec.name} - {rec.partner_id.name}") for rec in self]"""
+
+    def name_get(self):
+        result = []
+        for rec in self:
+            display_name = f"{rec.name} - {rec.partner_id.name}" if rec.partner_id else rec.name
+            result.append((rec.id, display_name))
+        return result
+
+    @api.depends("state", "name", "partner_id")
+    def _compute_display_name(self):
+        for rec in self:
+            etat_label = dict(rec._fields['state'].selection).get(rec.state)
+            rec.display_name = f"{rec.partner_id.name} - {rec.name} - {str(etat_label).upper()}"
 
     def _generate_contract_number(self):
         return self.env['ir.sequence'].next_by_code('sav.contract')
@@ -81,10 +91,6 @@ class SAVContractLine(models.Model):
     _description = 'Ligne de contrat SAV'
     _rec_name = 'display_name'
 
-    def _compute_display_name(self):
-        for rec in self:
-            rec.display_name = f"{rec.contract_id.name} - {rec.product_id.name} - {rec.serial_number}"
-
     contract_id = fields.Many2one('sav.contract', string='Contrat', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Produit/Service', required=True)
     quantity = fields.Float(string='Quantité', default=1.0)
@@ -98,6 +104,12 @@ class SAVContractLine(models.Model):
         ('expired', 'Expiré'),
         ('cancelled', 'Résilié')
     ], string="État", default='active', tracking=True)
+
+
+    @api.depends("contract_id", "product_id", "serial_number")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = f"{rec.contract_id.name} - {rec.product_id.name} - {rec.serial_number}"
 
     @api.depends('start_date', 'end_date')
     def _compute_duration(self):

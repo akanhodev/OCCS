@@ -110,6 +110,11 @@ class HelpdeskTicket(models.Model):
                                          string="Type d'intervention", required=False)
     niveau_impact = fields.Selection([('critique', "Critique"), ('majeur', "Majeur"), ('mineur', "Mineur")],
                                          string="Niveau d'impact", required=False, default='critique')
+    action_done_history_ids = fields.One2many(
+        'helpdesk.ticket.action.done_history',
+        'ticket_id',
+        string='Historique des actions menées'
+    )
 
     @api.depends('create_date', 'first_escalation_date')
     def _compute_time_to_escalation(self):
