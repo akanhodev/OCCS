@@ -34,9 +34,9 @@ class ProjectProject(models.Model):
     date_recept = fields.Date("Date de reception", required=False)
     partner_id = fields.Many2one("res.partner", "Client", required=False)
     reference = fields.Char("REF", required=True, default="New")
-    ca_sale = fields.Float("CA HT", required=True, compute="_get_all_amount", store=True)
-    sale_margin = fields.Float("EBITDA", required=True, compute="_get_all_amount", store=True)
-    service_charge = fields.Float("Charge HT", required=True, compute="_get_all_amount", store=True)
+    ca_sale = fields.Float("CA HT", required=False, compute="_get_all_amount", store=True)
+    sale_margin = fields.Float("EBITDA", required=False, compute="_get_all_amount", store=True)
+    service_charge = fields.Float("Charge HT", required=False, compute="_get_all_amount", store=True)
     segmentation_id = fields.Many2one("res.segmentation", "Segmentation", required=False)
     project_type_id = fields.Many2one("project.project.type", "Type de projet", required=False)
     currency_id = fields.Many2one(
