@@ -115,19 +115,21 @@
                 <header position="inside">
                     <field name="is_stage_closed" invisible="1"/>
                     <button name="action_assign_to_me" type="object" string="M'assigner"
-                        class="btn-primary"  />
+                        class="btn-primary" invisible="is_stage_closed == True"/>
                     <button
                             name="action_assign_ticket"
                             type="object"
                             string="Assigner"
                             class="btn-primary"
+                             invisible="is_stage_closed == True"
                     />
-                    <button name="%(action_escalade_ticket)s" string="Escalader un ticket" type="action" class="oe_highlight" />
+                    <button name="%(action_escalade_ticket)s" invisible="is_stage_closed == True" string="Escalader un ticket" type="action" class="oe_highlight" />
                     <button
                             name="action_close_ticket"
                             type="object"
                             string="Clôturer le ticket"
                             class="btn-primary"
+                             invisible="is_stage_closed == True"
                     />
                 </header>
 
