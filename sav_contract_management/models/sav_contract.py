@@ -34,6 +34,7 @@ class SAVContract(models.Model):
     ], string="État", default='draft', tracking=True)
     line_ids = fields.One2many('sav.contract.line', 'contract_id', string='Produits et Services')
     terms = fields.Text(string="Conditions contractuelles")
+    company_id = fields.Many2one("res.company", "Société", default=lambda self: self.env.company.id)
 
 
     """def name_get(self):
@@ -119,3 +120,5 @@ class SAVContractLine(models.Model):
             else:
                 rec.duration = 0
 
+class ResPartner(models.Model):
+    _inherit = 'res.partner'
