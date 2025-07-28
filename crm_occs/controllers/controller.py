@@ -532,13 +532,53 @@ class OdooAPIController(http.Controller):
             )
     
     # ==================== FACTURES ====================
+    @http.route('/factures', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_invoices(self, **kwargs):
+        """Liste des factures client"""
+        try:
+            invoices = request.env['account.move'].sudo().search([('move_type', '=', 'out_invoice') , ('state', '=', 'posted')])
+            
+            result = []
+            for invoice in invoices:
+                result.append({
+                    'id': invoice.id,
+                    'reference_interne': invoice.name,
+                    'ref': invoice.ref,
+                    'type_facture': invoice.type_impression,
+                    'partner_name': invoice.partner_id.name,
+                    'journal_id': invoice.journal_id.name,
+                    'invoice_lines': [
+                        {   'produit_id': line.product_id.name,
+                            'ref_product': line.product_id.default_code,
+                            'product_uom_quantity': line.quantity,
+                            'price_unit': line.price_unit,
+                            'description': line.name
+                        } for line in invoice.invoice_line_ids
+                    ]
+                })
+            
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_invoices: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
     
-    @http.route('/factures', type='http', auth='none', methods=['POST'], csrf=False)
+    @http.route('/factures', type='http', auth='public', methods=['POST'], csrf=False)
     @require_session
     def create_invoice(self, **kwargs):
         """Création d'une facture client"""
         try:
             data = json.loads(request.httprequest.data)
+            company = request.env['res.company'].sudo().search([], limit=1)
             
             # Vérification client
             client = request.env['res.partner'].sudo().search([
@@ -554,6 +594,7 @@ class OdooAPIController(http.Controller):
             # Création de la facture
             invoice_vals = {
                 'partner_id': client.id,
+                'company_id': company.id,
                 'move_type': 'out_invoice',
                 'invoice_date': data['invoice_date'],
                 'journal_id': data['journal_id'],
@@ -567,7 +608,26 @@ class OdooAPIController(http.Controller):
                     ('default_code', '=', line_data['ref_product'])
                 ])
                 
-                if product:
+                
+                if not product:
+                    # Gestion du cas où le produit n'est pas trouvé
+                    return http.Response(
+                        json.dumps({'error': f'Produit non trouvé: {line_data["ref_product"]}'}),
+                        content_type='application/json',
+                        status=404
+                    )
+                elif len(product) > 1:
+                    # Gestion du cas où plusieurs produits ont la même référence
+                    product_ids = [str(p.id) for p in product]
+                    return http.Response(
+                        json.dumps({
+                            'error': f'Plusieurs produits trouvés pour la référence: {line_data["ref_product"]}',
+                            'details': f'IDs trouvés: {", ".join(product_ids)}. Veuillez vérifier l\'unicité des références produits.'
+                        }),
+                        content_type='application/json',
+                        status=409  # 409 Conflict pour indiquer un conflit de données
+                    )
+                else:
                     line_vals = (0, 0, {
                         'product_id': product.id,
                         'name': line_data.get('description', product.name),
@@ -579,7 +639,13 @@ class OdooAPIController(http.Controller):
             
             invoice = request.env['account.move'].sudo().create(invoice_vals)
             
-            return {'message': 'Facture créée', 'invoice_id': invoice.id, 'name': invoice.name}
+            
+            return http.Response(
+                    json.dumps({'message': 'Facture créée', 'invoice_id': invoice.id, 'name': invoice.name}),
+                    content_type='application/json',
+                    status=200
+                )
+            
             
         except Exception as e:
             _logger.error(f"Erreur create_invoice: {str(e)}")
@@ -589,8 +655,243 @@ class OdooAPIController(http.Controller):
                 status=500
             )
     
-    # ==================== PAIEMENTS ====================
     
+    @http.route('/factures/<path:reference>', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_invoice(self, reference, **kwargs):
+        """Récupération des détails d'une facture par référence"""
+        try:
+            # Recherche de la facture par référence/nom
+            invoice = request.env['account.move'].sudo().search([
+                ('name', '=', reference),
+                ('move_type', '=', 'out_invoice'),
+                ('state', '=', 'posted')
+            ], limit=1)
+            
+            if not invoice:
+                return http.Response(
+                    json.dumps({'error': 'Facture non trouvée'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Préparation des données de la facture
+            invoice_data = {
+                'id': invoice.id,
+                'reference_interne': invoice.name,
+                'partner_id': invoice.partner_id.id,
+                'partner_name': invoice.partner_id.name,
+                'numero_rc': invoice.partner_id.numero_rc,
+                'invoice_date': invoice.invoice_date.strftime('%Y-%m-%d') if invoice.invoice_date else None,
+                'amount_untaxed': invoice.amount_untaxed,
+                'amount_tax': invoice.amount_tax,
+                'amount_total': invoice.amount_total,
+                'state': invoice.state,
+                'invoice_origin': invoice.invoice_origin,
+                'journal_id': invoice.journal_id.id,
+                'journal_name': invoice.journal_id.name,
+                'currency': invoice.currency_id.name,
+                'invoice_lines': []
+            }
+            
+            # Ajout des lignes de facture
+            for line in invoice.invoice_line_ids:
+                if line.product_id:  # Ignorer les lignes sans produit
+                    line_data = {
+                        'id': line.id,
+                        'product_id': line.product_id.id,
+                        'product_name': line.product_id.name,
+                        'ref_product': line.product_id.default_code,
+                        'description': line.name,
+                        'quantity': line.quantity,
+                        'price_unit': line.price_unit,
+                        'price_subtotal': line.price_subtotal,
+                        'price_total': line.price_total
+                    }
+                    invoice_data['invoice_lines'].append(line_data)
+            
+            return http.Response(
+                json.dumps(invoice_data),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_invoice: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+            
+    @http.route('/factures/<int:id>', type='http', auth='none', methods=['PUT'], csrf=False)
+    @require_session
+    def update_invoice(self, id, **kwargs):
+        """Mise à jour d'une facture non comptabilisée"""
+        try:
+            data = json.loads(request.httprequest.data)
+            
+            # Recherche de la facture par référence (seulement les brouillons)
+            invoice = request.env['account.move'].sudo().search([
+                ('id', '=', id),
+                ('move_type', '=', 'out_invoice'),
+                ('state', '=', 'draft')  # Seulement les factures non comptabilisées
+            ])
+            
+            if not invoice:
+                return http.Response(
+                    json.dumps({'error': 'Facture non trouvée ou déjà comptabilisée'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Préparation des données de mise à jour
+            update_vals = {}
+            
+            if 'invoice_date' in data:
+                update_vals['invoice_date'] = data['invoice_date']
+            if 'journal_id' in data:
+                journal = request.env['account.journal'].sudo().search([
+                ('id', '=', data['journal_id']),
+                ('type', '=', 'sale'),
+                ('active', '=', True)
+                ])
+                if not journal:
+                    return http.Response(
+                    json.dumps({'error': f"Journal ID {data['journal_id']} non trouvé ou n'est pas un journal de vente. Utilisez un journal de type 'vente(sale)' et actif."}),
+                    content_type='application/json',
+                    status=404
+                )
+                update_vals['journal_id'] = data['journal_id']
+            if 'domaine_id' in data:
+                update_vals['domaine_id'] = data['domaine_id']
+            if 'origin' in data:
+                update_vals['invoice_origin'] = data['origin']
+            
+            # Mise à jour des lignes de facture si nécessaire
+            if 'invoice_lines' in data:
+                # Supprimer les anciennes lignes
+                invoice.invoice_line_ids.unlink()
+                
+                # Ajouter les nouvelles lignes
+                new_lines = []
+                for line_data in data['invoice_lines']:
+                    product = request.env['product.product'].sudo().search([
+                        ('default_code', '=', line_data['ref_product'])
+                    ])
+                    
+                    if not product:
+                        return http.Response(
+                        json.dumps({'error': f"Produit avec la référence '{line_data['ref_product']}' non trouvé"}),
+                        content_type='application/json',
+                        status=404
+                )
+                    
+                    if product:
+                        line_vals = (0, 0, {
+                            'product_id': product.id,
+                            'name': line_data.get('description', product.name),
+                            'quantity': line_data['product_uom_quantity'],
+                            'price_unit': line_data['price_unit']
+                        })
+                        new_lines.append(line_vals)
+                
+                if new_lines:
+                    update_vals['invoice_line_ids'] = new_lines
+            
+            # Mise à jour de la facture
+            invoice.write(update_vals)
+            
+            return http.Response(
+                json.dumps({
+                    'message': 'Facture mise à jour',
+                    'invoice_id': invoice.id,
+                    'name': invoice.name
+                }),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur update_invoice: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+
+    @http.route('/factures/<int:id>', type='http', auth='none', methods=['DELETE'], csrf=False)
+    @require_session
+    def delete_invoice(self, id, **kwargs):
+        """Suppression d'une facture non comptabilisée"""
+        try:
+            # Recherche de la facture par ID (seulement les brouillons)
+            invoice = request.env['account.move'].sudo().search([
+                ('id', '=', id),
+                ('move_type', '=', 'out_invoice'),
+                ('state', '=', 'draft')  # Seulement les factures non comptabilisées
+            ], limit=1)
+            
+            if not invoice:
+                return http.Response(
+                    json.dumps({'error': 'Facture non trouvée ou déjà comptabilisée'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Suppression de la facture
+            invoice_id = invoice.id
+            invoice.unlink()
+            
+            return http.Response(
+                json.dumps({
+                    'message': f'Facture #{invoice_id} supprimée avec succès'
+                }),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur delete_invoice: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+    # ==================== PAIEMENTS ====================
+    @http.route('/paiements', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_payments(self, **kwargs):
+        """Liste des paiements client"""
+        try:
+            payments = request.env['account.payment'].sudo().search([('state', '=', 'posted')])
+            
+            result = []
+            for payment in payments:
+                result.append({
+                    'id': payment.id,
+                    'ref': payment.ref,
+                    'reference_interne': payment.name,
+                    'amount': payment.amount,
+                    'date': payment.date.isoformat(),
+                    'partner_name': payment.partner_id.name,
+                    'journal_id': payment.journal_id.name,
+                    # 'state': payment.state,
+                })
+            
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_payments: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
     @http.route('/paiements', type='http', auth='none', methods=['POST'], csrf=False)
     @require_session
     def create_payment(self, **kwargs):
@@ -598,34 +899,54 @@ class OdooAPIController(http.Controller):
         try:
             data = json.loads(request.httprequest.data)
             
+            company = request.env['res.company'].sudo().search([], limit=1)
+
+            
+            
+            # Vérifier que 'numero_rc' est présent
+            numero_rc = data.get('numero_rc')
+            if not numero_rc:
+                return http.Response(
+                    json.dumps({'error': "'numero_rc' est requis dans les données."}),
+                    content_type='application/json',
+                    status=400
+                )
             # Vérification client
             client = request.env['res.partner'].sudo().search([
                 ('numero_rc', '=', data['numero_rc'])
             ])
             if not client:
                 return http.Response(
-                    json.dumps({'error': 'Client non trouvé'}),
+                    json.dumps({'error': 'Client non trouvé ou ne contient de Registre de commerce'}),
                     content_type='application/json',
                     status=404
                 )
+                
+            _logger.info(f"client: {client.id}")
             
             # Création du paiement
             payment_vals = {
-                'partner_id': client.id,
+                "partner_id": client.id,
+                'company_id':  company.id,
                 'amount': data['amount'],
+                'ref': data['ref'],
                 'date': data['date'],
                 'payment_type': data['payment_type'],
                 'partner_type': 'customer',
                 'journal_id': data['journal_id'],
                 'payment_method_line_id': data['payment_method_line_id'],
-                'ref': data['ref'],
-                'memo': data.get('origin')
             }
             
             payment = request.env['account.payment'].sudo().create(payment_vals)
             payment.action_post()
             
-            return {'message': 'Paiement enregistré', 'payment_id': payment.id}
+            
+            return http.Response(
+                json.dumps({'message': 'Paiement enregistré', 'payment_id': payment.id}),
+                content_type='application/json',
+                status=200
+            )
+            # return {'message': 'Paiement enregistré', 'payment_id': payment.id}
             
         except Exception as e:
             _logger.error(f"Erreur create_payment: {str(e)}")
@@ -640,6 +961,7 @@ class OdooAPIController(http.Controller):
     def get_payment(self, ref, **kwargs):
         """Détail d'un paiement par référence"""
         try:
+            _logger.info(f"ref: {ref}")
             payment = request.env['account.payment'].sudo().search([
                 ('ref', '=', ref)
             ])
@@ -658,10 +980,14 @@ class OdooAPIController(http.Controller):
                 'date': payment.date.isoformat(),
                 'partner_name': payment.partner_id.name,
                 'state': payment.state,
-                'memo': payment.memo
+                'reference_interne': payment.name if payment.name else ""
             }
             
-            return result
+            return  http.Response(
+                json.dumps({'message': result}),
+                content_type='application/json',
+                status=200
+            )
             
         except Exception as e:
             _logger.error(f"Erreur get_payment: {str(e)}")
@@ -670,3 +996,359 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
+            
+    @http.route('/produits', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_products(self, **kwargs):
+        """Récupération des produits avec pagination et filtres"""
+        try:
+            # Récupération des paramètres de requête
+            limit = int(request.params.get('limit', 100))  # Limite par défaut : 100
+            offset = int(request.params.get('offset', 0))   # Décalage par défaut : 0
+            search = request.params.get('search', '')       # Recherche textuelle
+            active_only = request.params.get('active', 'true').lower() == 'true'
+            
+            # Construction du domaine de recherche
+            domain = []
+            
+            # Filtre sur les produits actifs
+            if active_only:
+                domain.append(('active', '=', True))
+            
+            # Filtre de recherche textuelle
+            if search:
+                domain.append('|')
+                domain.append(('name', 'ilike', search))
+                domain.append(('default_code', 'ilike', search))
+            
+            # Récupération des produits
+            products = request.env['product.product'].sudo().search(
+                domain, 
+                limit=limit, 
+                offset=offset,
+                order='name asc'
+            )
+            
+            # Comptage total pour la pagination
+            total_count = request.env['product.product'].sudo().search_count(domain)
+            
+            # Formatage des données
+            products_data = []
+            for product in products:
+                product_data = {
+                    'id': product.id,
+                    'name': product.name,
+                    'default_code': product.default_code,
+                    'list_price': product.list_price,
+                    'standard_price': product.standard_price,
+                    'uom_name': product.uom_id.name if product.uom_id else '',
+                    'categ_name': product.categ_id.name if product.categ_id else '',
+                    'active': product.active,
+                    'sale_ok': product.sale_ok,
+                    'purchase_ok': product.purchase_ok,
+                    'type': product.type,
+                }
+                products_data.append(product_data)
+            
+            # Réponse avec métadonnées de pagination
+            response_data = {
+                'products': products_data,
+                'pagination': {
+                    'total_count': total_count,
+                    'limit': limit,
+                    'offset': offset,
+                    'has_next': (offset + limit) < total_count,
+                    'has_previous': offset > 0
+                }
+            }
+            
+            return http.Response(
+                json.dumps(response_data, default=str),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_products: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur lors de la récupération des produits'}),
+                content_type='application/json',
+                status=500
+            )
+    @http.route('/produits/<string:default_code>', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_product_detail(self, default_code, **kwargs):
+        """Récupération du détail d'un produit spécifique"""
+        try:
+            product = request.env['product.product'].sudo().search([('default_code', '=', default_code)], limit=1)
+            
+            if not product.exists():
+                return http.Response(
+                    json.dumps({'error': 'Produit non trouvé'}),
+                    content_type='application/json',
+                    status=404
+                )
+            
+            # Données détaillées du produit
+            product_data = {
+                'id': product.id,
+                'name': product.name,
+                'default_code': product.default_code,
+                'description': product.description,
+                'description_sale': product.description_sale,
+                'description_purchase': product.description_purchase,
+                'list_price': product.list_price,
+                'standard_price': product.standard_price,
+                'uom_id': product.uom_id.id if product.uom_id else None,
+                'uom_name': product.uom_id.name if product.uom_id else '',
+                'categ_id': product.categ_id.id if product.categ_id else None,
+                'categ_name': product.categ_id.name if product.categ_id else '',
+                'active': product.active,
+                'sale_ok': product.sale_ok,
+                'purchase_ok': product.purchase_ok,
+                'type': product.type,
+                'weight': product.weight,
+                'volume': product.volume,
+                'barcode': product.barcode,
+                'taxes_id': [tax.name for tax in product.taxes_id],
+                'company_id': product.company_id.name if product.company_id else ""
+            }
+            
+            return http.Response(
+                json.dumps(product_data, default=str),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_product_detail: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur lors de la récupération du produit'}),
+                content_type='application/json',
+                status=500
+            )
+    
+    @http.route('/journaux/banques', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_banks(self, **kwargs):
+        try:
+            # Récupération des journaux
+            banks = request.env['account.journal'].sudo().search([])
+            
+            banks_data = []
+            for bank in banks:
+                bank_data = {
+                    'id': bank.id,
+                    'name': bank.name,
+                    'code': bank.code,
+                    'type': bank.type,
+                    'active': bank.active,
+                    'currency_id': bank.currency_id.id if bank.currency_id else None,
+                    'currency_name': bank.currency_id.name if bank.currency_id else '',
+                    'company_id': bank.company_id.id if bank.company_id else None,
+                    'company_name': bank.company_id.name if bank.company_id else '',
+                    'bank_account_id': bank.bank_account_id.id if bank.bank_account_id else None,
+                    'bank_id': bank.bank_id.id if bank.bank_id else None,
+                    'bank_name': bank.bank_id.name if bank.bank_id else '',
+                    'sequence': bank.sequence,
+                }
+                banks_data.append(bank_data)
+            
+            return http.Response(
+                json.dumps({
+                    'banks': banks_data,
+                    'total': len(banks_data)
+                }, default=str),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_banks: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur lors de la récupération des banques'}),
+                content_type='application/json',
+                status=500
+            )
+            
+    @http.route('/partner/titres', type='http', auth='public', methods=['GET'], csrf=False)
+    @require_session
+    def get_partner_titles(self, **kwargs):
+        """Récupération de la liste des titres de partenaires"""
+        try:
+            # Récupération de tous les titres
+            titles = request.env['res.partner.title'].sudo().search([])
+            
+            titles_data = []
+            for title in titles:
+                title_data = {
+                    'id': title.id,
+                    'name': title.name,
+                    'shortcut': title.shortcut,
+                }
+                titles_data.append(title_data)
+            
+            return http.Response(
+                json.dumps({
+                    'titles': titles_data,
+                    'total': len(titles_data)
+                }, default=str),
+                content_type='application/json',
+                status=200
+            )
+            
+        except Exception as e:
+            _logger.error(f"Erreur get_partner_titles: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur lors de la récupération des titres'}),
+                content_type='application/json',
+                status=500
+            )
+            
+    @http.route('/legal-status', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_legal_status(self, **kwargs):
+        """Liste des statuts légaux"""
+        try:
+            session_id = request.httprequest.headers.get('session_id')
+            
+            if not session_id:
+                return http.Response(
+                    json.dumps({'error': 'Session ID requis'}),
+                    content_type='application/json',
+                    status=400
+                )
+        
+            expiration = session_manager.refresh_session(session_id)
+            
+            if not expiration:
+                return http.Response(
+                    json.dumps({'error': 'Session invalide'}),
+                    content_type='application/json',
+                    status=401
+                )
+            
+            legal_statuses = request.env['legal.status'].sudo().search([
+                ('active', '=', True)
+            ])
+            
+            result = []
+            for status in legal_statuses:
+                result.append({
+                    'id': status.id,
+                    'name': status.name,
+                    'description': status.description,
+                    'active': status.active
+                })
+            
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+        except Exception as e:
+            _logger.error(f"Erreur get_legal_status: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+
+    @http.route('/segmentations', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_segmentations(self, **kwargs):
+        """Liste des segmentations"""
+        try:
+            session_id = request.httprequest.headers.get('session_id')
+            
+            if not session_id:
+                return http.Response(
+                    json.dumps({'error': 'Session ID requis'}),
+                    content_type='application/json',
+                    status=400
+                )
+        
+            expiration = session_manager.refresh_session(session_id)
+            
+            if not expiration:
+                return http.Response(
+                    json.dumps({'error': 'Session invalide'}),
+                    content_type='application/json',
+                    status=401
+                )
+            
+            segmentations = request.env['res.segmentation'].sudo().search([
+                ('active', '=', True)
+            ])
+            
+            result = []
+            for segmentation in segmentations:
+                result.append({
+                    'id': segmentation.id,
+                    'name': segmentation.name,
+                    'description': segmentation.description,
+                    'active': segmentation.active
+                })
+            
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+        except Exception as e:
+            _logger.error(f"Erreur get_segmentations: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+
+    @http.route('/regime-imposition', type='http', auth='none', methods=['GET'], csrf=False)
+    @require_session
+    def get_regime_imposition(self, **kwargs):
+        """Liste des régimes d'imposition"""
+        try:
+            session_id = request.httprequest.headers.get('session_id')
+            
+            if not session_id:
+                return http.Response(
+                    json.dumps({'error': 'Session ID requis'}),
+                    content_type='application/json',
+                    status=400
+                )
+        
+            expiration = session_manager.refresh_session(session_id)
+            
+            if not expiration:
+                return http.Response(
+                    json.dumps({'error': 'Session invalide'}),
+                    content_type='application/json',
+                    status=401
+                )
+            
+            regimes = request.env['res.regime.imposition'].sudo().search([
+                ('active', '=', True)
+            ])
+            
+            result = []
+            for regime in regimes:
+                result.append({
+                    'id': regime.id,
+                    'name': regime.name,
+                    'description': regime.description,
+                    'active': regime.active
+                })
+            
+            return http.Response(
+                json.dumps(result),
+                content_type='application/json',
+                status=200
+            )
+        except Exception as e:
+            _logger.error(f"Erreur get_regime_imposition: {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+
