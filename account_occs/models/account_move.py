@@ -4,7 +4,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 class AccountMove(models.Model):
-    _name = 'account.move'
+    _inherit = 'account.move'
     _description = 'Description'
 
     sm_prescripteur_user_id = fields.Many2one('res.users', string="Prescripteur")
