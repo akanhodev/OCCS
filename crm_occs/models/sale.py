@@ -244,12 +244,15 @@ class SaleOrder(models.Model):
         for res in self:
             _logger.warning(res.state)
             res.check_validation = True
-            transition = res.flow_id.get_transition(res.flow_id, res.state)
-            if transition:
-                # Vérifier les groupes de l'utilisateur
-                user_groups_ids = self.env.user.groups_id.ids
-                if transition.allowed_groups and not any(group.id in user_groups_ids for group in transition.allowed_groups):
-                    res.check_validation = False
+            if res.state == 'draft':
+                res.check_validation = False
+            else:
+                transition = res.flow_id.get_transition(res.flow_id, res.state)
+                if transition:
+                    # Vérifier les groupes de l'utilisateur
+                    user_groups_ids = self.env.user.groups_id.ids
+                    if transition.allowed_groups and not any(group.id in user_groups_ids for group in transition.allowed_groups):
+                        res.check_validation = False
 
     def validate_sale_and_submit(self):
         for res in self:

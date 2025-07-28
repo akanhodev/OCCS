@@ -17,6 +17,7 @@
                             <field name="partner_id"/>
                             <field name="contract_type"/>
                             <field name="saler_user_id" />
+                            <field name="display_name" />
                         </group>
                         <group string="Durée">
                             <field name="start_date"/>

@@ -44,3 +44,5 @@ class HelpdeskReason(models.Model):
     complexity = fields.Selection([('simple', "Simple"), ('semi', "Semi Complexe"),
                                    ('complexe', "Complexe")], "Compexité", required=True,
                                   default='simple')
+    niveau_impact = fields.Selection([('critique', "Critique"), ('majeur', "Majeur"), ('mineur', "Mineur")],
+                                     string="Niveau d'impact", required=False, default='critique')

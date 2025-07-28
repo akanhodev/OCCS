@@ -11,9 +11,10 @@
                     <group>
                         <group>
                             <field name="name" />
-                            <field name="active" />
+                            <field name="code" />
                         </group>
                         <group>
+                            <field name="active" />
                             <field name="description"/>
                         </group>
                     </group>
@@ -28,6 +29,7 @@
             <field name="arch" type="xml">
                 <tree string="Statut légal">
                     <field name="name"/>
+                    <field name="code" />
                     <field name="description"/>
                     <field name="active" />
                 </tree>
@@ -52,9 +54,10 @@
                     <group>
                         <group>
                             <field name="name" />
-                            <field name="active" />
+                            <field name="code" />
                         </group>
                         <group>
+                            <field name="active" />
                             <field name="description"/>
                         </group>
                     </group>
@@ -69,6 +72,7 @@
             <field name="arch" type="xml">
                 <tree string="Statut légal">
                     <field name="name"/>
+                    <field name="code" />
                     <field name="active" />
                     <field name="description"/>
                 </tree>
@@ -96,9 +100,10 @@
                     <group>
                         <group>
                             <field name="name" />
-                            <field name="active" />
+                            <field name="code" />
                         </group>
                         <group>
+                            <field name="active" />
                             <field name="description"/>
                         </group>
                     </group>
@@ -113,6 +118,7 @@
             <field name="arch" type="xml">
                 <tree string="Régime d'imposition">
                     <field name="name"/>
+                    <field name="code" />
                     <field name="active" />
                     <field name="description"/>
                 </tree>

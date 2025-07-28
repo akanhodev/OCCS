@@ -77,7 +77,7 @@
                                 <field name="rootcause" options="{'no_create': True}"/>
                                 <field name="resolution_details"
                                        placeholder="Décrivez comment le ticket a été résolu..."
-                                       required="[('stage_id.is_close', '=', True)]"/>
+                                       required="stage_id.is_close"/>
                             </group>
                             <group invisible="1">
                                 <field name="reason_escalade" />

@@ -54,7 +54,7 @@ class HelpdeskTicket(models.Model):
     rootcause_id = fields.Many2one('helpdesk.rootcause', string='Catégorie de rootcause', required=False,)
     rootcause = fields.Char('Root cause', required=False)
     resolution_details = fields.Text('Détails de la résolution',
-                                     help="Expliquez comment le ticket a été résolu")
+                                     help="Expliquez comment le ticket a été résolu", required=False)
     resolution_date = fields.Datetime('Date de résolution', readonly=True)
     gravity = fields.Selection([('24', "24H"), ('48', "48H"), ('72', "72H")],
                                string="Gravité", required=True)

@@ -24,6 +24,7 @@
                             <field name="sequence"/>
                             <field name="priority" widget="priority"/>
                             <field name="category" />
+                            <field name="niveau_impact" />
                         </group>
                         <group>
                             <field name="team_id"/>
