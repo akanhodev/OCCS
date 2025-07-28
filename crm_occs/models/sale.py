@@ -49,8 +49,7 @@ class SaleOrder(models.Model):
     stage_id = fields.Many2one("sale.order.margin_validation", "Etape de Validation", required=False)
     margin = fields.Monetary("Margin", compute='_compute_margin', store=True)
     margin_percent = fields.Float("Margie (%)", compute='_compute_margin', store=True, group_operator="avg")
-    deposit_required = fields.Boolean("Acompte obligatoire", default=True, related="partner_id.deposit_required",
-                                      store=True)
+    deposit_required = fields.Boolean("Acompte obligatoire", default=False)
     segmentation_id = fields.Many2one("res.segmentation", "Segmentation", related="partner_id.segmentation_id")
     flow_id = fields.Many2one("workflow.model", "Workflow", required=False, compute="_get_workflow_validation")
     final_state = fields.Boolean("Etat final", default=False)
@@ -62,6 +61,7 @@ class SaleOrder(models.Model):
     rejected_by = fields.Many2one("res.users", "Rejeté par")
     perc_accompte = fields.Float("% acompte", default=30)
     record_url = fields.Char("URL", compute='_compute_record_url')
+    type_of_offer = fields.Selection([('ose', "OSE"), ('osm', 'OSM')], default=False, string="Type d'offre")
 
     @api.model
     def _compute_record_url(self):
