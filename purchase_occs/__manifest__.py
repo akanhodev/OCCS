@@ -15,6 +15,7 @@
     'data': [
         'security/res_group_view.xml',
         'security/ir.model.access.csv',
+        'reports/purchase_order_report.xml',
         'views/domaine_view.xml',
         'views/nature_depense_view.xml',
         'views/product_category_view.xml',
@@ -27,6 +28,11 @@
         'views/res_company_view.xml',
         'views/res_partner_views.xml',
     ],
+    'assets': {
+        'web.report_assets_pdf': [
+            'purchase_occs/static/src/scss/custom_report.scss',
+        ]
+    },
     'installable': True,
     'application': False,
     'license': 'LGPL-3',

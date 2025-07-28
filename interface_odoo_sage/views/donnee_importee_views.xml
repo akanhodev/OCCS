@@ -1,0 +1,24 @@
+<odoo>
+  <record id="view_donnee_importee_tree" model="ir.ui.view">
+    <field name="name">donnee.importee.tree</field>
+    <field name="model">donnee.importee</field>
+    <field name="arch" type="xml">
+      <tree>
+        <field name="operation"/>
+        <field name="centre_cout"/>
+        <field name="journal"/>
+        <field name="libelle"/>
+        <field name="sens"/>
+        <field name="montant"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="action_donnee_importee" model="ir.actions.act_window">
+    <field name="name">Données Importées</field>
+    <field name="res_model">donnee.importee</field>
+    <field name="view_mode">tree</field>
+  </record>
+
+  <menuitem id="menu_donnees_importees" name="Données Importées" parent="menu_pnm_root" action="action_donnee_importee"/>
+</odoo>

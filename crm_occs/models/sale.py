@@ -49,8 +49,7 @@ class SaleOrder(models.Model):
     stage_id = fields.Many2one("sale.order.margin_validation", "Etape de Validation", required=False)
     margin = fields.Monetary("Margin", compute='_compute_margin', store=True)
     margin_percent = fields.Float("Margie (%)", compute='_compute_margin', store=True, group_operator="avg")
-    deposit_required = fields.Boolean("Acompte obligatoire", default=True, related="partner_id.deposit_required",
-                                      store=True)
+    deposit_required = fields.Boolean("Acompte obligatoire", default=False)
     segmentation_id = fields.Many2one("res.segmentation", "Segmentation", related="partner_id.segmentation_id")
     flow_id = fields.Many2one("workflow.model", "Workflow", required=False, compute="_get_workflow_validation")
     final_state = fields.Boolean("Etat final", default=False)
@@ -62,6 +61,7 @@ class SaleOrder(models.Model):
     rejected_by = fields.Many2one("res.users", "Rejeté par")
     perc_accompte = fields.Float("% acompte", default=30)
     record_url = fields.Char("URL", compute='_compute_record_url')
+    type_of_offer = fields.Selection([('ose', "OSE"), ('osm', "OSM")], default=False, string="Type d'offre")
 
     @api.model
     def _compute_record_url(self):
@@ -92,6 +92,9 @@ class SaleOrder(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            if vals['type_of_offer'] == 'ose':
+                vals['state'] = 'sale_approved'
         return super(SaleOrder, self).create(vals_list)
 
     def write(self, vals):
@@ -219,6 +222,9 @@ class SaleOrder(models.Model):
 
     def action_confirm(self):
         self.ensure_one()
+        attachments = self.env['ir.attachment'].search([('res_model', '=', self._name), ('res_id', '=', self.id)])
+        if not attachments:
+            raise ValidationError("Les pièces jointes en obligatoires")
         if self.deposit_required and self.perc_accompte != 0:
             payment_inv = self.env['sale.advance.payment.inv'].create({
                 'advance_payment_method': 'percentage',
@@ -244,15 +250,18 @@ class SaleOrder(models.Model):
         for res in self:
             _logger.warning(res.state)
             res.check_validation = True
-            if res.state == 'draft':
+            if res.type_of_offer == 'ose':
                 res.check_validation = False
             else:
-                transition = res.flow_id.get_transition(res.flow_id, res.state)
-                if transition:
-                    # Vérifier les groupes de l'utilisateur
-                    user_groups_ids = self.env.user.groups_id.ids
-                    if transition.allowed_groups and not any(group.id in user_groups_ids for group in transition.allowed_groups):
-                        res.check_validation = False
+                if res.state == 'draft':
+                    res.check_validation = False
+                else:
+                    transition = res.flow_id.get_transition(res.flow_id, res.state)
+                    if transition:
+                        # Vérifier les groupes de l'utilisateur
+                        user_groups_ids = self.env.user.groups_id.ids
+                        if transition.allowed_groups and not any(group.id in user_groups_ids for group in transition.allowed_groups):
+                            res.check_validation = False
 
     def validate_sale_and_submit(self):
         for res in self:

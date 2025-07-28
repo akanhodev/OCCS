@@ -77,7 +77,7 @@
                     <xpath expr="//header" position="replace">
                         <header>
                             <field name="locked" invisible="1"/>
-                            <button name="submit_to_validate" type="object" string="Soumettre pour validation" invisible="state != 'draft'"/>
+                            <button name="submit_to_validate" type="object" string="Soumettre pour validation" invisible="state != 'draft' or type_of_offer == 'ose'"/>
                             <button name="%(sale_order_rejection_wizard_act_window)s" type="action" string="Rejeter" invisible="final_state or not check_validation "/>
                             <button name="validate_sale_and_submit" type="object" string="Valider" invisible="final_state or not check_validation "/>
 
@@ -111,6 +111,7 @@
                         <attribute name="invisible">1</attribute>
                     </xpath> -->
                     <xpath expr="//field[@name='payment_term_id']" position="after">
+                        <field name="type_of_offer" />
                         <field name="garantie" />
                         <field name="delai_livraison" />
                         <field name="deposit_required" />

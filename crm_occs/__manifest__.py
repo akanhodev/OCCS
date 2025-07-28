@@ -39,6 +39,11 @@
         "views/partner_view.xml",
         "views/crm_view.xml"
     ],
+    'assets': {
+        'web.report_assets_pdf': [
+            'crm_occs/static/src/scss/custom_report.scss',
+        ]
+    },
     'installable': True,
     'application': True,
     'auto_install': False,
