@@ -1,26 +1,27 @@
 from odoo import fields, models, api, _
-from odoo.exceptions import ValidationError, UserError
-
-import logging
-_logger = logging.getLogger(__name__)
+from odoo.exceptions import ValidationError
 
 
 class HelpdeskTicket(models.Model):
     _inherit = 'helpdesk.ticket'
 
-
-    domaine_id = fields.Many2one("domaine.business", "Domaine", required=False)
+    service_id = fields.Many2one(
+        'helpdesk.service',
+        string='Service',
+        tracking=True,
+    )
 
     reason_id = fields.Many2one(
         'helpdesk.reason',
         string='Motif',
         tracking=True,
-        domain="[('domaine_id', '=', domaine_id), ('parent_id', '=', False)]",
+        domain="[('service_id', '=', service_id)]",
     )
-    sub_reason_id = fields.Many2one(
-        'helpdesk.reason',
-        string='Sous-motif',
-        tracking=True, domain="[('parent_id', '=', reason_id)]",
+
+    escalation_history_ids = fields.One2many(
+        'helpdesk.ticket.escalation',
+        'ticket_id',
+        string='Historique des escalades',
     )
 
     escalation_team_id = fields.Many2one(
@@ -30,6 +31,7 @@ class HelpdeskTicket(models.Model):
     )
 
     escalation_count = fields.Integer(
+        compute='_compute_escalation_count',
         string='Nombre d\'escalades',
     )
 
@@ -47,204 +49,10 @@ class HelpdeskTicket(models.Model):
     plaignant_phone = fields.Char(
         string='Téléphone du plaignant',
     )
-    contract_id = fields.Many2one('sav.contract', string='Contrat', domain="[('partner_id', '=', partner_id)]",
-                                  required=False)
-    product_id = fields.Many2one('sav.contract.line', string='Produit/Service concerné',
-                                 domain="[('contract_id', '=', contract_id)]", required=False)
-    rootcause_id = fields.Many2one('helpdesk.rootcause', string='Catégorie de rootcause', required=False,)
-    rootcause = fields.Char('Root cause', required=False)
+
+    rootcause_id = fields.Many2one('helpdesk.rootcause', string='Cause racine')
     resolution_details = fields.Text('Détails de la résolution',
-                                     help="Expliquez comment le ticket a été résolu", required=False)
-    resolution_date = fields.Datetime('Date de résolution', readonly=True)
-    gravity = fields.Selection([('24', "24H"), ('48', "48H"), ('72', "72H")],
-                               string="Gravité", required=True)
-    escalation_history_ids = fields.One2many(
-        'helpdesk.ticket.escalation.history',
-        'ticket_id',
-        string='Historique des escalades'
-    )
-    current_escalation_start = fields.Datetime(string='Début de l\'étape courante')
-    reason_escalade = fields.Text(
-        string='Raison de l\'escalade',
-        required=False,
-    )
-    type_operation = fields.Selection([('escalade', "Escalade"), ('reassignation', "Reassignation")], default='escalade',
-                            string="Type d'opération", required=False)
-    resolution_time = fields.Float(
-        string="Temps de résolution",
-        help="Temps total (en heures) pris pour résoudre le ticket",
-        compute='_compute_resolution_time',
-        store=True
-    )
-
-    assignment_time = fields.Float(
-        string="Temps d'affectation",
-        help="Temps (en heures) pris pour affecter le ticket à un agent",
-        compute='_compute_assignment_time',
-        store=True
-    )
-    first_escalation_date = fields.Datetime(
-        string='Date première escalade',
-        readonly=True,
-        tracking=True,
-        help='Date de la première escalade du ticket'
-    )
-    first_assignment_date = fields.Datetime(
-        string='Date première assignation',
-        readonly=True,
-        tracking=True,
-        help='Date de la première escalade du ticket'
-    )
-
-    time_to_escalation = fields.Float(
-        string='Temps avant escalade (heures)',
-        compute='_compute_time_to_escalation',
-        store=True,
-        help='Temps écoulé entre la création du ticket et la première escalade'
-    )
-
-    frequence = fields.Selection([('alea', "Aléatoire"), ('syst', "Systématique")], string="Fréquence", default='alea')
-    impact = fields.Html('Impact', required=False, sanitize=True, strip_style=True)
-    observation = fields.Html('Observation', required=False, sanitize=True, strip_style=True)
-    type_intervention = fields.Selection([('materiel', "Matériel"), ('logiciel', "Logiciel"), ('other', "Autres")],
-                                         string="Type d'intervention", required=False)
-    niveau_impact = fields.Selection([('critique', "Critique"), ('majeur', "Majeur"), ('mineur', "Mineur")],
-                                         string="Niveau d'impact", required=False, default='critique')
-    recommandation = fields.Html('Recommendations', required=False, sanitize=True, strip_style=True)
-
-    @api.depends('create_date', 'first_escalation_date')
-    def _compute_time_to_escalation(self):
-        """
-        Calcule le temps écoulé entre la création du ticket et sa première escalade
-        """
-        for ticket in self:
-            if ticket.create_date and ticket.first_escalation_date:
-                time_diff = ticket.first_escalation_date - ticket.create_date
-                # Conversion en heures avec 2 décimales
-                ticket.time_to_escalation = round(time_diff.total_seconds() / 3600.0, 2)
-            else:
-                ticket.time_to_escalation = 0.0
-
-    @api.onchange('reason_id')
-    def _onchange_reason(self):
-        for ticket in self:
-            ticket.gravity = ticket.reason_id.gravity
-            ticket.sub_reason_id = False
-
-    @api.onchange('sub_reason_id')
-    def _onchange_sub_reason(self):
-        for ticket in self:
-            ticket.gravity = ticket.sub_reason_id.gravity
-
-    @api.depends('create_date', 'resolution_date')
-    def _compute_resolution_time(self):
-        for ticket in self:
-            if ticket.create_date and ticket.resolution_date:
-                delta = ticket.resolution_date - ticket.create_date
-                ticket.resolution_time = delta.total_seconds() / 3600  # Conversion en heures
-            else:
-                ticket.resolution_time = 0.0
-
-    @api.depends('create_date', 'first_assignment_date')
-    def _compute_assignment_time(self):
-        for ticket in self:
-            if ticket.create_date and ticket.first_assignment_date:
-                delta = ticket.first_assignment_date - ticket.create_date
-                ticket.assignment_time = delta.total_seconds() / 3600  # Conversion en heures
-            else:
-                ticket.assignment_time = 0.0
-
-    def write(self, vals):
-        # Création d'une entrée dans l'historique lors d'un changement d'étape ou d'équipe
-        for ticket in self:
-            if 'stage_id' in vals or 'team_id' in vals or 'user_id' in vals:
-                # Fermer l'entrée précédente
-                current_history = self.env['helpdesk.ticket.escalation.history'].search([
-                    ('ticket_id', '=', ticket.id),
-                    ('date_end', '=', False)
-                ], limit=1)
-
-                if current_history:
-                    current_history.write({
-                        'date_end': fields.Datetime.now(),
-                    })
-
-                # Créer une nouvelle entrée
-                self.env['helpdesk.ticket.escalation.history'].create({
-                    'ticket_id': ticket.id,
-                    'team_id': vals.get('team_id', ticket.team_id.id),
-                    'stage_id': vals.get('stage_id', ticket.stage_id.id),
-                    'user_id': vals.get('user_id', ticket.user_id.id),
-                    'date_start': fields.Datetime.now(),
-                    'reason': vals.get('reason_escalade'),
-                    'type_operation': vals.get('type_operation'),
-                })
-
-        return super(HelpdeskTicket, self).write(vals)
-
-    def action_escalate_ticket(self):
-        self.ensure_one()
-        # Vérification des champs obligatoires
-        if not self.reason_escalade:
-            raise ValidationError(_("Veuillez spécifier la raison de l'escalade."))
-
-        # Si c'est la première escalade, on enregistre la date
-        if not self.first_escalation_date:
-            self.first_escalation_date = fields.Datetime.now()
-
-        # Mise à jour du compteur d'escalade
-        self.escalation_count += 1
-
-        # Création d'une entrée dans l'historique
-        current_history = self.env['helpdesk.ticket.escalation.history'].search([
-            ('ticket_id', '=', self.id),
-            ('date_end', '=', False)
-        ], limit=1)
-
-        if current_history:
-            current_history.write({
-                'date_end': fields.Datetime.now(),
-            })
-
-        # Création de la nouvelle entrée
-        self.env['helpdesk.ticket.escalation.history'].create({
-            'ticket_id': self.id,
-            'team_id': self.team_id.id,
-            'stage_id': self.stage_id.id,
-            'user_id': self.user_id.id,
-            'date_start': fields.Datetime.now(),
-            'reason': self.reason_escalade,
-            'type': self.type_operation,
-        })
-
-        # Message dans le chatter
-        escalation_info = _("""
-                Ticket escaladé<br/>
-                <strong>Équipe d'escalade :</strong> %s<br/>
-                <strong>Raison :</strong> %s<br/>
-                <strong>Temps avant escalade :</strong> %.2f heures
-            """) % (
-            self.escalation_team_id.name,
-            self.reason_escalade,
-            self.time_to_escalation
-        )
-
-        self.message_post(
-            body=escalation_info,
-            message_type='notification'
-        )
-
-        return {
-            'type': 'ir.actions.client',
-            'tag': 'display_notification',
-            'params': {
-                'title': _('Escalade'),
-                'message': _('Le ticket a été escaladé avec succès à l\'équipe %s') % self.escalation_team_id.name,
-                'type': 'success',
-                'sticky': False,
-            }
-        }
-
+                                     help="Expliquez comment le ticket a été résolu")
     def action_assign_to_level2(self):
         self.ensure_one()
         if not self.team_id:
@@ -299,6 +107,12 @@ class HelpdeskTicket(models.Model):
         if self.partner_id and self.partner_id.email:
             template.send_mail(self.id, force_send=True)
 
+    @api.onchange('service_id')
+    def _onchange_service_id(self):
+        self.reason_id = False
+        if self.service_id and self.service_id.team_ids:
+            self.team_id = self.service_id.team_ids[0]
+
     @api.onchange('reason_id')
     def _onchange_reason_id(self):
         if self.reason_id:
@@ -306,184 +120,16 @@ class HelpdeskTicket(models.Model):
             if self.reason_id.team_id:
                 self.team_id = self.reason_id.team_id
 
-    def _can_assign_to_self(self):
-        """Vérifie si le ticket peut être assigné à l'utilisateur courant"""
-        self.ensure_one()
-        return not self.user_id and self.env.user.id != self.user_id.id
-
-    def action_assign_to_me(self):
-        """
-        Méthode pour s'assigner le ticket à l'utilisateur courant
-        """
-        self.ensure_one()
-        vals = {
-            'user_id': self.env.user.id,
-            'first_assignment_date': fields.Datetime.now() if not self.first_assignment_date else self.first_assignment_date
-        }
-
-        # Si une équipe par défaut est configurée pour l'utilisateur
-        #if self.env.user.helpdesk_team_id:
-        #    vals['team_id'] = self.env.user.helpdesk_team_id.id
-
-        return self.write(vals)
-
-    def action_assign_ticket(self):
-        """Ouvre un wizard pour assigner le ticket à un autre utilisateur"""
-        self.ensure_one()
+    def action_escalate_ticket(self):
         return {
-            'name': 'Assigner le ticket',
+            'name': _('Escalader le ticket'),
             'type': 'ir.actions.act_window',
-            'res_model': 'helpdesk.ticket.assign.wizard',
+            'res_model': 'helpdesk.ticket.escalation.wizard',
             'view_mode': 'form',
             'target': 'new',
-            'context': {
-                'default_ticket_id': self.id,
-                'default_team_id': self.team_id.id,
-            }
+            'context': {'default_ticket_id': self.id},
         }
 
-    def _send_closure_email(self):
-        """
-        Envoie un email de notification de clôture au client
-        """
-        self.ensure_one()
-        template = self.env.ref('helpdesk.ticket_closure_email_template', raise_if_not_found=False)
-
-        if not template:
-            # Création du template si non existant
-            template = self.env['mail.template'].create({
-                'name': 'Notification de clôture de ticket',
-                'model_id': self.env['ir.model']._get('helpdesk.ticket').id,
-                'subject': '{{ object.company_id.name }} - Ticket #{{ object.id }} clôturé',
-                'email_from': '{{ user.email_formatted }}',
-                'partner_to': '{{ object.partner_id.id }}',
-                'lang': '{{ object.partner_id.lang }}',
-                'auto_delete': True,
-                'body_html': '''
-                    <div style="margin: 0px; padding: 0px;">
-                        <p style="margin: 0px; padding: 0px; font-size: 13px;">
-                            Bonjour {{ object.partner_id.name }},<br/><br/>
-                            Votre ticket #{{ object.id }} - "{{ object.name }}" a été clôturé.<br/><br/>
-                            <strong>Détails de la résolution :</strong><br/>
-                            {{ object.resolution_details }}<br/><br/>
-                            <strong>Cause racine :</strong><br/>
-                            {{ object.rootcause_id.name }}<br/><br/>
-                            Nous vous remercions de votre confiance.<br/><br/>
-                            Cordialement,<br/>
-                            L'équipe {{ object.team_id.name }}
-                        </p>
-                    </div>
-                '''
-            })
-            # Création de la référence externe pour une utilisation future
-            self.env['ir.model.data'].create({
-                'name': 'ticket_closure_email_template',
-                'module': 'helpdesk',
-                'model': 'mail.template',
-                'res_id': template.id,
-            })
-
-        # Contexte pour l'envoi de l'email
-        email_ctx = {
-            'default_model': 'helpdesk.ticket',
-            'default_res_id': self.id,
-            'default_use_template': bool(template),
-            'default_template_id': template.id,
-            'default_composition_mode': 'comment',
-            'mark_so_as_sent': True,
-            'custom_layout': 'mail.mail_notification_light',
-        }
-
-        return template.with_context(email_ctx).send_mail(self.id, force_send=True)
-
-
-    def action_close_ticket(self):
-        """
-        Action de clôture du ticket avec validation des champs obligatoires
-        et envoi d'email de clôture.
-        """
-        self.ensure_one()
-
-        # Vérification des champs obligatoires pour la clôture
-        mandatory_fields = {
-            'rootcause_id': _('Catégorie Cause racine'),
-            'rootcause': _('Cause racine'),
-            'resolution_details': _('Détails de la résolution'),
-            'gravity': _('Gravité'),
-            'impact': _('Impact'),
-        }
-
-        missing_fields = []
-        for field, label in mandatory_fields.items():
-            if not self[field]:
-                missing_fields.append(label)
-
-        if missing_fields:
-            raise ValidationError(_(
-                'Veuillez remplir les champs obligatoires suivants avant de clôturer le ticket :\n'
-                '%s'
-            ) % '\n'.join(f'- {field}' for field in missing_fields))
-
-        # Recherche du stage "Clôturé"
-        closed_stage = self.env['helpdesk.stage'].search([
-            ('is_close', '=', True),
-            ('team_ids', 'in', self.team_id.id)
-        ], limit=1)
-
-        if not closed_stage:
-            raise ValidationError(_("Aucun stage de clôture n'a été trouvé pour cette équipe."))
-
-        values = {
-            'stage_id': closed_stage.id,
-            'resolution_date': fields.Datetime.now(),
-        }
-
-        # Mise à jour du ticket
-        self.write(values)
-
-        # Envoi des notifications
-        try:
-            # Email au client
-            self._send_closure_email()
-
-            # Note dans le chatter
-            self.message_post(
-                body=_("""
-                    Ticket clôturé avec succès.<br/>
-                    <strong>Cause racine :</strong> %s<br/>
-                    <strong>Résolution :</strong> %s<br/>
-                    <strong>Email de notification envoyé au client.</strong>
-                """) % (
-                    self.rootcause_id.name,
-                    self.resolution_details
-                ),
-                message_type='notification'
-            )
-        except Exception as e:
-            # Log l'erreur mais ne bloque pas la clôture
-            _logger.error("Erreur lors de l'envoi des notifications: %s", str(e))
-            # Informer l'utilisateur de l'erreur d'envoi
-            return {
-                'type': 'ir.actions.client',
-                'tag': 'display_notification',
-                'params': {
-                    'title': _('Attention'),
-                    'message': _("Le ticket a été clôturé mais une erreur est survenue lors de l'envoi des notifications."),                                                                                                         'type': 'warning',
-                    'sticky': True,
-                    }
-                }
-
-        return {
-            'type': 'ir.actions.client',
-            'tag': 'display_notification',
-            'params': {
-                'title': _('Succès'),
-                'message': _('Le ticket a été clôturé et le client a été notifié.'),
-                'type': 'success',
-                'sticky': False,
-            }
-        }
-
-
-
-
+    def _compute_escalation_count(self):
+        for ticket in self:
+            ticket.escalation_count = len(ticket.escalation_history_ids)

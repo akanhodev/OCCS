@@ -30,7 +30,7 @@ class PurchaseOrder(models.Model):
     flow_id = fields.Many2one('workflow.model', string='Flow', compute='_get_workflow_validation')
     final_state = fields.Boolean("Etat final", default=False)
     check_validation = fields.Boolean("Etat de validation", default=False, compute="_check_validation")
-    rejection_reason = fields.Text('Motif du rejet', required=True)
+    rejection_reason = fields.Text('Motif du rejet', required=False)
     date_reject = fields.Datetime("Date de rejet")
     rejected_by = fields.Many2one("res.users", "Rejeté par")
     amount_total = fields.Float("Montant total", digits=(16, 2), compute="_compute_amount_total")
@@ -74,15 +74,12 @@ class PurchaseOrder(models.Model):
         for res in self:
             _logger.warning(res.state)
             res.check_validation = True
-            if res.state == 'draft':
-                res.check_validation = False
-            else:
-                transition = res.flow_id.get_transition(res.flow_id, res.state)
-                if transition:
-                    # Vérifier les groupes de l'utilisateur
-                    user_groups_ids = self.env.user.groups_id.ids
-                    if transition.allowed_groups and not any(group.id in user_groups_ids for group in transition.allowed_groups):
-                        res.check_validation = False
+            transition = res.flow_id.get_transition(res.flow_id, res.state)
+            if transition:
+                # Vérifier les groupes de l'utilisateur
+                user_groups_ids = self.env.user.groups_id.ids
+                if transition.allowed_groups and not any(group.id in user_groups_ids for group in transition.allowed_groups):
+                    res.check_validation = False
 
     def submit_to_validate(self):
         for res in self:

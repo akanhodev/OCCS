@@ -7,32 +7,6 @@
             <field name="inherit_id" ref="account.view_move_form"/>
             <field name="priority" eval="8"/>
             <field name="arch" type="xml">
-<!--                <xpath expr="//header" position="inside">-->
-<!--                    <button name="action_submit_to_sm"-->
-<!--                            string="Soumettre au SM"-->
-<!--                            type="object"-->
-<!--                            class="oe_highlight"-->
-<!--                            invisible="not can_submit_to_sm"/>-->
-
-<!--                    <button name="action_sm_validate"-->
-<!--                            string="Valider (SM)"-->
-<!--                            type="object"-->
-<!--                            class="oe_highlight"-->
-<!--                            invisible="not can_sm_validate"/>-->
-
-<!--                    <button name="action_submit_to_controller"-->
-<!--                            string="Soumettre au contrôleur"-->
-<!--                            type="object"-->
-<!--                            class="oe_highlight"-->
-<!--                            invisible="not can_submit_to_controller"/>-->
-
-<!--                    <button name="action_controller_validate"-->
-<!--                            string="Valider"-->
-<!--                            type="object"-->
-<!--                            class="oe_highlight"-->
-<!--                            invisible="not can_controller_validate"/>-->
-<!--                </xpath>-->
-
                 <xpath expr="//group[@id='header_right_group']" position="before">
                     <group>
                         <group id="header_occs">
@@ -44,44 +18,9 @@
                         </group>
                     </group>
                 </xpath>
-                <xpath expr="//sheet/group" position="inside">
-                    <group name="validation_info" string="Informations de validation">
-                        <field name="sm_prescripteur_user_id"/>
-                        <field name="controller_user_id"/>
-                        <field name="validation_date" readonly="1"/>
-                        <field name="is_accounting_complete"/>
-                    </group>
-                </xpath>
-
-                <xpath expr="//sheet" position="inside">
-                    <notebook>
-                        <page string="Historique des validations" name="validation_history">
-                            <field name="validation_history_ids" readonly="1">
-                                <tree>
-                                    <field name="date"/>
-                                    <field name="user_id"/>
-                                    <field name="action"/>
-                                </tree>
-                            </field>
-                        </page>
-                    </notebook>
-                </xpath>
             </field>
         </record>
 
-        <!-- Ajout d'un filtre pour les factures en cours de validation -->
-        <record id="view_account_invoice_filter_inherited" model="ir.ui.view">
-            <field name="name">account.move.select.inherited</field>
-            <field name="model">account.move</field>
-            <field name="inherit_id" ref="account.view_account_invoice_filter"/>
-            <field name="arch" type="xml">
-                <xpath expr="//filter[@name='posted']" position="after">
-                    <separator/>
-                    <filter string="En cours de validation"
-                            name="pending_validation"
-                            domain="[('state', 'in', ['sm_validation', 'accounting_review', 'controller_validation'])]"/>
-                </xpath>
-            </field>
-        </record>
+
     </data>
 </odoo>

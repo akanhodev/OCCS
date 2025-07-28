@@ -11,7 +11,7 @@ class CRMLead(models.Model):
         if vals.get("stage_id"):
             new_stage_id = self.env["crm.stage"].browse(vals.get("stage_id"))
             if new_stage_id.is_won:
-                project = self.env["project.project"].search([('opportunity_id', '=', self.id)])
+                project = self.env["project.project"].sudo().search([('opportunity_id', '=', self.id)])
                 if not project:
                     project_vals = {
                         'name': f"Project {self.name}",
@@ -30,10 +30,10 @@ class CRMLead(models.Model):
                     project = self.env['project.project'].sudo().create(project_vals)
                     IrAttachment = self.env['ir.attachment']
 
-                    attachments = IrAttachment.search([('res_model', '=', 'crm.lead'), ('res_id', '=', self.id)])
+                    attachments = IrAttachment.sudo().search([('res_model', '=', 'crm.lead'), ('res_id', '=', self.id)])
                     if attachments:
                         for attachment in attachments:
-                            new_attachment = IrAttachment.create({
+                            new_attachment = IrAttachment.sudo().create({
                                 'name': attachment.name,
                                 'type': attachment.type,
                                 'datas': attachment.datas,

@@ -1,7 +1,7 @@
 from odoo import models, fields, api
 
 
-class SaleOrderRejectionWizard(models.TransientModel):
+class ResPartnerRejectionWizard(models.TransientModel):
     _name = 'res.partner.rejection.wizard'
     _description = 'Assistant de rejet des clients'
 
@@ -19,3 +19,4 @@ class SaleOrderRejectionWizard(models.TransientModel):
                 'rejected_by': self.env.user.id
             })
         return {'type': 'ir.actions.act_window_close'}
+

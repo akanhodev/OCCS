@@ -1,4 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_account_move_validation_history_user,account.move.validation.history.user,model_account_move_validation_history,account.group_account_invoice,1,0,0,0
-access_account_move_validation_history_sm,account.move.validation.history.sm,model_account_move_validation_history,group_invoice_sm_validator,1,1,1,0
-access_account_move_validation_history_controller,account.move.validation.history.controller,model_account_move_validation_history,group_invoice_controller,1,1,1,0

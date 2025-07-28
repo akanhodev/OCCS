@@ -1,5 +1,5 @@
 {
-    'name': 'Personnalisation Comptable OCCS',
+    'name': 'Personnalisation OCCS',
     'version': '17.0.1.0.0',
     'summary': 'Summery',
     'description': 'Description',
@@ -12,14 +12,10 @@
         'account',
         'hr',
         'project',
-        'contacts',
         'project_occs',
-        'purchase_occs',
-        'crm_occs'
+        'purchase_occs'
     ],
     'data': [
-        "security/security_view.xml",
-        "security/ir.model.access.csv",
         "views/account_move_view.xml",
     ],
     'installable': True,

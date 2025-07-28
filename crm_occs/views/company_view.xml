@@ -15,7 +15,7 @@
                                 <field name="signature_do" />
                                 <button name="compute_all_saving" string="Compute Saving" type="object" />
                                 <button name="compute_all_reference_projet" string="Compute Projects" type="object" />
-                                <button name="compute_all_reference_partner" string="Compute Parténaires" type="object" />
+				<button name="compute_all_reference_partner" string="Compute Parténaires" type="object" />
                             </group>
                             <group>
                                 <field name="president_id" />
