@@ -1,5 +1,3 @@
-from email.policy import default
-
 from odoo import fields, models
 
 
@@ -10,5 +8,4 @@ class HelpdeskStage(models.Model):
         string="Stage Niveau 2",
         help="Cochez cette case si ce stage correspond au niveau 2 du support"
     )
-    is_start = fields.Boolean("Est une étape de depart", default=False)
-    is_close = fields.Boolean("Est une étape de clôture", default=False)
+    is_close = fields.Boolean("Est une étape de clôture")

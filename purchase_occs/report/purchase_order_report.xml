@@ -1,0 +1,260 @@
+<odoo>
+    <template id="report_purchase_order_with_terms" inherit_id="purchase.report_purchaseorder_document">
+        <xpath expr="(//div[@class='page'])[last()]" position="after">
+            <div style="page-break-before: always;">
+                <div class="MyStyle">
+                    <div class="myHeader">
+                        CONDITIONS GENERALES D'ACHAT DE ORANGE CLOUD &amp; CYBER SOLUTIONS
+                    </div>
+
+                    <div class="blocks-container">
+                        <div class="block-left">
+                            <span>
+                                <p class="p-size">Les commandes passées par Orange Cloud &amp; Cyber Solutions pour la fourniture d'équipements (les Equipements) et de services (les Prestations) sont régies par les présentes Conditions Générales d'Achat (les CGA) et par les éventuelles conditions particulières figurant sur le bon de commande. En cas de contradiction, les stipulations du bon de commande complètent et/ou annulent les stipulations des CGA, le tout formant le contrat (le Contrat) entre Orange Cloud &amp; Cyber Solutions et le Fournisseur (ci-après, individuellement, la Partie ou collectivement, les Parties). Les conditions générales de vente du 
+                                Fournisseur ne font pas partie du Contrat et lui sont totalement inapplicables, ce que le Fournisseur reconnaît et accepte expressément.</p>
+                            </span>
+                            <span class="title">1.COMMANDE</span>
+                            <p class="p-size">Orange Cloud &amp; Cyber Solutions remet via courrier électronique ou en mains propres l'original du bon de commande signé au Fournisseur. 
+                                    L'acceptation de la Commande à laquelle s'applique sans réserve les Conditions Générales s'effectue par tout moyen laissant trace écrite et sous quelque format que ce soit 
+                                    (décharge sur une copie du Bon de Commande ou sur un registre mentionnant les références du Bon de Commande, courrier ou courriel d'acceptation, etc.). 
+                                    Sauf précision contraire, cette acceptation marque l'entrée en vigueur du Contrat liant les Parties
+                            </p>
+                            <p class="p-size">Toute modification de la commande doit faire l'objet d'un accord préalable et écrit des Parties.</p>
+                            <span class="title">2 CONDITIONS ET MODALITES DE PAIEMENT</span>
+                            <p class="p-size">Le prix des Equipements et des Prestations est indiqué au sein du bon de commande. </p>
+
+                            <span class="title">2.2 MODALITÉS DE PAIEMENT</span>
+                            <p class="p-size">
+                                    Toutes les factures doivent faire référence au bon de commande, en sus des mentions légales. Tous les règlements seront effectués au Fournisseur, après réception de la facture correspondante incontestée par Orange Cloud &amp; Cyber Solutions. Chaque facture doit être accompagnée des certificats 
+                                    de réception correspondants ou des documents attestant que les Equipements/Prestations ont été livrés et validés par Orange Cloud &amp; Cyber Solutions.
+                            </p>
+                            <span class="title">2.2 MODALITÉS DE PAIEMENT</span>
+                            <p class="p-size">
+                                    Sauf indications contraires au sein du bon de commande, 100% du montant total de la commande est payable au constat de la parfaite exécution de la commande.
+                                    Tous les paiements interviendront à l'issue d'une période de 60 jours calendaires courant à compter de la réception par Orange Cloud &amp; Cyber Solutions d'une facture en 4 exemplaires, accompagnée des certificats de réception correspondants.
+                                <br/>
+                                <span>Sauf mention particulière au sein du bon de commande, les factures doivent être déposées à la Direction Financière sise à Orange Cloud &amp; Cyber 
+                                    Solutions, Immeuble Orange Digital Floor - Cocody Riviera Golf 4, non loin du rond-point Mel Theodore, boulevard Usher Assouan,Abidjan 11 BP 202 ABIDJAN,
+                                </span>
+                                <br/>
+                                    Email : <span style="text-decoration: underline">facturation.occs@orangecloudcybersolutions.com</span>
+                                <br/>
+                                <span>Tous les paiements seront effectués par virement bancaire ou chèque barré.</span>
+                            </p>
+
+                            <span class="title">3 PENALITES POUR RETARD D'EXECUTION DE LA COMMANDE</span>
+                            <p class="p-size">
+                                    Tout retard imputable au Fournisseur par rapport aux délais de réalisation prévus au sein du bon de commande entraîne, sans mise en demeure préalable,
+                                    l'application des pénalités dont le montant sera égal à 2% de la valeur totale de la commande par jour de retard.<br/>
+                                    Les pénalités encourues par le Fournisseur sont cumulables (elles s'additionnent pour des Equipements 
+                                    et Prestations différentes et sont sans limitation particulière), le tout sans préjudice de toute autre action dont dispose Orange Cloud &amp; Cyber Solutions. <br/>
+                                    Le montant des pénalités viendra en déduction des paiements à effectuer au Fournisseur, ou par recours direct de Orange Cloud &amp; 
+                                    Cyber Solutions contre ce dernier, en cas d'insuffisance des sommes dues et si le paiement des pénalités n'est pas effectué dans les délais par le Fournisseur.
+                        </p>
+
+
+                        <span class="title">4 LIVRAISON</span>
+                        <p class="p-size">
+                                    Le Fournisseur procédera à la livraison des Equipements sous sa responsabilité sur les sites indiqués, conformément au délai de livraison et aux indications portées sur le bon de commande. 
+                                    Le Fournisseur avisera Orange Cloud &amp; Cyber Solutions de tout retard sur le calendrier d'exécution.<br/>
+                                    Les Equipements importés en Côte d'Ivoire seront livrés selon l'incoterm et les conditions figurant au bon de commande.
+                        </p>
+                        <span class="title">5 RECEPTION</span>
+                        <p class="p-size">
+                                    Après vérifications quantitatives des Equipements et/ou opérations de réception provisoire des Prestations par Orange 
+                                    Cloud &amp; Cyber Solutions, le Fournisseur recevra un bordereau de livraison et/ou un procès-verbal de réception 
+                                    provisoire. La réception provisoire suppose l'achat et la propriété des Equipements ou Prestations. 
+                                    En cas d'installation des Equipements par le Fournisseur, la date de la réception provisoire correspond à la date de mise en 
+                                    service des Equipements. En cas de fourniture des Equipements pendant une période de tests ou tests phase à l'issue de laquelle 
+                                    les Parties prononceront, le cas échéant, la réception définitive.
+                                    En cas de fonctionnement des Equipements non conformes aux normes techniques et aux attentes de Orange Cloud &amp; Cyber 
+                                    Solutions, le Fournisseur fera alors toute diligence pour présenter à nouveaux les Equipements concernés, installés et mis en 
+                                    service par ses soins aux essais de réception définitive et ce dans un délai de 48 heures courant à compter de l'information faite 
+                                    par Orange Cloud &amp; Cyber Solutions.
+                                    La réception définitive sera constatée par la signature par les Parties d'un procès verbal rédigé par Orange Cloud &amp; 
+                                    Cyber Solutions.
+                                    Le délai imparti pour l'établissement du procès-verbal de réception définitive est de 30 jours. La réception définitive emporte 
+                                    transfert des risques.
+                        </p>
+                        <span class="title">6 GARANTIE CONTRACTUELLE</span>
+                        <p class="p-size">
+                                    Sans préjudice des dispositions légales, le Fournisseur garantit les Equipements livrés contre tout vice de fabrication dans les 
+                                    conditions normales d'utilisation pendant une période de 12 mois à compter de la date de réception définitive.
+                                    La garantie du Fournisseur porte sur la remise en état ou le remplacement à ses frais des Equipements et des Prestations non 
+                                    conformes.
+                                    Pendant la période de garantie, le Fournisseur intervient dans le cadre de la garantie de Orange Cloud &amp; Cyber Solutions pour la 
+                                    réparation ou le remplacement au choix du Fournisseur des éléments défectueux qui seront à sa charge. Le Fournisseur 
+                                    exécutera son obligation dans un délai de 15 jours calendaires à compter de l'information de garantie.
+                                    Le Fournisseur garantit les éléments réparés ou remplacés pour une période expirant à la plus tardive des deux dates suivantes 
+                                    : (i) 6 mois suivant la date de garantie des Equipements ou (iv) 6 mois après l'installation de l'élément réparé ou remplacé.
+                        </p>
+
+                        <span class="title">7 CONFIDENTIALITE</span>
+                        <p class="p-size">
+                                    Chaque Partie s'engage à maintenir confidentielle, bien que cette liste ne soit exhaustive, les informations de toute sorte, les 
+                                    données, schémas et/ou procédés techniques, de marques ou documents de toute nature, quelle que soit leur forme, 
+                                    concernant l'autre Partie, qu'elle aurait à connaître dans le cadre de l'exécution du Contrat. Chaque Partie s'engage à traiter 
+                                    l'information confidentielle de l'autre Partie avec le même soin et attention que ses propres informations, elle ne peut utiliser 
+                                    ou communiquer sans autorisation. Le Fournisseur s'engage à restituer à première demande de Orange Cloud &amp; Cyber 
+                                    Solutions l'ensemble des informations confidentielles qui lui seront communiquées.
+                        </p>
+
+                        <span class="title">8 RESPONSABILITE</span>
+                        <p class="p-size">
+                                    Le Fournisseur garantit la parfaite exécution des Prestations et de l'ensemble des obligations mises à sa charge dans le cadre du 
+                                    Contrat et il s'engage à indemniser et à garantir contre tout dommage de quelque nature que ce soit qui pourrait être causé à Orange 
+                                    Cloud &amp; Cyber Solutions, à son personnel ou à un tiers, de son propre fait ou de celui de ses agents ou sous-traitance adressés à l'encontre du 
+                                    Fournisseur, de son personnel ou de ses agents.
+                                    Les conséquences de réclamations de tiers résultant de l'exécution des prestations confiées au prestataire seront supportées en 
+                                    totalité par celui-ci et il s'en rendra responsable. Il garantit ainsi Orange Cloud &amp; Cyber Solutions contre tout recours de 
+                                    tiers à raison des dommages dont il est responsable et le mettra à couvert des frais exposés pour sa défense et des indemnités 
+                                    qu'il pourrait être condamné à verser.
+                        </p>
+
+                        <span class="title">9 ASSURANCE</span>
+                        <p class="p-size">
+                                    Le Fournisseur déclare avoir souscrit et s'engage à maintenir une police d'assurance auprès d'une compagnie notoirement 
+                                    solvable garantissant les conséquences pécuniaires des dommages causés à Orange Cloud &amp; Cyber Solutions, à son 
+                                    personnel ou à des tiers dans l'exécution du Contrat, du fait de sa responsabilité délictuelle ou contractuelle.
+                                    Le Fournisseur s'engage à fournir une attestation d'assurance de son assureur en effectuant les montants 
+                                    garantis à Orange Cloud &amp; Cyber Solutions dans les 15 jours calendaires qui suivent l'entrée en vigueur du Contrat.
+                        </p>
+
+
+                        <span class="title">10 PROPRIETE INTELLECTUELLE</span>
+                        <p class="p-size">
+                                    Le Fournisseur garantit que les Equipements et tout autre type de résultats fournis par lui à Orange Cloud &amp; Cyber Solutions 
+                                    ne constituent aucun brevet, droit de licence, dessins et modèles, droit d'auteur, droit sur les marques ou tout autre droit de 
+                                    propriété intellectuelle qui n'est pas détenu par lui ou sur lequel il ne bénéficierait de droits d'exploitation. Il garantit la 
+                                    vente des Equipements et que Orange Cloud &amp; Cyber Solutions aura le droit d'utiliser et revendre les Equipements. Le 
+                                    Fournisseur accepte de défendre Orange Cloud &amp; Cyber Solutions contre toute réclamation ou action en contrefaçon des droits 
+                                    de propriété intellectuelle d'un tiers, de payer tous les frais engagés par Orange Cloud &amp; Cyber Solutions pour sa défense, y 
+                                    compris un montant raisonnable couvrant les honoraires d'avocats, et d'indemniser Orange Cloud &amp; Cyber Solutions de tous 
+                                    dommages et intérêts.
+                        </p>
+                    </div>
+
+                    <div class="block-right">
+                        <span class="title">11 RESILIATION</span>
+                        <p class="p-size">Le présent Contrat sera résilié de plein droit, sans qu'il ne soit nécessaire pour la Partie qui en prend l'initiative de recourir à des formalités préalables, en cas d'inexécution ou de mauvaise exécution de ses obligations par l'autre Partie, 
+                                ce après une mise en demeure demeurée infructueuse plus de 8 jours calendaires et ce sans préjudice de toute action en dommages-intérêts.
+                        </p>
+
+                        <span class="title">12 FORCE MAJEURE</span>
+                        <p class="p-size">
+                                En cas de force majeure rendant impossible l'exécution par l'une ou l'autre des Parties de ses obligations, les obligations 
+                                de la partie qui s'en prévaudra seront suspendues pendant toute la durée de ladite impossibilité.
+                                Au cas où la suspension excéderait un délai de 2 mois, le Contrat pourra être résilié de plein droit à l'initiative de l'une 
+                                ou l'autre des Parties. Orange Cloud &amp; Cyber Solutions et le Fournisseur conviennent expressément qu'il n'est envisageable 
+                                qu'une quelconque indemnité ne soit due de part et d'autre.
+                        </p>
+
+                        <span class="title">13 RSE et CONFORMITE</span>
+                        <p class="p-size">
+                            Orange Cloud &amp; Cyber Solutions est une filiale de la société Orange S.A., Orange S.A. y compris ses filiales - agit 
+                            conformément à la Charte de déontologie du Groupe disponible dans la politique Anticorruption du Groupe Orange, disponible sur 
+                            le site : https://www.orange.com/fr/Groupe/Gouvernance/Documentation-gouvernance et conformément à sa Politique 
+                            Achats Responsables disponible sur le site : 
+                            https://www.orange.com/fr/content/download/31569/949513/version/2/file/Politique+Achats+responsables+VF.pdf
+                            Orange SA a élaboré un Code de Conduite Fournisseurs (appelé à l'écrit « Contrat d'Achat» et/ou pour engager tous les 
+                            fournisseurs aux engagements relatifs aux normes éthiques et aux comportements responsables, comprenant, de manière 
+                            non limitative, les règles relatives aux Droits de l'Homme, à la protection de l'environnement, à la santé humaine, à la 
+                            santé des employés, aux relations avec les communautés locales, au respect des enfants et à la lutte contre la 
+                            corruption et au respect des règles relatives aux sanctions économiques. Orange Cloud &amp; Cyber Solutions est en droit 
+                            d'effectuer des modifications du Code de Conduite Fournisseurs afin de rester conforme à toute disposition 
+                            législative, réglementaire, décision de justice et de renforcer ses stratégies RSE et de Conformité. La dernière version 
+                            mise à jour du Code de Conduite Fournisseurs peut être consultée à : 
+                            http://www.fournisseurs.orange.com/documents/10157/0/Code+de+conduite+fournisseur+2017/+27b835282-41ef-
+                            453f-9268-36b05a27b107
+                            (i) Les codes et politiques mentionnés ci-dessus illustrant les engagements d'Orange SA et du Fournisseur à se 
+                            conformer à toute réglementation nationale et internationale telle que :<br/>
+                            - la loi n°2016-1691 du 9 décembre 2016 relative à la transparence, à la lutte contre la corruption et à la modernisation de 
+                            l'économie (dite « loi Sapin II ») du 9 décembre 2016 et notamment ses articles relatifs aux trafics d'influence et des entreprises 
+                            donneuses d'ordre<br/>
+                            - La loi française n°2016-1691 du 9 décembre 2016 relative à la transparence, à la lutte contre la corruption et à la 
+                            modernisation de la vie économique dite « Sapin II » et le Code pénal français relatif aux crimes et délits financiers et 
+                            économiques ;<br/>
+                            - Les sanctions internationales (embargos) ; Par conséquent, chaque Partie s'engage à ne pas être inscrite sur des listes 
+                            d'exclusions et de Conformité telles que End and User Entity List » publiée par le Comité de sanctions des Nations Unies, 
+                            Consolidated list of persons, groups and entities subject to EU financial sanctions list » désirées par l'OFAC, la « Asset Freeze Target List » 
+                            conservée par le Ministère des Finances du Royaume Uni, ainsi que la liste consolidée des personnes, groupes et entités soumises à 
+                            des sanctions financières européennes ;<br/>
+                            - La Loi américaine sur les pratiques de corruption à l'étranger (US Foreign Corrupt Practices Act), <br/>
+                            - La loi britannique relative à la répression et la lutte contre la corruption (UK Bribery Act) ;<br/>
+                            - la Déclaration Universelle des Droits de l'Homme ;<br/>
+                            - le Décret n°91-385 du 27/12/1991, portant publication des pactes internationaux relatifs aux droits de l'homme : pacte <br/>
+                            international relatif aux droits civils et politiques, pacte international relatif aux droits économiques, sociaux et culturels;
+                            - la Convention relative aux droits de l'enfant adoptée par l'Assemblée Générale des Nations Unies le 20/11/1989 ;<br/>
+                            - le Décret n° 44/91 du 3/6/1991 ;<br/>
+                            - le Décret n°90-1165 du 28/09/1990, portant publication de la convention des Nations Unies relatives aux droits de 
+                            l'enfant ;<br/>
+                            - la Convention de l'Organisation Internationale du Travail (OIT) n° 182 du 17 juin 1999, relative à l'élimination des 
+                            pires formes de travail des enfants ;<br/>
+                            - la Loi n°2002-56 du 21/01/2002, portant publication de la Convention de l'OIT n°182 du 17 juin 1999 ;<br/>
+                            - la Convention de l'OIT n°138 du 26 juin 1973, relative à l'âge minimum d'admission à l'emploi ;<br/>
+                            - le Décret n°2000-1357 du 27/12/2000, portant publication de la Convention n°138 de l'OIT du 26 juin 1973 ;<br/>
+                            - la Convention de l'OCDE sur la corruption ;<br/>
+                            - la Loi n°2013-660 du 29/09/2013, relative à la prévention et à la lutte contre la corruption et les infractions assimilées 
+                            et les ordonnances modificatives ;<br/>
+                            - la Convention de Stockholm de 1998 sur les Polluants Organiques Persistants ;<br/>
+                            - l'Ordonnance n° 2023-930 du 23 novembre 2023, portant Code de l'environnement;<br/>
+                            - le Protocole de Montréal du 16 septembre 1987 relatif aux substances néfastes pour la Couche d'ozone ;<br/>
+                            - le Décret n°92-837 du 30/11/1992, portant publication du protocole de Montréal du 16 septembre 1987 ;<br/>
+                            - la Convention de Bâle du 22 mars 1989 sur le Contrôle des Mouvements Transfrontières des Déchets Dangereux et 
+                            leur élimination ;<br/>
+                            - le Décret n°94-328 du 09/06/1994, portant publication de la convention de Bâle du 22 mars 1989 ;<br/>
+                            (ii) Orange Cloud &amp; Cyber Solutions s'engage à:
+                            - Chaque Partie représente et garantit qu'elle est personnellement responsable envers l'autre Partie, ses affiliés, ses 
+                            sous-traitants ainsi que de chaque représentant respectif (ci-après les « Tiers »),<br/>
+                            - de respecter les Règles par des moyens appropriés à la mise en œuvre effective d'un programme de 
+                            conformité.<br/>
+                            - que les Tiers et personnes qui interviendront de quelque façon que ce soit dans l'exécution du Contrat / Accord 
+                            respectent les Règles et que (a) l'ensemble des moyens nécessaires à l'exécution du Contrat / Accord qui auront été mis en 
+                            œuvre par les Parties y sont conformes.<br/>
+                            (iv) Le Fournisseur s'engage à fournir à Orange Cloud &amp; Cyber Solutions toutes informations et données nécessaires aux 
+                            fins de se conformer à son obligation de reporting et (b) à mettre en œuvre les Règles RSE et assujettir ses 
+                            Sous-traitants au strict respect desdites règles.
+                            A la demande de Orange Cloud &amp; Cyber Solutions, le Fournisseur s'engage à participer régulièrement avec Orange SA à 
+                            des réunions pour finaliser le bilan des indicateurs relatifs aux Règles et définir un plan d'action, le cas échéant.<br/>
+                            (v) Afin de garantir le respect des Règles pendant toute la durée du Contrat / Accord, chacune des Parties s'engage à 
+                            fournir, sur demande et à tout moment, à l'autre Partie tous les éléments requis pour établir ladite conformité, et à 
+                            informer l'autre Partie, sans délai, dès lors qu'elle a connaissance ou a des raisons d'avoir connaissance, de tout 
+                            manquement aux Règles commis par elle ou un de ses sous-traitants, correctifs mises en place pour se 
+                            conformer aux Règles.<br/>
+                            (vi) Orange Cloud &amp; Cyber Solutions et/ou son représentant habilité tant au siège qu'auprès de Fournisseur et ses Sous-
+                            traitants ont des fins d'évaluer efficacement le respect des Règles par le Fournisseur et ses Sous-traitants,<br/>
+                            (vii) Orange Cloud &amp; Cyber Solutions et/ou son représentant habilité sont en droit de demander au Fournisseur et ses 
+                            Sous-traitants une évaluation RSE sur le personnel et l'activité de leur entreprise. Cette évaluation devrait être 
+                            réalisée par un organisme tiers reconnu en matière d'analyse extra-financière. La méthodologie d'évaluation doit 
+                            renvoyer sur des critères internationalement connus par exemple la norme ISO26000, la Global Reporting Initiative 
+                            (GRP), ou l'ECOVADIS. Le coût de cette évaluation sera pris en charge par le Fournisseur ou de ses Sous-traitants, à 
+                            l'exception de certains cas particuliers liés à notre démarche de soutien aux PME.<br/>
+                            (viii) En cas de non-respect par l'une des Parties de l'un des engagements mentionnés ci-dessus, l'autre Partie aura 
+                            le droit de résilier le Contrat / Accord conformément aux dispositions de l'article « Résiliation ».
+</p>
+<span class="title">14 CESSION SOUS-TRAITANCE</span>
+<p class="p-size">
+                            Le Fournisseur s'interdit de céder tout ou partie de ses droits et obligations ou de sous-traiter, tout ou partie des 
+                            Prestations résultant du présent Contrat, sous quelque forme et sous quelque modalité que ce soit, sans l'accord préalable <br/>
+                            et écrit d'Orange Cloud &amp; Cyber Solutions.
+</p>
+<span class="title">15 REGULARITE AU REGARD DE LA LEGISLATION SOCIALE</span>
+<p class="p-size">
+                            Le Fournisseur certifie sur l'honneur que les prestations liées au Contrat seront réalisées avec des salariés 
+                            régulièrement employés notamment au regard des affiliations au régime de la sécurité sociale et plus précisément à <br/>
+                            l'ensemble des obligations légales qui lui sont applicables (temps de travail, sécurité, recours au personnel étranger, 
+                                congés, etc.).
+</p>
+<span class="title">16 LOI APPLICABLE ET REGLEMENT DE LITIGES</span>
+<p class="p-size">
+                            Le présent CGA est soumis par le droit ivoirien.
+                            A défaut d'accord amiable dans un délai de 15 jours à compter de la survenance d'un différend relevant des présentes,<br/>
+                            celui-ci sera porté devant le tribunal compétent d'Abidjan par la Partie la plus diligente
+</p>
+</div>
+</div>
+</div>
+</div>
+</xpath>
+</template>
+</odoo>

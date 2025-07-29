@@ -1,3 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_sav_contract_user,sav.contract,model_sav_contract,,1,1,1,1
-access_sav_contract_line_user,sav.contract.line,model_sav_contract_line,,1,1,1,1

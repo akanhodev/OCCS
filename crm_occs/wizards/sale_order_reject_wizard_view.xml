@@ -16,7 +16,7 @@
                         </div>
 
                     </sheet>
-                    <footer>
+		    <footer>
                         <button name="action_reject" string="Valider" type="object" class="oe_highlight" />
                         <button string="Cancel" class="btn-secondary" special="cancel" />
                     </footer>

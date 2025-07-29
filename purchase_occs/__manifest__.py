@@ -27,6 +27,12 @@
         'views/res_company_view.xml',
         'views/res_partner_views.xml',
     ],
+    'assets': {
+        'web.report_assets_pdf': [
+            'purchase_terms_attachment/static/src/scss/custom_report.scss',
+        ],
+
+    },
     'installable': True,
     'application': False,
     'license': 'LGPL-3',

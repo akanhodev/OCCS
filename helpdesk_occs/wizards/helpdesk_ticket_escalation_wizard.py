@@ -5,25 +5,16 @@ class HelpdeskTicketEscalationWizard(models.TransientModel):
     _name = 'helpdesk.ticket.escalation.wizard'
     _description = 'Assistant d\'escalade de ticket'
 
+    ticket_id = fields.Many2one(
+        'helpdesk.ticket',
+        string='Ticket',
+        required=True,
+    )
+
     team_id = fields.Many2one(
         'helpdesk.team',
         string='Équipe cible',
         required=True,
-    )
-    type = fields.Selection([('escalade', "Escalade"), ('reassignation', "Reassignation")], default='escalade',
-                            string="Type d'opération", required=True)
-    domaine_id = fields.Many2one("domaine.business", "Domaine", required=False)
-
-    reason_id = fields.Many2one(
-        'helpdesk.reason',
-        string='Motif',
-        tracking=True,
-        domain="[('domaine_id', '=', domaine_id)]",
-    )
-    sub_reason_id = fields.Many2one(
-        'helpdesk.reason',
-        string='Sous-motif',
-        tracking=True,
     )
 
     reason = fields.Text(
@@ -34,9 +25,18 @@ class HelpdeskTicketEscalationWizard(models.TransientModel):
     def action_escalate(self):
         self.ensure_one()
 
-        ticket = self.env['helpdesk.ticket'].browse(self.env.context.get('active_id'))
-        if ticket:
-            ticket.write({'team_id': self.team_id.id, 'reason_escalade': self.reason, 'type_operation': self.type})
-            ticket.action_escalate_ticket()
+        # Créer l'historique d'escalade
+        self.env['helpdesk.ticket.escalation'].create({
+            'ticket_id': self.ticket_id.id,
+            'from_team_id': self.ticket_id.team_id.id,
+            'to_team_id': self.team_id.id,
+            'reason': self.reason,
+        })
 
-            return {'type': 'ir.actions.act_window_close'}
+        # Mettre à jour le ticket
+        self.ticket_id.write({
+            'team_id': self.team_id.id,
+            'escalation_team_id': self.team_id.id,
+        })
+
+        return {'type': 'ir.actions.act_window_close'}

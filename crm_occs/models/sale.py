@@ -56,7 +56,7 @@ class SaleOrder(models.Model):
     garantie = fields.Char("Garantie")
     delai_livraison = fields.Char("Delai de livraison")
     check_validation = fields.Boolean("Etat de validation", default=False, compute="_check_validation")
-    rejection_reason = fields.Text('Motif du rejet', required=True)
+    rejection_reason = fields.Text('Motif du rejet', required=False)
     date_reject = fields.Datetime("Date de rejet")
     rejected_by = fields.Many2one("res.users", "Rejeté par")
     perc_accompte = fields.Float("% acompte", default=30)

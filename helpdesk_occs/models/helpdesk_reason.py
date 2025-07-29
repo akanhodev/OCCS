@@ -6,7 +6,7 @@ class HelpdeskReason(models.Model):
     _name = 'helpdesk.reason'
     _description = 'Motifs SAV'
     _inherit = ['mail.thread', 'mail.activity.mixin']
-    _order = 'domaine_id, sequence, name'
+    _order = 'service_id, sequence, name'
 
     name = fields.Char(
         string='Motif',
@@ -17,11 +17,18 @@ class HelpdeskReason(models.Model):
     category = fields.Selection([('reclamation', "Réclamation Technique"), ('operation', "Opération")],
                                 "Catégorie", default="reclamation", required=True)
     sequence = fields.Integer(default=10)
-    domaine_id = fields.Many2one("domaine.business", "Domaine", required=False)
+    service_id = fields.Many2one(
+        'helpdesk.service',
+        string='Service associé',
+        required=True,
+        tracking=True,
+    )
+
     description = fields.Text(
         string='Description',
         tracking=True,
     )
+
     priority = fields.Selection([
         ('0', 'Basse'),
         ('1', 'Moyenne'),
@@ -33,16 +40,16 @@ class HelpdeskReason(models.Model):
         default=True,
         tracking=True,
     )
-    parent_id = fields.Many2one("helpdesk.reason", "Motif parent", required=False, tracking=True)
+    partent_id = fields.Many2one("helpdesk.reason", "Motif parent", required=False, tracking=True)
     team_id = fields.Many2one(
         'helpdesk.team',
         string='Équipe par défaut',
         tracking=True,
     )
+
     gravity = fields.Selection([('24', "24H"), ('48', "48H"), ('72', "72H")],
                                string="Gravité",  required=True)
+
     complexity = fields.Selection([('simple', "Simple"), ('semi', "Semi Complexe"),
                                    ('complexe', "Complexe")], "Compexité", required=True,
                                   default='simple')
-    niveau_impact = fields.Selection([('critique', "Critique"), ('majeur', "Majeur"), ('mineur', "Mineur")],
-                                     string="Niveau d'impact", required=False, default='critique')
