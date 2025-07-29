@@ -111,6 +111,43 @@ class HelpdeskTicket(models.Model):
     niveau_impact = fields.Selection([('critique', "Critique"), ('majeur', "Majeur"), ('mineur', "Mineur")],
                                          string="Niveau d'impact", required=False, default='critique')
     recommandation = fields.Html('Recommendations', required=False, sanitize=True, strip_style=True)
+    action_done_history_ids = fields.One2many(
+        'helpdesk.ticket.action.done_history',
+        'ticket_id',
+        string='Historique des actions menées'
+    )
+    is_stage_closed = fields.Boolean(compute="_compute_is_stage_closed", store=True)
+
+    @api.depends('stage_id.is_close')
+    def _compute_is_stage_closed(self):
+        for rec in self:
+            rec.is_stage_closed = rec.stage_id.is_close
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        arch, view = super()._get_view(view_id, view_type, **options)
+
+        if view_type == 'form' and options.get('res_id'):
+            record = self.browse(options['res_id'])
+            if record.exists() and record.stage_id.is_close:
+                _logger.info("🔒 Ticket %s en lecture seule (étape fermée)", record.id)
+
+                root = etree.fromstring(arch)
+
+                # Ajout dynamique de readonly sur tous les champs
+                for field in root.xpath(".//field"):
+                    # Ne pas écraser les champs déjà readonly
+                    if not field.get('readonly'):
+                        field.set("readonly", "1")
+
+                # Désactiver la création/édition/suppression du formulaire
+                root.set("edit", "false")
+                root.set("create", "false")
+                root.set("delete", "false")
+
+                arch = etree.tostring(root, encoding='unicode')
+
+        return arch, view
 
     @api.depends('create_date', 'first_escalation_date')
     def _compute_time_to_escalation(self):

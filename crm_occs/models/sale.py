@@ -244,7 +244,7 @@ class SaleOrder(models.Model):
         for res in self:
             _logger.warning(res.state)
             res.check_validation = True
-            if res.state == 'draft':
+            if res.state == 'draft' or res.type_of_offer == 'ose':
                 res.check_validation = False
             else:
                 transition = res.flow_id.get_transition(res.flow_id, res.state)

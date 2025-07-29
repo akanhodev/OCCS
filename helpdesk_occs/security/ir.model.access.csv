@@ -11,5 +11,7 @@ access_helpdesk_ticket_escalation_history_manager,helpdesk.ticket.escalation.his
 access_helpdesk_ticket_escalation_wizard_user,helpdesk.ticket.escalation.wizard.user,model_helpdesk_ticket_escalation_wizard,helpdesk.group_helpdesk_user,1,1,1,1
 access_helpdesk_ticket_escalation_wizard_manager,helpdesk.ticket.escalation.wizard.manager,model_helpdesk_ticket_escalation_wizard,helpdesk.group_helpdesk_manager,1,1,1,1
 access_helpdesk_ticket_assign_wizard,helpdesk.ticket.assign.wizard,model_helpdesk_ticket_assign_wizard,helpdesk.group_helpdesk_user,1,1,1,1,1,0
+access_helpdesk_ticket_action_done_history,access_helpdesk.ticket.action.done_history all_user,model_helpdesk_ticket_action_done_history,,1,1,1,1
+
 
 

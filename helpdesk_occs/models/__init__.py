@@ -6,4 +6,5 @@ from . import helpdesk_rootcause
 from . import helpdesk_stage
 from . import helpdesk_history_escalade
 from . import helpdesk_sla
+from . import helpdesk_history_action_done
 from . import helpdesk_ticket
