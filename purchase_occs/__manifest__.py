@@ -15,6 +15,7 @@
     'data': [
         'security/res_group_view.xml',
         'security/ir.model.access.csv',
+        'reports/purchase_order_report.xml',
         'views/domaine_view.xml',
         'views/nature_depense_view.xml',
         'views/product_category_view.xml',

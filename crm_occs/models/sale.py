@@ -233,10 +233,13 @@ class SaleOrder(models.Model):
         for res in self:
             attachments = self.env['ir.attachment'].search([('res_model', '=', self._name), ('res_id', '=', res.id)])
             if attachments:
-                if self.env.user.has_group('sales_team.group_sale_manager'):
-                    res.state = 'director_operation'
+                if res.type_of_offer == 'ose':
+                    res.state = 'sale_approved'
                 else:
-                    res.state = 'senior'
+                    if self.env.user.has_group('sales_team.group_sale_manager'):
+                        res.state = 'director_operation'
+                    else:
+                        res.state = 'senior'
             else:
                 raise ValidationError("Les pièces jointes en obligatoires")
 

@@ -124,6 +124,7 @@
                         <attribute name="domain">[('company_id', 'in', (False, company_id)), ('state', '=', 'done')]</attribute>
                     </xpath>
                     <xpath expr="//field[@name='payment_term_id']" position="after">
+                        <field name="type_of_offer" />
                         <field name="garantie" />
                         <field name="delai_livraison" />
                         <field name="deposit_required" />

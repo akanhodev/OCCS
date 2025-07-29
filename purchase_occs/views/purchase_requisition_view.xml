@@ -39,8 +39,8 @@
                 </xpath>
 
                 <xpath expr="//field[@name='line_ids']/tree/field[@name='product_qty']" position="before">
-                    <field name="product_category_id" column_invisible="True"/>
-                    <field name="code_cc3" />
+                    <field name="product_category_id" column_invisible="False"/>
+                    <field name="code_cc3" column_invisible="True"/>
                 </xpath>
                 <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="after">
                     <field name="amount_total" column_invisible="False"/>

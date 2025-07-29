@@ -9,8 +9,16 @@
             <field eval="1" name="priority"/>
             <field name="arch" type="xml">
                 <data>
-        	    <xpath expr="//header" position="inside">            
-	                <button name="%(crm_occs.res_partner_rejection_wizard_act_window)s" string="Rejeter" invisible="state in ('draft', 'rejected')" type="action"/>
+                    <xpath expr="//sheet" position="before">
+                        <header>
+                            <button name="action_submit_to_confirm" string="Soumettre pour validation"
+                                    invisible="state != 'draft'" type="object"/>
+                            <button name="action_confirm_partner" string="Soumettre pour validation"
+                                    invisible="state in ('draft', 'rejected')" type="object"/>
+                            <button name="%(crm_occs.res_partner_rejection_wizard_act_window)s" string="Rejeter"
+                                    invisible="state in ('draft', 'rejected')" type="action"/>
+                            <field name="state" widget="statusbar" statusbar_visible="" statusbar_colors="{'draft': 'blue', 'done': 'green', 'in_prgress': 'orange', 'rejected': 'red'}"/>
+                        </header>
                     </xpath>
                     <xpath expr="//field[@name='vat']" position="before">
                         <field name="legal_status_id" invisible="not is_company" readonly="user_ids" required="is_company"/>

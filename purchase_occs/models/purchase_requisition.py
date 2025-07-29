@@ -106,7 +106,7 @@ class PurchaseRequisitionLine(models.Model):
     project_id = fields.Many2one('project.project', string='Projet', required=False, related='requisition_id.project_id')
     domaine_id = fields.Many2one("domaine.business", "Domaine", required=False, related='requisition_id.domaine_id')
     nature_depense_id = fields.Many2one("nature.depense", "Nature de la dépense", required=False, related='requisition_id.nature_depense_id')
-    product_category_id = fields.Many2one('product.category', "Catégorie CC3", required=False, related='product_id.categ_id')
+    product_category_id = fields.Many2one('product.category', "Catégorie CC3", required=False)
     code_cc3 = fields.Char("Code CC3", required=False, related='product_category_id.code')
     amount_total = fields.Float("Montant total", compute="_compute_amount_total")
 
