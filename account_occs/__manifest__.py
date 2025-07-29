@@ -20,7 +20,6 @@
     'data': [
         "security/security_view.xml",
         "security/ir.model.access.csv",
-        "reports/general_ledger_report.xml",
         "views/account_move_view.xml",
     ],
     'installable': True,
