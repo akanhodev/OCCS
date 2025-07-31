@@ -989,13 +989,43 @@ class OdooAPIController(http.Controller):
                     invoice_vals['invoice_line_ids'].append(line_vals)
             
             invoice = request.env['account.move'].sudo().create(invoice_vals)
+            invoice.action_post()
             
             
             return http.Response(
-                    json.dumps({'message': 'Facture créée', 'invoice_id': invoice.id, 'name': invoice.name}),
-                    content_type='application/json',
-                    status=200
-                )
+                json.dumps({
+                    'message': 'Facture créée et comptabilisée',
+                    'invoice': {
+                        'id': invoice.id,
+                        'name': invoice.name,
+                        'state': invoice.state,
+                        'invoice_date': invoice.invoice_date.strftime('%Y-%m-%d') if invoice.invoice_date else None,
+                        'amount_untaxed': invoice.amount_untaxed,
+                        'amount_tax': invoice.amount_tax,
+                        'amount_total': invoice.amount_total,
+                        'origin': invoice.ref,
+                        'partner': {
+                            'id': invoice.partner_id.id,
+                            'name': invoice.partner_id.name,
+                            'numero_rc': invoice.partner_id.numero_rc
+                        },
+                        'invoice_lines': [
+                            {
+                                'product_id': line.product_id.id,
+                                'product_name': line.product_id.name,
+                                'description': line.name,
+                                'quantity': line.quantity,
+                                'price_unit': line.price_unit,
+                                'subtotal': line.price_subtotal
+                            }
+                            for line in invoice.invoice_line_ids
+                        ]
+                    }
+                }),
+                content_type='application/json',
+                status=200
+            )
+
             
             
         except Exception as e:
@@ -1600,7 +1630,8 @@ class OdooAPIController(http.Controller):
                     'id': status.id,
                     'name': status.name,
                     'description': status.description,
-                    'active': status.active
+                    'active': status.active,
+                    'code' : status.code if status.code else None,
                 })
             
             return http.Response(
@@ -1649,7 +1680,8 @@ class OdooAPIController(http.Controller):
                     'id': segmentation.id,
                     'name': segmentation.name,
                     'description': segmentation.description,
-                    'active': segmentation.active
+                    'active': segmentation.active , 
+                    'code' : segmentation.code if segmentation.code else None,
                 })
             
             return http.Response(
@@ -1698,7 +1730,8 @@ class OdooAPIController(http.Controller):
                     'id': regime.id,
                     'name': regime.name,
                     'description': regime.description,
-                    'active': regime.active
+                    'active': regime.active,
+                    'code': regime.code if regime.code else None,
                 })
             
             return http.Response(
