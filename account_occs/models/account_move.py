@@ -138,8 +138,8 @@ class AccountMove(models.Model):
         wrkflw_obj = self.env['workflow.model']
         for res in self:
             amount_ht = res.amount_untaxed
-            if res.pricelist_id.currency_id:
-                if res.pricelist_id.currency_id != res.company_id.currency_id:
+            if res.currency_id:
+                if res.currency_id != res.company_id.currency_id:
                     amount_ht = res.company_id.currency_id._convert(
                         max(amount_ht, 0),
                         self.company_id.currency_id,
