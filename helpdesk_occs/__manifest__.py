@@ -31,6 +31,7 @@
         'data/mail_template.xml',
         'wizards/helpdesk_ticket_escalation_wizard_view.xml',
         'wizards/helpdesk_ticket_assign_wizard_view.xml',
+        'views/res_company_view.xml',
         'views/helpdesk_rootcause_views.xml',
         'views/helpdesk_service_views.xml',
         'views/helpdesk_reason_views.xml',

@@ -8,9 +8,7 @@ _logger = logging.getLogger(__name__)
 class HelpdeskTicket(models.Model):
     _inherit = 'helpdesk.ticket'
 
-
     domaine_id = fields.Many2one("domaine.business", "Domaine", required=False)
-
     reason_id = fields.Many2one(
         'helpdesk.reason',
         string='Motif',
@@ -22,24 +20,20 @@ class HelpdeskTicket(models.Model):
         string='Sous-motif',
         tracking=True, domain="[('parent_id', '=', reason_id)]",
     )
-
     escalation_team_id = fields.Many2one(
         'helpdesk.team',
         string='Équipe d\'escalade',
         tracking=True,
     )
-
     escalation_count = fields.Integer(
         string='Nombre d\'escalades',
     )
-
     saler_user_id = fields.Many2one(
         'res.users',
         string='Commercial(e)',
         tracking=True,
         default=lambda self: self.env.user.id,
     )
-
     plaignant = fields.Char(
         string='Nom et prenoms du plaignant',
     )
@@ -76,7 +70,6 @@ class HelpdeskTicket(models.Model):
         compute='_compute_resolution_time',
         store=True
     )
-
     assignment_time = fields.Float(
         string="Temps d'affectation",
         help="Temps (en heures) pris pour affecter le ticket à un agent",
@@ -95,14 +88,12 @@ class HelpdeskTicket(models.Model):
         tracking=True,
         help='Date de la première escalade du ticket'
     )
-
     time_to_escalation = fields.Float(
         string='Temps avant escalade (heures)',
         compute='_compute_time_to_escalation',
         store=True,
         help='Temps écoulé entre la création du ticket et la première escalade'
     )
-
     frequence = fields.Selection([('alea', "Aléatoire"), ('syst', "Systématique")], string="Fréquence", default='alea')
     impact = fields.Html('Impact', required=False, sanitize=True, strip_style=True)
     observation = fields.Html('Observation', required=False, sanitize=True, strip_style=True)

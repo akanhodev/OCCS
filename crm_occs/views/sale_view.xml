@@ -76,47 +76,68 @@
             <field name="inherit_id" ref="sale.view_order_form"/>
             <field name="arch" type="xml">
                 <data>
-                    <xpath expr="//header" position="replace">
-                        <header>
-                            <field name="locked" invisible="1"/>
-                            <button name="submit_to_validate" type="object" string="Soumettre pour validation"
-                                    invisible="state != 'draft'"/>
-                            <button name="%(sale_order_rejection_wizard_act_window)s" type="action" string="Rejeter"
-                                    invisible="final_state or not check_validation "/>
-                            <button name="validate_sale_and_submit" type="object" string="Valider"
-                                    invisible="final_state or not check_validation "/>
-
-                            <button name="action_confirm" data-hotkey="q" string="Confirm" type="object" context="{'validate_analytic': True}" invisible="state != 'sale_approved'"/>
-
-
-                            <button id="create_invoice" name="%(sale.action_view_sale_advance_payment_inv)d" string="Create Invoice"
-                                type="action" class="btn-primary" data-hotkey="q"
-                                invisible="invoice_status != 'to invoice'"/>
-                            <button id="create_invoice_percentage" name="%(sale.action_view_sale_advance_payment_inv)d" string="Create Invoice"
-                                type="action" context="{'default_advance_payment_method': 'percentage'}" data-hotkey="q"
-                                invisible="invoice_status != 'no' or state != 'sale'"/>
-
-
-                            <!-- allow to unlock locked orders even if setting is not enabled (e.g. orders synchronized from connectors) -->
-                            <button name="action_unlock" type="object" string="Unlock" invisible="not locked" groups="sales_team.group_sale_manager"/>
-                            <button name="action_preview_sale_order" string="Preview" type="object" class="btn-secondary"/>
-                            <button name="action_cancel" type="object" string="Cancel" invisible="state not in ['draft', 'sent', 'sale'] or not id or locked" data-hotkey="x"/>
-                            <button name="action_draft" invisible="state != 'cancel'" type="object" string="Set to Quotation" data-hotkey="w"/>
-                            <t groups="sale.group_auto_done_setting">
-                                <button name="action_lock" type="object" string="Lock" help="If the sale is locked, you can not modify it anymore. However, you will still be able to invoice or deliver." invisible="locked or state != 'sale'" groups="sales_team.group_sale_manager"/>
-                            </t>
-
-                            <field name="state" widget="statusbar" statusbar_visible="draft,sent,sale"/>
-                            <field name="check_validation" invisible="1"/>
-                            <field name="is_subscription" invisible="1"/>
-                            <field name="subscription_state" invisible="1"/>
-                            <field name="end_date" invisible="1"/>
-                            <field name="archived_product_count" invisible="1"/>
-                            <field name="has_recurring_line" invisible="1"/>
-                            <field name="user_quantity" invisible="1"/>
-                            <field name="user_extend" invisible="1"/>
-                        </header>
+                    <xpath expr="//button[@name='action_confirm'][@id='action_confirm']" position="attributes">
+                        <attribute name="invisible">state != 'sale_approved'</attribute>
                     </xpath>
+
+                    <!-- Pour le second bouton -->
+                    <xpath expr="//button[@name='action_confirm'][not(@id)]" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                    </xpath>
+                    <xpath expr="//header/button[@name='action_quotation_send']" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                    </xpath>
+                    <xpath expr="//header" position="inside">
+                        <button name="submit_to_validate" type="object" string="Soumettre pour validation"
+                                invisible="state != 'draft'"/>
+
+                        <button name="%(sale_order_rejection_wizard_act_window)s" type="action" string="Rejeter"
+                                invisible="final_state or not check_validation "/>
+                        <button name="validate_sale_and_submit" type="object" string="Valider"
+                                invisible="final_state or not check_validation "/>
+                        <field name="check_validation" invisible="1"/>
+                    </xpath>
+
+<!--                    <xpath expr="//header" position="replace">-->
+<!--                        <header>-->
+<!--                            <field name="locked" invisible="1"/>-->
+<!--                            -->
+<!--                            <button name="%(sale_order_rejection_wizard_act_window)s" type="action" string="Rejeter"-->
+<!--                                    invisible="final_state or not check_validation "/>-->
+<!--                            <button name="validate_sale_and_submit" type="object" string="Valider"-->
+<!--                                    invisible="final_state or not check_validation "/>-->
+
+<!--                            <button name="action_confirm" data-hotkey="q" string="Confirm" type="object" context="{'validate_analytic': True}" invisible="state != 'sale_approved'"/>-->
+
+
+<!--                            <button id="create_invoice" name="%(sale.action_view_sale_advance_payment_inv)d" string="Create Invoice"-->
+<!--                                type="action" class="btn-primary" data-hotkey="q"-->
+<!--                                invisible="invoice_status != 'to invoice'"/>-->
+<!--                            <button id="create_invoice_percentage" name="%(sale.action_view_sale_advance_payment_inv)d" string="Create Invoice"-->
+<!--                                type="action" context="{'default_advance_payment_method': 'percentage'}" data-hotkey="q"-->
+<!--                                invisible="invoice_status != 'no' or state != 'sale'"/>-->
+
+
+<!--                            &lt;!&ndash; allow to unlock locked orders even if setting is not enabled (e.g. orders synchronized from connectors) &ndash;&gt;-->
+<!--                            <button name="action_unlock" type="object" string="Unlock" invisible="not locked" groups="sales_team.group_sale_manager"/>-->
+<!--                            <button name="action_preview_sale_order" string="Preview" type="object" class="btn-secondary"/>-->
+<!--                            <button name="action_cancel" type="object" string="Cancel" invisible="state not in ['draft', 'sent', 'sale'] or not id or locked" data-hotkey="x"/>-->
+<!--                            <button name="action_draft" invisible="state != 'cancel'" type="object" string="Set to Quotation" data-hotkey="w"/>-->
+<!--                            <t groups="sale.group_auto_done_setting">-->
+<!--                                <button name="action_lock" type="object" string="Lock" help="If the sale is locked, you can not modify it anymore. However, you will still be able to invoice or deliver." invisible="locked or state != 'sale'" groups="sales_team.group_sale_manager"/>-->
+<!--                            </t>-->
+
+<!--                            <field name="state" widget="statusbar" statusbar_visible="draft,sent,sale"/>-->
+<!--                            <field name="check_validation" invisible="1"/>-->
+<!--                            <field name="is_subscription" invisible="1"/>-->
+<!--                            <field name="subscription_state" invisible="1"/>-->
+<!--                            <field name="end_date" invisible="1"/>-->
+<!--                            <field name="archived_product_count" invisible="1"/>-->
+<!--                            <field name="has_recurring_line" invisible="1"/>-->
+<!--                            <field name="user_quantity" invisible="1"/>-->
+<!--                            <field name="user_extend" invisible="1"/>-->
+<!--                        </header>-->
+<!--                    </xpath>-->
                     <!-- <xpath expr="//header/button[@name='action_confirm']" position="attributes">
                         <attribute name="invisible">1</attribute>
                     </xpath> -->
