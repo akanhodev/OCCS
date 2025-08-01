@@ -20,6 +20,10 @@
                 <notebook position="before">
                     <field name="objet" />
                 </notebook>
+                <xpath expr="//field[@name='invoice_date']" position="after">
+                    <field name="origin" placeholder="Origine"/>
+                    <field name="reference_facture" placeholder="Référence Facture"/>
+                </xpath>
             </field>
         </record>
     </data>

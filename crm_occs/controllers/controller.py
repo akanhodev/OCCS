@@ -622,7 +622,7 @@ class OdooAPIController(http.Controller):
 
     # ==================== ABONNEMENTS ====================
     
-    @http.route('/abonnements', type='http', auth='none', methods=['POST'], csrf=False)
+    @http.route('/abonnements', type='http', auth='public', methods=['POST'], csrf=False)
     @require_session
     def create_subscription(self, **kwargs):
         """Création d'un abonnement avec plusieurs lignes"""
@@ -631,9 +631,10 @@ class OdooAPIController(http.Controller):
 
             required_fields = [
                 'numero_rc', 'date_order', 'start_date', 'code_plan',
-                'next_invoice_date', 'type_prestation', 'code_payement_term',
-                'code_journal', 'currency_id', 'reference_abonnement', 'lines'
+                 'type_prestation', 'code_payement_term',
+                'code_journal', 'reference_abonnement', 'lines'
             ]
+            company = request.env['res.company'].sudo().search([], limit=1)
             for field in required_fields:
                 if field not in data:
                     return http.Response(
@@ -675,7 +676,7 @@ class OdooAPIController(http.Controller):
                 )
 
             pay_term = request.env['account.payment.term'].sudo().search([
-                ('code', '=', data['code_payement_term'])
+                ('code_payement_term', '=', data['code_payement_term'])
             ], limit=1)
             if not pay_term:
                 return http.Response(
@@ -690,55 +691,66 @@ class OdooAPIController(http.Controller):
                     content_type='application/json',
                     status=400
                 )
+                
+                
+            # Étape 1 : Préparer les lignes et vérifier les produits
+            order_lines = []
+            has_recurrent_product = False
 
-            # Création de l’abonnement
-            subscription_vals = {
-                'partner_id': client.id,
-                'date_order': data['date_order'],
-                'start_date': data['start_date'],
-                'recurring_next_date': data['next_invoice_date'],
-                'plan_id': plan.id,
-                'payment_term_id': pay_term.id,
-                'journal_id': journal.id,
-                'domaine_id': domaine_id.id,
-                'type_prestation': data['type_prestation'],
-                'origin': data['reference_abonnement'],
-                'currency_id': int(data['currency_id']),
-                'state': 'draft'
-            }
-
-            subscription = request.env['sale.subscription'].sudo().create(subscription_vals)
-
-            # Création des lignes
             for line in data['lines']:
-                for f in ['ref_product', 'product_uom_quantity', 'price_unit']:
-                    if f not in line:
-                        return http.Response(
-                            json.dumps({'error': f'Champ obligatoire manquant dans les lignes : {f}'}),
-                            content_type='application/json',
-                            status=400
-                        )
-
                 product = request.env['product.product'].sudo().search([
                     ('default_code', '=', line['ref_product'])
                 ], limit=1)
 
                 if not product:
                     return http.Response(
-                        json.dumps({'error': f'Produit non trouvé : {line["ref_product"]}'}),
+                        json.dumps({'error': f"Produit non trouvé : {line['ref_product']}"}),
                         content_type='application/json',
                         status=400
                     )
 
-                request.env['sale.subscription.line'].sudo().create({
-                    'subscription_id': subscription.id,
+                if product.recurring_invoice:
+                    has_recurrent_product = True
+
+                order_lines.append({
                     'product_id': product.id,
                     'product_uom_qty': line['product_uom_quantity'],
                     'price_unit': line['price_unit']
                 })
 
+            # Étape 2 : refuser si aucun produit récurrent
+            if not has_recurrent_product:
+                return http.Response(
+                    json.dumps({'error': "Vous devez inclure au moins un produit récurrent pour utiliser un plan d'abonnement."}),
+                    content_type='application/json',
+                    status=400
+                )
+
+            # Étape 3 : créer l’abonnement (sale.order)
+            subscription_vals = {
+                'partner_id': client.id,
+                'company_id': company.id,
+                'date_order': data['date_order'],
+                'start_date': data['start_date'],
+                'plan_id': plan.id,
+                'payment_term_id': pay_term.id,
+                'journal_id': journal.id,
+                'domaine_id': domaine_id.id,
+                'type_of_offer': data['type_prestation'],
+                'origin': data['reference_abonnement'],
+            }
+
+            subscription = request.env['sale.order'].sudo().create(subscription_vals)
+
+            # Étape 4 : Ajouter les lignes
+            for line in order_lines:
+                line['order_id'] = subscription.id
+                request.env['sale.order.line'].sudo().create(line)
+
+            # Étape 5 : Confirmer
+            subscription.action_confirm()
             return http.Response(
-                json.dumps({'message': 'Abonnement créé avec succès', 'subscription_id': subscription.id}),
+                json.dumps({'message': 'Abonnement créé avec succès', 'order_id': subscription.id}),
                 content_type='application/json',
                 status=201
             )
@@ -754,7 +766,7 @@ class OdooAPIController(http.Controller):
     @require_session
     def get_subscription(self, reference_abonnement, **kwargs):
         try:
-            subscription = request.env['sale.subscription'].sudo().search([
+            subscription = request.env['sale.order'].sudo().search([
                 ('origin', '=', reference_abonnement)
             ], limit=1)
 
@@ -770,18 +782,17 @@ class OdooAPIController(http.Controller):
                 'ref_product': line.product_id.default_code,
                 'quantity': line.product_uom_qty,
                 'price_unit': line.price_unit,
-            } for line in subscription.recurring_invoice_line_ids]
+            } for line in subscription.order_line ]
 
             result = {
-                'reference': subscription.ref_abonnement,
                 'client': subscription.partner_id.name,
                 'date_order': subscription.date_order,
                 'start_date': subscription.start_date,
-                'recurring_next_date': subscription.recurring_next_date,
+                # 'recurring_next_date': subscription.recurring_next_date,
                 'journal': subscription.journal_id.name,
                 'plan': subscription.plan_id.name,
-                'type_prestation': subscription.type_prestation,
-                'origin': subscription.origin,
+                'type_prestation': subscription.type_of_offer,
+                'reference_abonnement': subscription.origin,
                 'lines': lines
             }
 
@@ -798,14 +809,14 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
-            
-    @http.route('/abonnements/<string:reference_abonnement>', type='http', auth='none', methods=['PUT'], csrf=False)
+    @http.route('/abonnements/<string:reference_abonnement>', type='http', auth='public', methods=['PUT'], csrf=False)
     @require_session
     def update_subscription(self, reference_abonnement, **kwargs):
         try:
             data = json.loads(request.httprequest.data)
 
-            subscription = request.env['sale.subscription'].sudo().search([
+            # Use 'sale.order' instead of 'sale.subscription' to match your GET method
+            subscription = request.env['sale.order'].sudo().search([
                 ('origin', '=', reference_abonnement)
             ], limit=1)
 
@@ -816,26 +827,12 @@ class OdooAPIController(http.Controller):
                     status=404
                 )
 
-            if 'next_invoice_date' in data:
-                subscription.write({'recurring_next_date': data['next_invoice_date']})
-
-            if 'plan_id' in data:
-                plan = request.env['sale.subscription.plan'].sudo().search([
-                ('x_studio_code', '=', data['code_plan'])
-                ], limit=1)
-                if not plan:
-                    return http.Response(
-                        json.dumps({'error': 'Plan non trouvé'}),
-                        content_type='application/json',
-                        status=400
-                    )
-                subscription.write({'plan_id': int(plan.id)})
-
+            # First, update subscription lines (must be done before updating plan)
             if 'lines' in data:
-                # Supprimer les anciennes lignes
-                subscription.recurring_invoice_line_ids.sudo().unlink()
+                # Remove existing lines (use correct field name)
+                subscription.order_line.sudo().unlink()
 
-                # Créer les nouvelles lignes
+                # Create new lines
                 for line in data['lines']:
                     product = request.env['product.product'].sudo().search([
                         ('default_code', '=', line['ref_product'])
@@ -846,10 +843,20 @@ class OdooAPIController(http.Controller):
                             content_type='application/json',
                             status=400
                         )
-                    request.env['sale.subscription.line'].sudo().create({
-                        'subscription_id': subscription.id,
+                    
+                    # Check if product is recurring - REQUIRED for subscription plans
+                    if not hasattr(product, 'recurring_invoice') or not product.recurring_invoice:
+                        return http.Response(
+                            json.dumps({'error': f"Le produit '{line['ref_product']}' n'est pas récurrent. Activez l'option 'Facturé de manière récurrente' avant d'assigner un plan d'abonnement."}),
+                            content_type='application/json',
+                            status=400
+                        )
+                    
+                    # Create sale order line instead of subscription line
+                    request.env['sale.order.line'].sudo().create({
+                        'order_id': subscription.id,
                         'product_id': product.id,
-                        'product_uom_qty': line['product_uom_quantity'],
+                        'product_uom_qty': line.get('product_uom_quantity', line.get('quantity', 1)),
                         'price_unit': line['price_unit'],
                     })
 
@@ -859,6 +866,12 @@ class OdooAPIController(http.Controller):
                 status=200
             )
 
+        except json.JSONDecodeError:
+            return http.Response(
+                json.dumps({'error': 'Format JSON invalide'}),
+                content_type='application/json',
+                status=400
+            )
         except Exception as e:
             _logger.error(f"[PUT abonnement] Erreur : {str(e)}")
             return http.Response(
@@ -866,9 +879,50 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
+       
+       
+    @http.route('/abonnements/<string:reference_abonnement>', type='http', auth='public', methods=['DELETE'], csrf=False)
+    @require_session
+    def delete_subscription(self, reference_abonnement, **kwargs):
+        try:
+            # Recherche de l'abonnement par référence (origin)
+            subscription = request.env['sale.order'].sudo().search([
+                ('origin', '=', reference_abonnement)
+            ], limit=1)
 
+            if not subscription or not subscription.exists():
+                return http.Response(
+                json.dumps({'error': 'Abonnement introuvable Ou supprimé'}),
+                content_type='application/json',
+                status=404
+            )
 
-    # ==================== FACTURES ====================
+            # Ne supprimer que les abonnements non validés par exemple
+            if subscription.state != 'draft':
+                return http.Response(
+                    json.dumps({'error': 'Seuls les abonnements en brouillon peuvent être supprimés.'}),
+                    content_type='application/json',
+                    status=400
+                )
+
+            # Suppression
+            subscription.sudo().unlink()
+
+            return http.Response(
+                f'L\abonnement {subscription.origin} a été supprimé avec succès.', 
+                status=204
+            )
+
+        except Exception as e:
+            _logger.error(f"[DELETE abonnement] Erreur : {str(e)}")
+            return http.Response(
+                json.dumps({'error': 'Erreur interne'}),
+                content_type='application/json',
+                status=500
+            )
+
+    
+       # ==================== FACTURES ====================
     @http.route('/factures', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_invoices(self, **kwargs):
@@ -948,8 +1002,10 @@ class OdooAPIController(http.Controller):
                 'company_id': company.id,
                 'move_type': 'out_invoice',
                 'invoice_date': data['invoice_date'],
-                'journal_id': request.env['account.journal'].sudo().search([('code', '=', data['code_journal']),]).id if data.get('code_journal') else None,
-                'invoice_origin': data.get('origin'),
+                'journal_id': code_journal.id,
+                'reference_facture': data.get('reference_facture', ''),
+                'domaine_id': code_domaine.id,
+                'origin': data.get('origin'),
                 'invoice_line_ids': []
             }
             
@@ -1003,7 +1059,8 @@ class OdooAPIController(http.Controller):
                         'amount_untaxed': invoice.amount_untaxed,
                         'amount_tax': invoice.amount_tax,
                         'amount_total': invoice.amount_total,
-                        'origin': invoice.ref,
+                        'origin': invoice.origin,
+                        'reference_facture': invoice.reference_facture,
                         'partner': {
                             'id': invoice.partner_id.id,
                             'name': invoice.partner_id.name,
@@ -1037,14 +1094,14 @@ class OdooAPIController(http.Controller):
             )
     
     
-    @http.route('/factures/<string:ref>', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/factures/<string:reference_facture>', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
-    def get_invoice(self, ref, **kwargs):
+    def get_invoice(self, reference_facture, **kwargs):
         """Récupération des détails d'une facture par référence"""
         try:
             # Recherche de la facture par référence/nom
             invoice = request.env['account.move'].sudo().search([
-                ('ref', '=', ref),
+                ('reference_facture', '=', reference_facture),
                 ('move_type', '=', 'out_invoice'),
                 ('state', '=', 'posted')
             ], limit=1)
@@ -1061,6 +1118,8 @@ class OdooAPIController(http.Controller):
                 'id': invoice.id,
                 'ref': invoice.ref,
                 'reference_interne': invoice.name,
+                'reference_facture': invoice.reference_facture,
+                'origin': invoice.origin,
                 'partner_id': invoice.partner_id.id,
                 'partner_name': invoice.partner_id.name,
                 'numero_rc': invoice.partner_id.numero_rc,
@@ -1106,19 +1165,26 @@ class OdooAPIController(http.Controller):
                 status=500
             )
             
-    @http.route('/factures/<string:ref>', type='http', auth='none', methods=['PUT'], csrf=False)
+    @http.route('/factures/<string:reference_facture>', type='http', auth='user', methods=['PUT'], csrf=False)
     @require_session
-    def update_invoice(self, ref, **kwargs):
-        """Mise à jour d'une facture  comptabilisée"""
+    def update_invoice(self, reference_facture, **kwargs):
+        """Mise à jour d'une facture comptabilisée"""
         try:
             data = json.loads(request.httprequest.data)
             
-            # Recherche de la facture par référence (seulement les brouillons)
+            # Vérifier que l'utilisateur est connecté
+            if not request.env.user or request.env.user._is_public():
+                return http.Response(
+                    json.dumps({'error': 'Authentification requise'}),
+                    content_type='application/json',
+                    status=401
+                )
+            
+            # Recherche de la facture par référence
             invoice = request.env['account.move'].sudo().search([
-                ('ref', '=', ref),
+                ('reference_facture', '=', reference_facture),
                 ('move_type', '=', 'out_invoice'),
-                
-            ])
+            ], limit=1)
             
             if not invoice:
                 return http.Response(
@@ -1126,95 +1192,127 @@ class OdooAPIController(http.Controller):
                     content_type='application/json',
                     status=404
                 )
-            update_state = {}
+            
+            # Remettre en brouillon si nécessaire
             if invoice.state != 'draft':
-                update_state['state'] = data['draft']
-                invoice.write(update_state)
+                try:
+                    invoice.button_draft()
+                except Exception as e:
+                    # Si on ne peut pas remettre en brouillon, essayer de forcer
+                    invoice.write({'state': 'draft'})
             
             # Préparation des données de mise à jour
-            
             update_vals = {}
             
+            if 'reference_facture' in data:
+                update_vals['reference_facture'] = data['reference_facture']
+                
+            if 'origin' in data:
+                update_vals['origin'] = data['origin']
+                
             if 'invoice_date' in data:
                 update_vals['invoice_date'] = data['invoice_date']
-            if 'journal_id' in data:
+                
+            if 'code_journal' in data:
                 journal = request.env['account.journal'].sudo().search([
-                ('id', '=', data['journal_id']),
-                ('type', '=', 'sale'),
-                ('active', '=', True)
-                ])
+                    ('code_journal', '=', data['code_journal']),
+                    ('type', '=', 'sale'),
+                ], limit=1)
                 if not journal:
                     return http.Response(
-                    json.dumps({'error': f"Journal ID {data['journal_id']} non trouvé ou n'est pas un journal de vente. Utilisez un journal de type 'vente(sale)' et actif."}),
-                    content_type='application/json',
-                    status=404
-                )
-                update_vals['journal_id'] = data['journal_id']
-            if 'domaine_id' in data:
-                update_vals['domaine_id'] = data['domaine_id']
-            if 'origin' in data:
-                update_vals['invoice_origin'] = data['origin']
+                        json.dumps({'error': f"Journal ID {data['code_journal']} non trouvé ou n'est pas un journal de vente. Utilisez un journal de type 'vente(sale)' et actif."}),
+                        content_type='application/json',
+                        status=404
+                    )
+                update_vals['journal_id'] = journal.id
+                
+            if 'code_domaine' in data:
+                domaine = request.env['domaine.business'].sudo().search([
+                    ('code', '=', data['code_domaine'])
+                ], limit=1)
+                if not domaine:
+                    return http.Response(
+                        json.dumps({'error': f'Code domaine d\'activité invalide: {data["code_domaine"]}'}),
+                        content_type='application/json',
+                        status=400
+                    )
+                update_vals['domaine_id'] = domaine.id
             
             # Mise à jour des lignes de facture si nécessaire
             if 'invoice_lines' in data:
                 # Supprimer les anciennes lignes
-                invoice.invoice_line_ids.unlink()
+                if invoice.invoice_line_ids:
+                    invoice.invoice_line_ids.unlink()
                 
                 # Ajouter les nouvelles lignes
                 new_lines = []
                 for line_data in data['invoice_lines']:
                     product = request.env['product.product'].sudo().search([
                         ('default_code', '=', line_data['ref_product'])
-                    ])
+                    ], limit=1)
                     
                     if not product:
                         return http.Response(
-                        json.dumps({'error': f"Produit avec la référence '{line_data['ref_product']}' non trouvé"}),
-                        content_type='application/json',
-                        status=404
-                )
+                            json.dumps({'error': f"Produit avec la référence '{line_data['ref_product']}' non trouvé"}),
+                            content_type='application/json',
+                            status=404
+                        )
                     
-                    if product:
-                        line_vals = (0, 0, {
-                            'product_id': product.id,
-                            'name': line_data.get('description', product.name),
-                            'quantity': line_data['product_uom_quantity'],
-                            'price_unit': line_data['price_unit']
-                        })
-                        new_lines.append(line_vals)
+                    line_vals = (0, 0, {
+                        'product_id': product.id,
+                        'name': line_data.get('description', product.name),
+                        'quantity': line_data['product_uom_quantity'],
+                        'price_unit': line_data['price_unit']
+                    })
+                    new_lines.append(line_vals)
                 
                 if new_lines:
                     update_vals['invoice_line_ids'] = new_lines
             
             # Mise à jour de la facture
-            invoice.write(update_vals)
+            if update_vals:
+                invoice.write(update_vals)
+            
+            # Valider la facture si elle était en brouillon
+            if invoice.state == 'draft':
+                try:
+                    invoice.action_post()
+                except Exception as e:
+                    _logger.warning(f"Impossible de valider la facture {invoice.name}: {str(e)}")
+                    # Continuer même si la validation échoue
             
             return http.Response(
                 json.dumps({
-                    'message': 'Facture mise à jour',
+                    'message': 'Facture mise à jour avec succès',
                     'invoice_id': invoice.id,
-                    'name': invoice.name
+                    'name': invoice.name,
+                    'state': invoice.state
                 }),
                 content_type='application/json',
                 status=200
             )
             
+        except json.JSONDecodeError:
+            return http.Response(
+                json.dumps({'error': 'Format JSON invalide'}),
+                content_type='application/json',
+                status=400
+            )
         except Exception as e:
             _logger.error(f"Erreur update_invoice: {str(e)}")
             return http.Response(
-                json.dumps({'error': 'Erreur interne'}),
+                json.dumps({'error': 'Erreur interne du serveur'}),
                 content_type='application/json',
                 status=500
             )
-
-    @http.route('/factures/<string:ref>', type='http', auth='none', methods=['DELETE'], csrf=False)
+    @http.route('/factures/<string:reference_facture>', type='http', auth='none', methods=['DELETE'], csrf=False)
     @require_session
-    def delete_invoice(self, ref, **kwargs):
+    def delete_invoice(self, reference_facture, **kwargs):
         """Suppression d'une facture non comptabilisée"""
         try:
             # Recherche de la facture par reférence
             invoice = request.env['account.move'].sudo().search([
-                ('ref', '=', ref),
+                ('reference_facture', '=', reference_facture),
                 ('move_type', '=', 'out_invoice'),
             ], limit=1)
             
@@ -1256,12 +1354,13 @@ class OdooAPIController(http.Controller):
                 result.append({
                     'id': payment.id,
                     'ref': payment.ref,
-                    'reference_interne': payment.name,
+                    'reference_paiement': payment.reference_paiement if payment.reference_paiement else "",
+                    'reference_facture': payment.reference_facture if payment.reference_facture else "",
                     'amount': payment.amount,
                     'date': payment.date.isoformat(),
                     'partner_name': payment.partner_id.name,
                     'journal_id': payment.journal_id.name,
-                    # 'state': payment.state,
+                    'payment_type': payment.payment_type,
                 })
             
             return http.Response(
@@ -1287,7 +1386,14 @@ class OdooAPIController(http.Controller):
             company = request.env['res.company'].sudo().search([], limit=1)
 
             
-            
+            required_company_fields = ['numero_rc', 'amount', 'date', 'code_journal', 'payment_type', 'ref', 'reference_facture', 'reference_paiement']
+            for field in required_company_fields:
+                if not data.get(field):
+                    return http.Response(
+                        json.dumps({'error': f'Champ obligatoire manquant: {field}'}),
+                        content_type='application/json',
+                        status=400
+                    )
             # Vérifier que 'numero_rc' est présent
             numero_rc = data.get('numero_rc')
             if not numero_rc:
@@ -1296,10 +1402,11 @@ class OdooAPIController(http.Controller):
                     content_type='application/json',
                     status=400
                 )
+                
             # Vérification client
             client = request.env['res.partner'].sudo().search([
-                ('numero_rc', '=', data['numero_rc'])
-            ])
+                    ('numero_rc', '=', data['numero_rc'])
+                ], limit=1)
             if not client:
                 return http.Response(
                     json.dumps({'error': 'Client non trouvé ou ne contient de Registre de commerce'}),
@@ -1313,6 +1420,15 @@ class OdooAPIController(http.Controller):
                     content_type='application/json',
                     status=404
                 )
+            reference_paiement = request.env['account.payment'].sudo().search([
+                    ('reference_paiement', '=', data['reference_paiement'])
+                ], limit=1)
+            if  reference_paiement:
+                return http.Response(
+                    json.dumps({'error': 'Reference Paiement déjà utilisé'}),
+                    content_type='application/json',
+                    status=404
+                )
                 
             _logger.info(f"client: {client.id}")
             
@@ -1321,11 +1437,13 @@ class OdooAPIController(http.Controller):
                 "partner_id": client.id,
                 'company_id':  company.id,
                 'amount': data['amount'],
+                'reference_paiement': data['reference_paiement'],
+                'reference_facture': data.get('reference_facture'),
                 'ref': data['ref'],
                 'date': data['date'],
                 'payment_type': data['payment_type'],
                 'partner_type': 'customer',
-                'journal_id': request.env['account.journal'].sudo().search([('code', '=', data['code_journal']).id if data.get('code_journal') else None]),
+                'journal_id': code_journal.id,
                 'payment_method_line_id': data['payment_method_line_id'],
             }
             
@@ -1334,11 +1452,28 @@ class OdooAPIController(http.Controller):
             
             
             return http.Response(
-                json.dumps({'message': 'Paiement enregistré', 'payment_id': payment.id}),
+                json.dumps({
+                    'message': 'Paiement enregistré',
+                    'paiement': {
+                        'id': payment.id,
+                        'ref': payment.ref,
+                        'reference_paiement': payment.reference_paiement,
+                        'reference_facture': payment.reference_facture,
+                        'date': payment.date.strftime('%Y-%m-%d') if payment.date else None,
+                        'amount': payment.amount,
+                        'payment_type': payment.payment_type,
+                        'partner_type': payment.partner_type,
+                        'partner_id': payment.partner_id.id,
+                        'partner_name': payment.partner_id.name,
+                        'journal_id': payment.journal_id.id,
+                        'journal_code': payment.journal_id.code,
+                        'company_id': payment.company_id.id,
+                        'state': payment.state,
+                    }
+                }),
                 content_type='application/json',
                 status=200
             )
-            # return {'message': 'Paiement enregistré', 'payment_id': payment.id}
             
         except Exception as e:
             _logger.error(f"Erreur create_payment: {str(e)}")
@@ -1348,14 +1483,14 @@ class OdooAPIController(http.Controller):
                 status=500
             )
     
-    @http.route('/paiements/<string:ref>', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/paiements/<string:reference_paiement>', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
-    def get_payment(self, ref, **kwargs):
+    def get_payment(self, reference_paiement, **kwargs):
         """Détail d'un paiement par référence"""
         try:
-            _logger.info(f"ref: {ref}")
+            _logger.info(f"reference_paiement: {reference_paiement}")
             payment = request.env['account.payment'].sudo().search([
-                ('ref', '=', ref)
+                ('reference_paiement', '=', reference_paiement)
             ])
             
             if not payment:
@@ -1368,6 +1503,8 @@ class OdooAPIController(http.Controller):
             result = {
                 'id': payment.id,
                 'ref': payment.ref,
+                'reference_paiement': payment.reference_paiement if payment.reference_paiement else "",
+                'reference_facture': payment.reference_facture if payment.reference_facture else "",
                 'amount': payment.amount,
                 'date': payment.date.isoformat(),
                 'partner_name': payment.partner_id.name,
@@ -1375,11 +1512,30 @@ class OdooAPIController(http.Controller):
                 'reference_interne': payment.name if payment.name else ""
             }
             
-            return  http.Response(
-                json.dumps({'message': result}),
-                content_type='application/json',
-                status=200
-            )
+            return http.Response(
+            json.dumps({
+                'message': 'Paiement enregistré',
+                'paiement': {
+                    'id': payment.id,
+                    'ref': payment.ref,
+                    'reference_paiement': payment.reference_paiement,
+                    'reference_facture': payment.reference_facture,
+                    'date': payment.date.strftime('%Y-%m-%d') if payment.date else None,
+                    'amount': payment.amount,
+                    'payment_type': payment.payment_type,
+                    'partner_type': payment.partner_type,
+                    'partner_id': payment.partner_id.id,
+                    'partner_name': payment.partner_id.name,
+                    'journal_id': payment.journal_id.id,
+                    'journal_code': payment.journal_id.code,
+                    'company_id': payment.company_id.id,
+                    'state': payment.state,
+                }
+            }),
+            content_type='application/json',
+            status=200
+        )
+
             
         except Exception as e:
             _logger.error(f"Erreur get_payment: {str(e)}")

@@ -1,0 +1,939 @@
+{
+	"info": {
+		"_postman_id": "d29943d4-6011-4797-b725-1d1123ff6bc6",
+		"name": "OCCS Project",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12442422"
+	},
+	"item": [
+		{
+			"name": "Login",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"login\": \"admin\",\n    \"password\": \"admin@@OCCS@@2025\",\n    \"database\": \"OCCS_1\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/auth/login",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Renouvellement de session",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"session_id\" : \"774fc014-5d5b-4d4b-8a5c-71de71444d79\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/auth/refresh",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"auth",
+						"refresh"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Déconnection",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"session_id\" : \"1c981762-4ffa-4063-91b0-7837dc3dc535\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/auth/logout",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"auth",
+						"logout"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Liste des clients B2B",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "0a93e8f6-f96a-42bc-bd43-ff095f4464da",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/clients?page=1",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"clients"
+					],
+					"query": [
+						{
+							"key": "session_id",
+							"value": "d4f0c8424d78b317e3a307e6f4284adca941f3b9",
+							"disabled": true
+						},
+						{
+							"key": "page",
+							"value": "1"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Liste des statuts légaux",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "4dcf5a88-25c7-4725-89db-797ffe1427fb",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/legal-status",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"legal-status"
+					],
+					"query": [
+						{
+							"key": "session_id",
+							"value": "d4f0c8424d78b317e3a307e6f4284adca941f3b9",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Liste des segmentations",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "0a93e8f6-f96a-42bc-bd43-ff095f4464da",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/segmentations",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"segmentations"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Liste des régimes d'imposition",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "55248712-7233-4cfb-bffe-ea479b2ce572",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/regime-imposition",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"regime-imposition"
+					],
+					"query": [
+						{
+							"key": "session_id",
+							"value": "d4f0c8424d78b317e3a307e6f4284adca941f3b9",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Création d’un client B2B avec représentant",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "0a93e8f6-f96a-42bc-bd43-ff095f4464da",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"company\": {\n    \"name\": \"Société Test101\",\n    \"email\": \"contact@example564.com\",\n    \"phone\": \"+2250700111122\",\n    \"mobile\": \"+2250100223344\",\n    \"website\": \"https://example.com\",\n    \"vat\": \"CI987654321\",\n    \"street\": \"Avenue des Technologies\",\n    \"city\": \"Abidjan\",\n    \"country\": \"Côte d'Ivoire\",\n    \"numero_rc\" : \"CI-ABJ-01-1994-B14-178944 DU 15-09\",\n    \"regime_imposition_code\": \"Test\",\n    \"segmentation_code\":\"My Test\",\n    \"legal_stauts_code\" : \"hello\"\n  },\n  \"representative\": {\n    \"name\": \"Abiba Diabaté\",\n    \"email\": \"aminata@example.com\",\n    \"phone\": \"+2250700998867\",\n    \"mobile\": \"+2250100332211\",\n    \"function\": \"Responsable réseau\",\n    \"title\": \"madame\",\n    \"poste\": \"Responsable  réseau\"\n  }\n}\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/clients",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"clients"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Récupération des produits avec pagination et filtres",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "55248712-7233-4cfb-bffe-ea479b2ce572",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/produits",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"produits"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Récupération du détail d'un produit spécifique",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "06d98382-8aa7-4e91-b11b-63a42f425294",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/produits/SIP_ PHONE1",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"produits",
+						"SIP_ PHONE1"
+					],
+					"query": [
+						{
+							"key": "",
+							"value": "",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Détail d'un client B2B",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "55248712-7233-4cfb-bffe-ea479b2ce572",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": ""
+				},
+				"url": {
+					"raw": "localhost:8098/clients/CI-ABJ-01-1994-B14-178944 DU 15-09",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"clients",
+						"CI-ABJ-01-1994-B14-178944 DU 15-09"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Mise à jour d’un client B2B",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "PUT",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "0a93e8f6-f96a-42bc-bd43-ff095f4464da",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"contact@example1.com\",\n    \"phone\": \"+225070011118941\",\n    \"mobile\": \"+2250564242031\",\n    \"website\": \"https://example3.com\",\n    \"numero_rc\": \"CI9876543210000009840\",\n    \"legal_stauts_code\": \"Mon code\",\n    \"segmentation_code\": \"Mon code 2\",\n    \"regime_imposition_code\": \"Mon code 1\"\n\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/clients/CI-ABJ-01-1994-B14-178944 DU 15-09",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"clients",
+						"CI-ABJ-01-1994-B14-178944 DU 15-09"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Suppression d’un client B2B",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "0a93e8f6-f96a-42bc-bd43-ff095f4464da",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/clients/CI9876543210000009840",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"clients",
+						"CI9876543210000009840"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Création d’un abonnement avec plusieurs lignes",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "198aa520-4b1e-410b-a4c2-33f197104e4d",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"numero_rc\": \"2021 B 26968\",\r\n  \"date_order\": \"2026-07-13\",\r\n  \"start_date\": \"2026-07-13\",\r\n  \"code_plan\" : \"Test\",\r\n  \"code_domaine\" :\"UCC\", \r\n  \"code_journal\": \"FAC\",\r\n  \"type_prestation\":\"ose\",\r\n  \"code_payement_term\":\"Testit\",\r\n  \"reference_abonnement\": \"TEST\",\r\n  \"reference_facture\" : \"reference_facture\",\r\n  \"lines\": [\r\n     {\r\n      \"ref_product\": \"Travaux_câblage\",\r\n      \"description\": \"Ordinateur portable Dell Inspiron 15\",\r\n      \"product_uom_quantity\": 3,\r\n      \"price_unit\": 560000\r\n    },\r\n    {\r\n      \"ref_product\": \"Travaux_câblage\",\r\n      \"description\": \"Ordinateur portable Dell Inspiron 15\",\r\n      \"product_uom_quantity\": 2,\r\n      \"price_unit\": 5600\r\n    }\r\n  ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/abonnements",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"abonnements"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Détail d’un abonnement",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "198aa520-4b1e-410b-a4c2-33f197104e4d",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/abonnements/TEST",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"abonnements",
+						"TEST"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Mise à jour d’un abonnement",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "PUT",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "80a7add3-cd2d-4370-b2c1-5fa3fd932c6e",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"code_plan\": \"Test\",\r\n  \"next_invoice_date\": \"2025-09-01\",\r\n  \"lines\": [\r\n    {\r\n      \"ref_product\": \"hjib5644\",\r\n      \"product_uom_quantity\": 2,\r\n      \"price_unit\": 50.00\r\n    }\r\n   \r\n    \r\n  ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/abonnements/TEST",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"abonnements",
+						"TEST"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Suppression d’un abonnement",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "55248712-7233-4cfb-bffe-ea479b2ce572",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"code_plan\": \"Test\",\r\n  \"next_invoice_date\": \"2025-09-01\",\r\n  \"lines\": [\r\n    {\r\n      \"ref_product\": \"hjib5644\",\r\n      \"product_uom_quantity\": 2,\r\n      \"price_unit\": 50.00\r\n    }\r\n   \r\n    \r\n  ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/abonnements/2354jhuhkh",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"abonnements",
+						"2354jhuhkh"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Liste des factures",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "06d98382-8aa7-4e91-b11b-63a42f425294",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": ""
+				},
+				"url": {
+					"raw": "localhost:8098/factures",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"factures"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Création d'une facture client",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "371a8ae5-bb32-4d32-be2e-fc39fd579f96",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"numero_rc\": \"CI9876543210000000000\",\n  \"invoice_date\": \"2025-07-13\",\n  \"code_domaine\" : \"UCC\" , \n  \"code_journal\": \"FAC\",\n  \"origin\": \"Commande client #SO001\",\n  \"reference_facture\" : \"reference_facture\",\n  \"invoice_lines\": [\n    {\n      \"ref_product\": \"Travaux_câblage\",\n      \"description\": \"Ordinateur portable Dell Inspiron 15\",\n      \"product_uom_quantity\": 3,\n      \"price_unit\": 560000\n    }\n  ]\n}"
+				},
+				"url": {
+					"raw": "localhost:8098/factures",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"factures"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Récupération des détails d'une facture par référence",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "b7bd069d-7534-48b2-9ded-0493a646227c",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/factures/reference_facture",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"factures",
+						"reference_facture"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Suppression d'une facture non comptabilisée",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "d70b30f0-9772-4e7e-926e-1508ae440d61",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/factures/MEME",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"factures",
+						"MEME"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Mise à jour d'une facture non comptabilisée",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "9fd5b77e-8d33-4a19-96ba-34ad87031b88",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"invoice_date\": \"2025-01-15\",\n    \"journal_id\":\"FAC\",\n    \"invoice_lines\": [\n    {\n      \"ref_product\": \"hjib5644\",\n      \"description\": \"Produit mis à jour - Description personnalisée\",\n      \"product_uom_quantity\": 2,\n      \"price_unit\": 15000.00\n    }\n    ]\n}"
+				},
+				"url": {
+					"raw": "localhost:8098/factures/reference_facture",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"factures",
+						"reference_facture"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Liste des paiements clients",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "83a5319c-34d8-4a8b-a54c-538be1eb71e1",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/paiements",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"paiements"
+					],
+					"query": [
+						{
+							"key": "session_id",
+							"value": "06d98382-8aa7-4e91-b11b-63a42f425294",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Création de Paiement client",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "c9a0c4b4-7278-4d0e-a084-66f49419c02b",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"numero_rc\": \"CI-ABJ-03-2015-B30-04609 DU 29-08-2022\",\n    \"amount\": 20002500,\n    \"date\": \"2025-07-11\",\n    \"payment_type\": \"outbound\",\n    \"partner_type\": \"customer\",\n    \"reference_paiement\": \"Test\", \n    \"reference_facture\": \"Test22\", \n    \"code_journal\": \"BACI\",\n    \"payment_method_line_id\": 1,\n    \"ref\": \"test 23\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8098/paiements",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"paiements"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Détail d'un paiement par référence",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "c9a0c4b4-7278-4d0e-a084-66f49419c02b",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/paiements/My test",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"paiements",
+						"My test"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Récupération de la liste des Journaux (journaux de type banque ou autres)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "f4801864-a035-46d3-a1d8-7d112889ecbf",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/journaux/banques",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"journaux",
+						"banques"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Récupération de la liste des titres de partenaires",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "1457b3f3-530b-414a-bcdc-2cc2d2852a31",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/partner/titres",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"partner",
+						"titres"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Récupération des produits avec pagination et filtres",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "1457b3f3-530b-414a-bcdc-2cc2d2852a31",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/partner/titres",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"partner",
+						"titres"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Récupération du détail d'un produit spécifique",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "session_id",
+						"value": "1457b3f3-530b-414a-bcdc-2cc2d2852a31",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:8098/partner/titres",
+					"host": [
+						"localhost"
+					],
+					"port": "8098",
+					"path": [
+						"partner",
+						"titres"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
