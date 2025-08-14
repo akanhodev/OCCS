@@ -98,7 +98,7 @@ class OdooAPIController(http.Controller):
     
     # ==================== AUTHENTIFICATION ====================
     
-    @http.route('/auth/login', type='json', auth='none', methods=['POST'], csrf=False)
+    @http.route('/api/auth/login', type='json', auth='none', methods=['POST'], csrf=False)
     def login(self, **kwargs):
         """Authentification utilisateur"""
         try:
@@ -129,7 +129,7 @@ class OdooAPIController(http.Controller):
             _logger.error(f"Erreur login: {str(e)}")
             return {'error': 'Erreur interne'}, 500
     
-    @http.route('/auth/refresh', type='json', auth='none', methods=['POST'], csrf=False)
+    @http.route('/api/auth/refresh', type='json', auth='none', methods=['POST'], csrf=False)
     def refresh_session(self, **kwargs):
         """Renouvellement de session"""
         try:
@@ -153,7 +153,7 @@ class OdooAPIController(http.Controller):
             _logger.error(f"Erreur refresh: {str(e)}")
             return {'error': 'Erreur interne'}, 500
     
-    @http.route('/auth/logout', type='json', auth='none', methods=['POST'], csrf=False)
+    @http.route('/api/auth/logout', type='json', auth='none', methods=['POST'], csrf=False)
     def logout(self, **kwargs):
         """Déconnexion"""
         try:
@@ -173,7 +173,7 @@ class OdooAPIController(http.Controller):
     
     # ==================== CLIENTS ====================
     
-    @http.route('/clients', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/clients', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_clients(self, **kwargs):
         """Liste des clients B2B avec pagination"""
@@ -277,7 +277,7 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
-    @http.route('/clients', type='http', auth='none', methods=['POST'], csrf=False)
+    @http.route('/api/clients', type='http', auth='none', methods=['POST'], csrf=False)
     @require_session
     def create_client(self, **kwargs):
         """Création d'un client B2B avec représentant"""
@@ -396,7 +396,7 @@ class OdooAPIController(http.Controller):
                 content_type='application/json'
             )
     
-    @http.route('/clients/<string:numero_rc>', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/clients/<string:numero_rc>', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_client(self, numero_rc, **kwargs):
         """Détail d'un client B2B"""
@@ -459,7 +459,7 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
-    @http.route('/clients/<string:numero_rc>', type='http', auth='none', methods=['PUT'], csrf=False)
+    @http.route('/api/clients/<string:numero_rc>', type='http', auth='none', methods=['PUT'], csrf=False)
     @require_session
     def update_client(self, numero_rc, **kwargs):
         """Mise à jour d'un client B2B"""
@@ -575,7 +575,7 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
-    @http.route('/clients/<string:numero_rc>', type='http', auth='none', methods=['DELETE'], csrf=False)
+    @http.route('/api/clients/<string:numero_rc>', type='http', auth='none', methods=['DELETE'], csrf=False)
     @require_session
     def delete_client(self, numero_rc, **kwargs):
         """Suppression d’un client B2B"""
@@ -622,7 +622,7 @@ class OdooAPIController(http.Controller):
 
     # ==================== ABONNEMENTS ====================
     
-    @http.route('/abonnements', type='http', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/abonnements', type='http', auth='public', methods=['POST'], csrf=False)
     @require_session
     def create_subscription(self, **kwargs):
         """Création d'un abonnement avec plusieurs lignes"""
@@ -762,7 +762,7 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
-    @http.route('/abonnements/<string:reference_abonnement>', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/abonnements/<string:reference_abonnement>', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_subscription(self, reference_abonnement, **kwargs):
         try:
@@ -809,7 +809,7 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
-    @http.route('/abonnements/<string:reference_abonnement>', type='http', auth='public', methods=['PUT'], csrf=False)
+    @http.route('/api/abonnements/<string:reference_abonnement>', type='http', auth='public', methods=['PUT'], csrf=False)
     @require_session
     def update_subscription(self, reference_abonnement, **kwargs):
         try:
@@ -881,7 +881,7 @@ class OdooAPIController(http.Controller):
             )
        
        
-    @http.route('/abonnements/<string:reference_abonnement>', type='http', auth='public', methods=['DELETE'], csrf=False)
+    @http.route('/api/abonnements/<string:reference_abonnement>', type='http', auth='public', methods=['DELETE'], csrf=False)
     @require_session
     def delete_subscription(self, reference_abonnement, **kwargs):
         try:
@@ -923,7 +923,7 @@ class OdooAPIController(http.Controller):
 
     
        # ==================== FACTURES ====================
-    @http.route('/factures', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/factures', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_invoices(self, **kwargs):
         """Liste des factures client"""
@@ -963,7 +963,7 @@ class OdooAPIController(http.Controller):
                 status=500
             )
     
-    @http.route('/factures', type='http', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/factures', type='http', auth='public', methods=['POST'], csrf=False)
     @require_session
     def create_invoice(self, **kwargs):
         """Création d'une facture client"""
@@ -1094,7 +1094,7 @@ class OdooAPIController(http.Controller):
             )
     
     
-    @http.route('/factures/<string:reference_facture>', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/factures/<string:reference_facture>', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_invoice(self, reference_facture, **kwargs):
         """Récupération des détails d'une facture par référence"""
@@ -1165,7 +1165,7 @@ class OdooAPIController(http.Controller):
                 status=500
             )
             
-    @http.route('/factures/<string:reference_facture>', type='http', auth='user', methods=['PUT'], csrf=False)
+    @http.route('/api/factures/<string:reference_facture>', type='http', auth='user', methods=['PUT'], csrf=False)
     @require_session
     def update_invoice(self, reference_facture, **kwargs):
         """Mise à jour d'une facture comptabilisée"""
@@ -1305,7 +1305,7 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
-    @http.route('/factures/<string:reference_facture>', type='http', auth='none', methods=['DELETE'], csrf=False)
+    @http.route('/api/factures/<string:reference_facture>', type='http', auth='none', methods=['DELETE'], csrf=False)
     @require_session
     def delete_invoice(self, reference_facture, **kwargs):
         """Suppression d'une facture non comptabilisée"""
@@ -1342,7 +1342,7 @@ class OdooAPIController(http.Controller):
                 status=500
             )
     # ==================== PAIEMENTS ====================
-    @http.route('/paiements', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/paiements', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_payments(self, **kwargs):
         """Liste des paiements client"""
@@ -1376,7 +1376,7 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
-    @http.route('/paiements', type='http', auth='none', methods=['POST'], csrf=False)
+    @http.route('/api/paiements', type='http', auth='none', methods=['POST'], csrf=False)
     @require_session
     def create_payment(self, **kwargs):
         """Enregistrement d'un paiement client"""
@@ -1483,7 +1483,7 @@ class OdooAPIController(http.Controller):
                 status=500
             )
     
-    @http.route('/paiements/<string:reference_paiement>', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/paiements/<string:reference_paiement>', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_payment(self, reference_paiement, **kwargs):
         """Détail d'un paiement par référence"""
@@ -1545,7 +1545,7 @@ class OdooAPIController(http.Controller):
                 status=500
             )
             
-    @http.route('/produits', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/produits', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_products(self, **kwargs):
         """Récupération des produits avec pagination et filtres"""
@@ -1676,7 +1676,7 @@ class OdooAPIController(http.Controller):
                 status=500
             )
     
-    @http.route('/journaux/banques', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/journaux/banques', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_banks(self, **kwargs):
         try:
@@ -1719,7 +1719,7 @@ class OdooAPIController(http.Controller):
                 status=500
             )
             
-    @http.route('/partner/titres', type='http', auth='public', methods=['GET'], csrf=False)
+    @http.route('/api/partner/titres', type='http', auth='public', methods=['GET'], csrf=False)
     @require_session
     def get_partner_titles(self, **kwargs):
         """Récupération de la liste des titres de partenaires"""
@@ -1753,7 +1753,7 @@ class OdooAPIController(http.Controller):
                 status=500
             )
             
-    @http.route('/legal-status', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/legal-status', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_legal_status(self, **kwargs):
         """Liste des statuts légaux"""
@@ -1803,7 +1803,7 @@ class OdooAPIController(http.Controller):
                 status=500
             )
 
-    @http.route('/segmentations', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/segmentations', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_segmentations(self, **kwargs):
         """Liste des segmentations"""
@@ -1853,7 +1853,7 @@ class OdooAPIController(http.Controller):
                 status=500
             )
 
-    @http.route('/regime-imposition', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/regime-imposition', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_regime_imposition(self, **kwargs):
         """Liste des régimes d'imposition"""
