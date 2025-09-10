@@ -1387,7 +1387,7 @@ class OdooAPIController(http.Controller):
             company = request.env['res.company'].sudo().search([], limit=1)
 
             
-            required_company_fields = ['numero_rc', 'amount', 'date', 'code_journal', 'payment_type', 'ref', 'reference_facture', 'reference_paiement']
+            required_company_fields = ['numero_rc', 'amount', 'date', 'code_journal', 'payment_type', 'ref', 'reference_paiement']
             for field in required_company_fields:
                 if not data.get(field):
                     return http.Response(
@@ -1439,13 +1439,11 @@ class OdooAPIController(http.Controller):
                 'company_id':  company.id,
                 'amount': data['amount'],
                 'reference_paiement': data['reference_paiement'],
-                'reference_facture': data.get('reference_facture'),
                 'ref': data['ref'],
                 'date': data['date'],
                 'payment_type': data['payment_type'],
-                'partner_type': 'customer',
                 'journal_id': code_journal.id,
-                'payment_method_line_id': data['payment_method_line_id'],
+                'payment_method_line_id': code_journal.outbound_payment_method_line_ids[:1].id
             }
             
             payment = request.env['account.payment'].sudo().create(payment_vals)
@@ -1459,7 +1457,6 @@ class OdooAPIController(http.Controller):
                         'id': payment.id,
                         'ref': payment.ref,
                         'reference_paiement': payment.reference_paiement,
-                        'reference_facture': payment.reference_facture,
                         'date': payment.date.strftime('%Y-%m-%d') if payment.date else None,
                         'amount': payment.amount,
                         'payment_type': payment.payment_type,
