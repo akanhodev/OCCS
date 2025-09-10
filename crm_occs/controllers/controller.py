@@ -100,6 +100,7 @@ class OdooAPIController(http.Controller):
     
     @http.route('/api/auth/login', type='json', auth='none', methods=['POST'], csrf=False)
     def login(self, **kwargs):
+        _logger.info("Login endpoint called!")
         """Authentification utilisateur"""
         try:
             data = json.loads(request.httprequest.data)
