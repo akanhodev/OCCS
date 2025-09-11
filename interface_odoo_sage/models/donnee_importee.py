@@ -248,38 +248,6 @@ class DonneeImportee(models.Model):
 
     operation = fields.Char("Opération")
     centre_cout = fields.Char("Centre de coût")
-    account_code = fields.Char("compte comptable")
     libelle = fields.Char("Libellé")
     sens = fields.Char("Sens")
     montant = fields.Float("Montant")
-    lot_id = fields.Many2one(
-        'lot.import',
-        string='Lot d\'import',
-        required=False,
-        ondelete='cascade'
-    )
-    journal_id = fields.Many2one("account.journal", "Journal", related='lot_id.journal_id')
-    date = fields.Date("Date")
-    date_creation = fields.Datetime(
-        string='Date de création',
-        default=fields.Datetime.now,
-        readonly=True
-    )
-    state = fields.Selection(
-        related='lot_id.state',
-        string='État',
-        store=True
-    )
-
-
-class DonneeImporteeDetail(models.Model):
-    _name = "donnee.importee.detail"
-    _description = "Donnée détails"
-
-    name = fields.Char("Opération")
-    account_code = fields.Char("compte comptable")
-    libelle = fields.Char("Libellé")
-    amount_total = fields.Float("Montant Total")
-    amount_cumul_lines = fields.Float("Montant lignes cumul")
-    lot_id = fields.Many2one("lot.import")
-    number_lines = fields.Integer("Nombre de lignes")

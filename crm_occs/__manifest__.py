@@ -22,7 +22,7 @@
         'crm',
         'sale_margin',
         'crm_checklist',
-        'workflow_engine'
+        'workflow_engine',
     ],
     'data': [
         "security/ir_group.xml",

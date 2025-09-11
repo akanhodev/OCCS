@@ -22,20 +22,25 @@ class HelpdeskTicket(models.Model):
         string='Sous-motif',
         tracking=True, domain="[('parent_id', '=', reason_id)]",
     )
+
     escalation_team_id = fields.Many2one(
         'helpdesk.team',
         string='Équipe d\'escalade',
         tracking=True,
     )
+
     escalation_count = fields.Integer(
+        compute='_compute_escalation_count',
         string='Nombre d\'escalades',
     )
+
     saler_user_id = fields.Many2one(
         'res.users',
         string='Commercial(e)',
         tracking=True,
         default=lambda self: self.env.user.id,
     )
+
     plaignant = fields.Char(
         string='Nom et prenoms du plaignant',
     )
