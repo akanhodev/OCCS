@@ -11,9 +11,19 @@
                 <xpath expr="//field[@name='invoice_vendor_bill_id']" position="after">
                     <field name="type_impression" />
                 </xpath>
+                <xpath expr="//field[@name='partner_id']" position="attributes">
+                    <attribute name="domain">[('company_id', 'in', (False, company_id)), ('state', '=', 'done')]</attribute>
+                </xpath>
+                <xpath expr="//field[@name='line_ids']/tree/field[@name='partner_id']" position="attributes">
+                    <attribute name="domain">[('company_id', 'in', (False, company_id)), ('state', '=', 'done')]</attribute>
+                </xpath>
                 <notebook position="before">
                     <field name="objet" />
                 </notebook>
+                <xpath expr="//field[@name='invoice_date']" position="after">
+                    <field name="origin" placeholder="Origine"/>
+                    <field name="reference_facture" placeholder="Référence Facture"/>
+                </xpath>
             </field>
         </record>
     </data>

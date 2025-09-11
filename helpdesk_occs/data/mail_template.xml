@@ -50,5 +50,28 @@
             </field>
         </record>
 
+        <record id="email_template_ticket_assigned" model="mail.template">
+            <field name="name">Helpdesk: Notification d'assignation de ticket</field>
+            <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+            <field name="subject">Ticket #${object.name} - Assigné</field>
+            <field name="email_from">${object.company_id.email | safe}</field>
+            <field name="email_to">${object.partner_id.email | safe}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p>Bonjour ${object.partner_id.name},</p>
+                    <p>Votre ticket de support #${object.name} a été clôturé.</p>
+                    <p><strong>Sujet:</strong> ${object.name}</p>
+                    <p><strong>Description:</strong> ${object.description}</p>
+                    <p><strong>Résolution:</strong> ${object.resolution_details}</p>
+                    <br/>
+                    <p>Nous vous remercions de votre confiance.</p>
+                    <p>Cordialement,</p>
+                    <p>${object.company_id.name}</p>
+                </div>
+            </field>
+            <field name="lang">${object.partner_id.lang}</field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
     </data>
 </odoo>

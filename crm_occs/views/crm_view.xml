@@ -42,6 +42,9 @@
             <field eval="1" name="priority"/>
             <field name="arch" type="xml">
                 <data>
+                    <xpath expr="//field[@name='partner_id']" position="attributes">
+                        <attribute name="domain">[('company_id', 'in', (False, company_id)), ('state', '=', 'done')]</attribute>
+                    </xpath>
                     <xpath expr="//sheet/group" position="inside">
                         <group string="Informations OCCS" name="occs_custom">
                             <field name="deposit_required" />

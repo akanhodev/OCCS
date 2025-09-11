@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="directeur" model="hr.contract.category">
+            <field name="name">Directeur</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="manager_senior" model="hr.contract.category">
+            <field name="name">Manager senior/ Manager</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="cadres" model="hr.contract.category">
+            <field name="name">Cadres</field>
+            <field name="sequence">3</field>
+        </record>
+        <record id="maitrises" model="hr.contract.category">
+            <field name="name">Maîtrises</field>
+            <field name="sequence">4</field>
+        </record>
+        <record id="employes" model="hr.contract.category">
+            <field name="name">Employés</field>
+            <field name="sequence">5</field>
+        </record>
+        <record id="ouvriers" model="hr.contract.category">
+            <field name="name">Ouvriers</field>
+            <field name="sequence">6</field>
+        </record>
+
+        <!--indemnity.indemnity-->
+        <record id="hotels_petit_hebergement" model="indemnity.indemnity">
+            <field name="name">Frais d'hébergement</field>
+            <field name="type_indemnity">hebergement</field>
+        </record>
+        <record id="forfait_repas" model="indemnity.indemnity">
+            <field name="name">Frais de repas</field>
+            <field name="type_indemnity">repas</field>
+        </record>
+        <record id="forfait_transport" model="indemnity.indemnity">
+            <field name="name">Frais de transport</field>
+            <field name="type_indemnity">transport</field>
+        </record>
+
+        <!--Directeur-->
+        <record id="category_indemnity_directeur" model="category.indemnity">
+            <field name="emploi_category_id" ref="note_frais_occs.directeur"/>
+        </record>
+            <record id="category_indemnity_directeur1" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.hotels_petit_hebergement"/>
+                <field name="amount">0</field>
+                <field name="type_indemnity">hebergement</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_directeur"/>
+            </record>
+            <record id="category_indemnity_directeur2" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_repas"/>
+                <field name="amount">0</field>
+                <field name="type_indemnity">repas</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_directeur"/>
+            </record>
+            <record id="category_indemnity_directeur3" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_transport"/>
+                <field name="amount">0</field>
+                <field name="type_indemnity">transport</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_directeur"/>
+            </record>
+
+        <!--Manager senior/ Manager-->
+        <record id="category_indemnity_manager_senior" model="category.indemnity">
+            <field name="emploi_category_id" ref="note_frais_occs.manager_senior"/>
+        </record>
+            <record id="category_indemnity_manager_senior1" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.hotels_petit_hebergement"/>
+                <field name="amount">50000</field>
+                <field name="type_indemnity">hebergement</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_manager_senior"/>
+            </record>
+            <record id="category_indemnity__manager_senior2" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_repas"/>
+                <field name="amount">10000</field>
+                <field name="type_indemnity">repas</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_manager_senior"/>
+            </record>
+            <record id="category_indemnity_manager_senior3" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_transport"/>
+                <field name="amount">0</field>
+                <field name="type_indemnity">transport</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_manager_senior"/>
+            </record>
+
+        <!--Cadres-->
+        <record id="category_indemnity_cadres" model="category.indemnity">
+            <field name="emploi_category_id" ref="note_frais_occs.cadres"/>
+        </record>
+            <record id="category_indemnity_cadres1" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.hotels_petit_hebergement"/>
+                <field name="amount">40000</field>
+                <field name="type_indemnity">hebergement</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_cadres"/>
+            </record>
+            <record id="category_indemnity_cadres2" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_repas"/>
+                <field name="amount">10000</field>
+                <field name="type_indemnity">repas</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_cadres"/>
+            </record>
+            <record id="category_indemnity_cadres3" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_transport"/>
+                <field name="amount">0</field>
+                <field name="type_indemnity">transport</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_cadres"/>
+            </record>
+
+        <!--Maîtrises-->
+        <record id="category_indemnity_maitrises" model="category.indemnity">
+             <field name="emploi_category_id" ref="note_frais_occs.maitrises"/>
+        </record>
+            <record id="category_indemnity_maitrises1" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.hotels_petit_hebergement"/>
+                <field name="amount">25000</field>
+                <field name="type_indemnity">hebergement</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_maitrises"/>
+            </record>
+            <record id="category_indemnity_maitrises2" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_repas"/>
+                <field name="amount">10000</field>
+                <field name="type_indemnity">repas</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_maitrises"/>
+            </record>
+            <record id="category_indemnity_maitrises3" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_transport"/>
+                <field name="amount">0</field>
+                <field name="type_indemnity">transport</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_maitrises"/>
+            </record>
+
+        <!--Employés-->
+        <record id="category_indemnity_employes" model="category.indemnity">
+            <field name="emploi_category_id" ref="note_frais_occs.employes"/>
+        </record>
+            <record id="category_indemnity_employes1" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.hotels_petit_hebergement"/>
+                <field name="amount">25000</field>
+                <field name="type_indemnity">hebergement</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_employes"/>
+            </record>
+            <record id="category_indemnity_employes2" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_repas"/>
+                <field name="amount">10000</field>
+                <field name="type_indemnity">repas</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_employes"/>
+            </record>
+            <record id="category_indemnity_employes3" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_transport"/>
+                <field name="amount">0</field>
+                <field name="type_indemnity">transport</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_employes"/>
+            </record>
+
+        <!--Ouvriers-->
+        <record id="category_indemnity_ouvriers" model="category.indemnity">
+            <field name="emploi_category_id" ref="note_frais_occs.ouvriers"/>
+        </record>
+            <record id="category_indemnity_ouvriers1" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.hotels_petit_hebergement"/>
+                <field name="amount">25000</field>
+                <field name="type_indemnity">hebergement</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_ouvriers"/>
+            </record>
+            <record id="category_indemnity_ouvriers2" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_repas"/>
+                <field name="amount">5000</field>
+                <field name="type_indemnity">repas</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_ouvriers"/>
+            </record>
+            <record id="category_indemnity_ouvriers3" model="category.indemnity.line">
+                <field name="indemnity_id" ref="note_frais_occs.forfait_transport"/>
+                <field name="amount">0</field>
+                <field name="type_indemnity">transport</field>
+                <field name="category_indemnity_id" ref="note_frais_occs.category_indemnity_ouvriers"/>
+            </record>
+    </data>
+</odoo>

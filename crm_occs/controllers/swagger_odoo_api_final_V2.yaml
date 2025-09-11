@@ -1,0 +1,569 @@
+openapi: 3.0.1
+info:
+  title: API REST Odoo V17 – Complet & Sécurisé
+  version: "3.0.0"
+  description: >
+    API RESTful complète pour gérer les sessions, clients, abonnements (multi-lignes), factures et paiements dans Odoo V17.
+    Toutes les routes nécessitent un session_id actif transmis dans les en-têtes.
+
+servers:
+  - url: http://erp-occs.ocitnetad.ci/api
+    description: Instance Odoo sécurisée
+
+paths:
+  /auth/login:
+    post:
+      summary: Connexion utilisateur
+      tags: [Authentification]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login, password, database]
+              properties:
+                login: { type: string }
+                password: { type: string }
+                database: { type: string }
+      responses:
+        "200":
+          description: Connexion réussie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id: { type: string }
+                  uid: { type: integer }
+                  expiration: { type: string, format: date-time }
+        "401": { description: Identifiants invalides }
+
+  /auth/refresh:
+    post:
+      summary: Renouvellement de session
+      tags: [Authentification]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_id]
+              properties:
+                session_id: { type: string }
+      responses:
+        "200":
+          description: Session renouvelée
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id: { type: string }
+                  expiration: { type: string, format: date-time }
+        "401": { description: Session invalide }
+
+  /auth/logout:
+    post:
+      summary: Déconnexion
+      tags: [Authentification]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_id]
+              properties:
+                session_id: { type: string }
+      responses:
+        "200": { description: Session fermée }
+        "401": { description: Session invalide }
+
+  /clients:
+    get:
+      summary: Liste des clients B2B
+      tags: [Clients]
+      security: [{ SessionAuth: [] }]
+      responses:
+        "200": { description: Liste des clients }
+        "401": { description: Session invalide }
+
+    post:
+      summary: Création d’un client B2B avec représentant
+      tags: [Clients]
+      security: [{ SessionAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                company:
+                  type: object
+                  required:
+                    [
+                      name,
+                      email,
+                      phone,
+                      vat,
+                      numero_rc,
+                      legal_stauts_code,
+                      segmentation_code,
+                      regime_imposition_code,
+                    ]
+                  properties:
+                    name: { type: string }
+                    email: { type: string }
+                    phone: { type: string }
+                    mobile: { type: string }
+                    website: { type: integer }
+                    vat: { type: string, description: compte contribuable }
+                    numero_rc:
+                      { type: string, description: Registre de commerce }
+                    street: { type: string }
+                    city: { type: string }
+                    country: { type: string }
+                    legal_stauts_code:
+                      { type: integer, enum: [], model_odoo: "legal.status" }
+                    segmentation_code:
+                      {
+                        type: integer,
+                        enum: [],
+                        model_odoo: "res.segmentation",
+                      }
+                    regime_imposition_code:
+                      {
+                        type: integer,
+                        enum: [],
+                        model_odoo: "res.regime.imposition",
+                      }
+                representative:
+                  type: object
+                  required: [name, id_number, email, poste, title]
+                  properties:
+                    name: { type: string }
+                    id_number: { type: string }
+                    email: { type: string }
+                    phone: { type: string }
+                    mobile: { type: string }
+                    function: { type: string }
+                    title: { type: string }
+      responses:
+        "201": { description: Client créé }
+        "400": { description: Erreur données }
+        "401": { description: Session invalide }
+        "409": { description: Conflit client }
+
+  /clients/{numero_rc}:
+    get:
+      summary: Détail d’un client B2B
+      tags: [Clients]
+      security: [{ SessionAuth: [] }]
+      parameters:
+        - in: path
+          name: numero_rc
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Détail client }
+        "401": { description: Session invalide }
+        "404": { description: Client non trouvé }
+
+    put:
+      summary: Mise à jour d’un client B2B
+      tags: [Clients]
+      security: [{ SessionAuth: [] }]
+      parameters:
+        - in: path
+          name: numero_rc
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                phone: { type: string }
+                website: { type: string }
+                mobile: { type: string }
+                numero_rc: { type: string, description: Registre de commerce }
+                legal_stauts_code: { type: integer, enum: [] }
+                segmentation_code: { type: integer, enum: [] }
+                regime_imposition_code: { type: integer, enum: [] }
+      responses:
+        "200": { description: Client mis à jour }
+        "400": { description: Données invalides }
+        "401": { description: Session invalide }
+        "404": { description: Client non trouvé }
+
+    delete:
+      summary: Suppression d’un client B2B
+      tags: [Clients]
+      security: [{ SessionAuth: [] }]
+      parameters:
+        - in: path
+          name: numero_rc
+          required: true
+          schema: { type: string }
+      responses:
+        "204": { description: Client supprimé }
+        "401": { description: Session invalide }
+        "404": { description: Client non trouvé }
+
+  /abonnements:
+    post:
+      summary: Création d’un abonnement avec plusieurs lignes
+      tags: [Abonnements]
+      security: [{ SessionAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                [
+                  numero_rc,
+                  date_order,
+                  start_date,
+                  code_plan,
+                  recurring_next_date,
+                  type_prestation,
+                  code_domaine,
+                  code_payement_term,
+                  code_journal,
+                  currency_id,
+                  reference_abonnement,
+                  lines,
+                ]
+              properties:
+                numero_rc: { type: string, description: Registre de commerce }
+                reference_abonnement:
+                  {
+                    type: string,
+                    description: La référence d'origine de l'abonnement,
+                  }
+                date_order: { type: string, format: date }
+                code_plan:
+                  {
+                    type: string,
+                    description: Type de facturation (Mensuel,
+                    annuel,
+                    semestrielle),
+                  }
+                next_invoice_date: { type: string, format: date }
+                code_journal: { type: string }
+                code_domaine:
+                  { type: string, enum: ["UCC", "CS", "CLD", "CE", "AUT"] }
+                type_prestation: { type: string, enum: ["ose", "osm"] }
+                code_payement_term:
+                  {
+                    type: string,
+                    description: "Code de la condition de paiement",
+                  }
+                origin: { type: string, enum: ["C4A"] }
+                start_date: { type: string, format: date }
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    required: [ref_product, product_uom_quantity, price_unit]
+                    properties:
+                      ref_product: { type: string }
+                      product_uom_quantity: { type: number }
+                      price_unit: { type: number }
+      responses:
+        "201": { description: Abonnement créé }
+        "400": { description: Erreur données }
+        "401": { description: Session invalide }
+        "409": { description: Conflit d’abonnement }
+
+  /abonnements/{reference_abonnement}:
+    get:
+      summary: Détail d’un abonnement
+      tags: [Abonnements]
+      security: [{ SessionAuth: [] }]
+      parameters:
+        - name: reference_abonnement
+          in: path
+          required: true
+          schema:
+            {
+              type: string,
+              description: La référence de l'abonnement d'origine,
+            }
+      responses:
+        "200": { description: Détails de l’abonnement }
+        "401": { description: Session invalide }
+        "404": { description: Abonnement non trouvé }
+
+    put:
+      summary: Mise à jour d’un abonnement
+      tags: [Abonnements]
+      security: [{ SessionAuth: [] }]
+      parameters:
+        - name: reference_abonnement
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plan_id: { type: integer }
+                next_invoice_date: { type: string, format: date }
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      ref_product: { type: string }
+                      product_uom_quantity: { type: number }
+                      price_unit: { type: number }
+      responses:
+        "200": { description: Abonnement mis à jour }
+        "400": { description: Erreur de validation }
+        "401": { description: Session invalide }
+        "404": { description: Abonnement introuvable }
+
+    delete:
+      summary: Suppression d’un abonnement
+      tags: [Abonnements]
+      security: [{ SessionAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Abonnement supprimé }
+        "401": { description: Session invalide }
+        "404": { description: Abonnement introuvable }
+
+  /factures:
+    get:
+      summary: Liste des factures
+      tags: [Factures]
+      security: [{ SessionAuth: [] }]
+      responses:
+        "200": { description: Liste des factures }
+        "401": { description: Session invalide }
+
+    post:
+      summary: Création d’une facture client
+      tags: [Factures]
+      security: [{ SessionAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                [
+                  numero_rc,
+                  invoice_date,
+                  code_domaine,
+                  code_journal,
+                  origin,
+                  reference_facture,
+                  invoice_lines,
+                ]
+              properties:
+                numero_rc:
+                  {
+                    type: string,
+                    description: "Le numero de Registre de commerce",
+                  }
+                invoice_date: { type: string, format: date }
+                code_journal: { type: string, description: "Code du journal" }
+                origin: { type: string }
+                reference_facture:
+                  {
+                    type: string,
+                    description: La référence de la factu d'origine,
+                  }
+                code_domaine:
+                  { type: string, enum: ["UCC", "CS", "CLD", "CE", "AUT"] }
+                invoice_lines:
+                  type: array
+                  items:
+                    type: object
+                    required: [ref_product, product_uom_quantity, price_unit]
+                    properties:
+                      ref_product: { type: string }
+                      description: { type: string }
+                      product_uom_quantity: { type: number }
+                      price_unit: { type: number }
+      responses:
+        "201": { description: Facture créée }
+        "400": { description: Données invalides }
+        "401": { description: Session invalide }
+        "409": { description: Conflit de facture }
+
+  /factures/{reference_facture}:
+    get:
+      summary: Récupérer les détails d’une facture
+      tags: [Factures]
+      security: [{ SessionAuth: [] }]
+      parameters:
+        - in: path
+          name: reference_facture
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Détail de la facture }
+        "401": { description: Session invalide }
+        "404": { description: Facture non trouvée }
+
+    put:
+      summary: Mise à jour d’une facture
+      tags: [Factures]
+      security: [{ SessionAuth: [] }]
+      parameters:
+        - in: path
+          name: reference_facture
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                invoice_date: { type: string, format: date }
+                code_journal: { type: string }
+                code_domaine: { type: string }
+                origin: { type: string }
+                invoice_lines:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      ref_product: { type: string }
+                      description: { type: string }
+                      product_uom_quantity: { type: number }
+                      price_unit: { type: number }
+      responses:
+        "200": { description: Facture mise à jour }
+        "400": { description: Erreur données }
+        "401": { description: Session invalide }
+        "404": { description: Facture non trouvée }
+
+    delete:
+      summary: Suppression d’une facture
+      tags: [Factures]
+      security: [{ SessionAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Facture supprimée }
+        "401": { description: Session invalide }
+        "404": { description: Facture non trouvée }
+
+  /paiements:
+    get:
+      summary: Liste des paiements clients
+      tags: [Paiements]
+      security: [{ SessionAuth: [] }]
+      parameters:
+        - in: query
+          name: origin
+          schema:
+            type: string
+          description: Filtrer les paiements par origine
+      responses:
+        "200": { description: Liste des paiements }
+        "401": { description: Session invalide }
+
+    post:
+      summary: Paiement client
+      tags: [Paiements]
+      security: [{ SessionAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                [
+                  numero_rc,
+                  amount,
+                  date,
+                  code_journal,
+                  payment_type,
+                  ref,
+                  reference_facture,
+                  reference_paiement,
+                ]
+              properties:
+                numero_rc: { type: string }
+                amount: { type: number }
+                date: { type: string, format: date }
+                payment_type:
+                  {
+                    type: string,
+                    enum: ["outbound", "inbound"],
+                    description: "inbound: pour les paiements clients; outbound: pour les règlements fournisseurs",
+                  }
+                code_journal: { type: string }
+                ref: { type: string }
+                reference_facture: { type: string }
+                reference_paiement:
+                  {
+                    type: string,
+                    description: La référence d'origine du paiement,
+                  }
+      responses:
+        "201": { description: Paiement enregistré }
+        "400": { description: Données invalides }
+        "401": { description: Session invalide }
+        "409": { description: Paiement en double }
+
+  /paiements/{reference_paiement}:
+    get:
+      summary: Détail d’un paiement client par référence
+      tags: [Paiements]
+      security: [{ SessionAuth: [] }]
+      parameters:
+        - in: path
+          name: reference_paiement
+          required: true
+          schema:
+            {
+              type: string,
+              description: "La référence du paiement de la plateforme d'origine",
+            }
+        - in: query
+          name: origin
+          schema:
+            type: string
+          description: Filtrer par origine du paiement
+      responses:
+        "200": { description: Paiement trouvé }
+        "401": { description: Session invalide }
+        "404": { description: Paiement non trouvé }
+
+components:
+  securitySchemes:
+    SessionAuth:
+      type: apiKey
+      in: header
+      name: session_id
+
+security:
+  - SessionAuth: []

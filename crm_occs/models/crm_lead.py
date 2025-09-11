@@ -63,11 +63,35 @@ class CRMLead(models.Model):
     invoice_checking = fields.Boolean("Facturation OK", default=False)
     sale_bc_chacking = fields.Boolean("BC client OK", default=False)
     sale_line_ids = fields.One2many("crm.lead.sale_line", "lead_id", "Lines a facturer")
-    invoice_amount_total = fields.Monetary(compute='_get_invoiced', string="Somme des factures",
-                                        help="Montant HT confirmes", currency_field='company_currency')
     invoice_count = fields.Integer(string="Invoice Count", compute='_get_invoiced')
     invoice_ids = fields.Many2many(comodel_name='account.move', string="Invoices", compute='_get_invoiced',
         copy=False)
+    invoice_amount_total = fields.Float(
+        string="Montant facturé",
+        store=False,  # mets True si tu veux stocker, ajoute alors depends et recompute
+        #currency_field='company_currency_id',
+        help="Total des montants facturés liés à cette opportunité."
+    )
+
+    company_currency_id = fields.Many2one(
+        related='company_id.currency_id',
+        string="Devise société",
+        readonly=True
+    )
+
+    @api.model # ajuste les depends si store=True
+    def _compute_invoice_amount_total(self):
+        # Exemple: somme des factures client associées via le champ 'invoice_origin' ou un lien custom
+        AccountMove = self.env['account.move']
+        for lead in self:
+            # À adapter selon ton lien (ex: lead_id sur account.move, ou via sale.order)
+            moves = AccountMove.search([
+                ('move_type', 'in', ['out_invoice', 'out_refund']),
+                ('state', '=', 'posted'),
+                ('invoice_origin', 'ilike', lead.name),  # EXEMPLE simple
+            ], limit=0)
+            total = sum(m.amount_total_signed for m in moves)
+            lead.invoice_amount_total = total
 
     def converted_amount(self, amount, from_currency, to_currency, company, date):
         amount = from_currency._convert(
@@ -96,6 +120,7 @@ class CRMLead(models.Model):
             lead.total_expense_indirect = total_expense_indirect
             lead.total_margin = total_margin
 
+    @api.model
     @api.depends('order_ids')
     def _get_invoiced(self):
         # The invoice_ids are obtained thanks to the invoice lines of the SO
@@ -107,12 +132,9 @@ class CRMLead(models.Model):
             orders = lead.order_ids.filtered_domain(self._get_lead_sale_order_domain())
             invoices = orders.order_line.invoice_lines.move_id.filtered(
                 lambda r: r.move_type in ('out_invoice', 'out_refund'))
-            lead.invoice_amount_total = sum(
-                inv.currency_id._convert(
-                    inv.amount_untaxed, company_currency, inv.company_id, fields.Date.today()
-                )
-                for inv in invoices
-            )
+            invoice_amount_total = sum(inv.currency_id._convert( inv.amount_untaxed, company_currency,
+                             inv.company_id, fields.Date.today()) for inv in invoices) if invoices else 0.0
+            lead.invoice_amount_total = invoice_amount_total
             lead.invoice_ids = invoices
             lead.invoice_count = len(invoices)
 

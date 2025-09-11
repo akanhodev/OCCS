@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue form pour les lots d'import -->
+    <record id="view_lot_import_form" model="ir.ui.view">
+        <field name="name">lot.import.form</field>
+        <field name="model">lot.import</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="importer_fichier" string="Importer" type="object" class="btn-primary"/>
+                    <button name="action_valider" string="Valider" type="object"
+                            class="oe_highlight" invisible="state not in ['draft', 'en_cours']"/>
+                    <button name="action_annuler" string="Annuler" type="object"
+                            invisible="state not in ['annule']" />
+                    <button name="action_remettre_en_cours" 
+                            string="Remettre en cours" 
+                            type="object"
+                            invisible="state not in ['valide', 'annule']" />
+                    <button name="action_remettre_brouillon" 
+                            string="Remettre en brouillon" 
+                            type="object"
+                            invisible="state == 'draft'" />
+                    <button name="generer_pieces_comptables"
+                        string="Générer les écritures comptables"
+                        type="object"
+                        class="oe_highlight"
+                        invisible="state != 'valide' or not donnee_ids" />
+                    <button name="action_compute_subline"
+                        string="Les sous lignes"
+                        type="object"
+                        class="oe_highlight" />
+
+
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fichier" />
+                            <field name="date_import"/>
+                            <field name="nombre_lignes"/>
+                        </group>
+                        <group>
+                            <field name="journal_id" />
+                            <field name="pieces_ids" widget="many2many_tags"/>
+                            <field name="user_id"/>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Données importées">
+                            <field name="donnee_ids">
+                                <tree>
+                                    <field name="operation"/>
+                                    <field name="centre_cout"/>
+                                    <field name="account_code" />
+                                    <field name="journal_id"/>
+                                    <field name="libelle"/>
+                                    <field name="sens"/>
+                                    <field name="date" />
+                                    <field name="montant"/>
+                                    <field name="date_creation"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vue tree pour les lots d'import -->
+    <record id="view_lot_import_tree" model="ir.ui.view">
+        <field name="name">lot.import.tree</field>
+        <field name="model">lot.import</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="date_import"/>
+                <field name="user_id"/>
+                <field name="nombre_lignes"/>
+                <field name="state" decoration-success="state == 'valide'" 
+                                  decoration-info="state == 'en_cours'"
+                                  decoration-danger="state == 'annule'"
+                                  widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action pour les lots d'import -->
+    <record id="action_lot_import" model="ir.actions.act_window">
+        <field name="name">Lots d'import</field>
+        <field name="res_model">lot.import</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Menu item -->
+    <menuitem id="menu_lot_import"
+              name="Lots d'import"
+              action="action_lot_import"
+              parent="menu_donnees_import"
+              sequence="1"/>
+</odoo>

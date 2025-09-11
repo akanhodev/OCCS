@@ -30,6 +30,7 @@
         "data/partner_sequence.xml",
         "views/company_view.xml",
         "views/res_users_views.xml",
+        "views/account_payment.xml",
         "wizards/sale_order_reject_wizard_view.xml",
         "wizards/res_partner_reject_wizard_view.xml",
         "views/account_move_views.xml",

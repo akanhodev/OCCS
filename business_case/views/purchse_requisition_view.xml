@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="purchase_requisition_form_inherit" model="ir.ui.view">
+            <field name="name">purchase.requisition.form.inherit</field>
+            <field name="model">purchase.requisition</field>
+            <field name="inherit_id" ref="purchase_occs.purchase_requisition_form_inherit"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='domaine_id']" position="before">
+                    <field name="type_business" string="Type de dossier"/>
+                    <field name="dossier_id" string="Business case"
+                           required="type_business=='externe'" invisible="type_business == 'interne'"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="business_case_purchase_requisition_list_view" model="ir.ui.view">
+            <field name="name">purchase.requisition.business_list_view</field>
+            <field name="model">purchase.requisition</field>
+            <field name="inherit_id" ref="purchase_requisition.view_purchase_requisition_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//tree/field[@name='name']" position="before">
+                    <field name="type_business" />
+                    <field name="dossier_id"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="hr_expense.ListButtons" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o_button_upload_expense')]" position="attributes">
+            <attribute name="class" remove="d-none d-md-inline o_button_upload_expense btn btn-primary me-1" add="d-none"/>
+        </xpath>
+		<xpath expr="//button[@t-if='displayCreateReport()']"  position="attributes">
+            <attribute name="class" remove="d-none d-md-block btn btn-secondary" add="d-none"/>
+        </xpath>
+
+        <!--<xpath expr="//div[hasclass('o_list_buttons')]" position="inside">
+            <input type="file" name="ufile" class="d-none" t-ref="fileInput" multiple="1" accept="*" t-on-change="onChangeFileInput"/>
+            <button type="button" class="d-none d-md-inline o_button_upload_expense btn btn-primary me-1" t-on-click.prevent="uploadDocument">
+                Scan
+            </button>
+            <button t-if="displayCreateReport()" class="d-none d-md-block btn btn-secondary"
+                    t-on-click="() => this.action_show_expenses_to_submit()">
+                Create Report
+            </button>
+            <button t-if="displaySubmit()" class="d-none d-md-block btn btn-secondary" t-on-click="() => this.onClick('action_submit_sheet')">
+                Submit
+            </button>
+            <button t-if="displayApprove()" class="d-none d-md-block btn btn-secondary" t-on-click="() => this.onClick('action_approve_expense_sheets')">
+                Approve Report
+            </button>
+            <button t-if="displayPost()" class="d-none d-md-block btn btn-secondary" t-on-click="() => this.onClick('action_sheet_move_create')">
+                Post Entries
+            </button>
+            <button t-if="displayPayment()" class="d-none d-md-block btn btn-secondary" t-on-click="() => this.onClick('action_register_payment')">
+                Register Payment
+            </button>
+        </xpath>-->
+    </t>
+</templates>

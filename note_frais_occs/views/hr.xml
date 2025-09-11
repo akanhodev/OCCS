@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="view_employee_form_inherit" model="ir.ui.view">
+			<field name="name">hr.employee.form.inherit</field>
+			<field name="model">hr.employee</field>
+			<field name="inherit_id" ref="hr.view_employee_form"/>
+			<field name="arch" type="xml">
+				<xpath expr="//field[@name='department_id']" position="replace">
+					<field name="direction_id" string="Direction"/>
+					<field name="department_id" string="Département"/>
+					<field name="service_id" string="Service"/>
+				</xpath>
+				<xpath expr="//field[@name='work_email']" position="after">
+					<field name="emploi_category_id"/>
+				</xpath>
+				<xpath expr="//field[@name='category_ids']" position="before">
+					<h2>
+						<field name="identification_id" placeholder="Matricule"/>
+					</h2>
+				</xpath>
+			</field>
+		</record>
+
+        <record model="ir.ui.view" id="hr_department_inh_form_view">
+			<field name="name">hr.department.form</field>
+			<field name="model">hr.department</field>
+			<field name="type">form</field>
+			<field name="inherit_id" ref="hr.view_department_form"/>
+			<field name="arch" type="xml">
+                <xpath expr="//field[@name='manager_id']" position="after">
+					<field name="type"/>
+				</xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

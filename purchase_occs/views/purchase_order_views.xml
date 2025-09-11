@@ -5,24 +5,26 @@
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//header" position="replace">
-                <header>
-                    <button name="submit_to_validate" type="object" string="Soumettre pour validation"
-                                    invisible="state != 'draft'"/>
-                    <button name="%(purchase_order_rejection_wizard_act_window)s" type="action" string="Rejeter"
-                            invisible="state == 'draft' or final_state or not check_validation"/>
-                    <button name="submit_to_validate" type="object" string="Valider"
-                            invisible="state == 'draft' or final_state or not check_validation"/>
-
-                    <button name="action_create_invoice" string="Create Bill" type="object" context="{'create_bill':True}" invisible="state not in ('purchase', 'done') or invoice_status not in ('no', 'invoiced') or not order_line" data-hotkey="w"/>
-                    <button name="button_draft" invisible="state != 'cancel'" string="Set to Draft" type="object" data-hotkey="o"/>
-                    <button name="button_cancel" invisible="state not in ('draft', 'to approve', 'sent', 'purchase')" string="Cancel" type="object" data-hotkey="x"/>
-                    <button name="button_done" type="object" string="Lock" invisible="state != 'purchase'" data-hotkey="l"/>
-                    <button name="button_unlock" type="object" string="Unlock" invisible="state != 'done'" groups="purchase.group_purchase_manager" data-hotkey="l"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,sent,purchase" readonly="1"/>
-                    <field name="final_state" invisible="1" />
-                </header>
+            <xpath expr="//button[@name='print_quotation']" position="after">
+                <button name="submit_to_validate" type="object" string="Soumettre pour validation"
+                invisible="state not in ('draft', 'sent')"/>
+                <button name="%(purchase_order_rejection_wizard_act_window)s" type="action" string="Rejeter"
+                        invisible="state in ('draft', 'sent') or final_state or not check_validation"/>
+                <button name="submit_to_validate" type="object" string="Valider"
+                        invisible="state in ('draft', 'sent') or final_state or not check_validation"/>
+                <field name="final_state" invisible="1" />
             </xpath>
+            <xpath expr="//button[@name='button_confirm'][@id='bid_confirm']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_confirm'][@id='draft_confirm']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='state']" position="attributes">
+                <attribute name="statusbar_visible">" "</attribute>
+                <attribute name="readonly">1</attribute>
+            </xpath>
+
             <field name="partner_id" position="after">
                 <field name="flow_id" invisible="1"/>
                 <field name="check_validation" invisible="1"/>
@@ -44,6 +46,7 @@
                 <page string="Saving" name="saving">
                     <group>
                         <group string="Saving">
+                            <field name="amount_untaxed_currency" />
                             <field name="amount_before_savings" />
                             <field name="marge_saving" />
                             <field name="perc_marge_saving" />

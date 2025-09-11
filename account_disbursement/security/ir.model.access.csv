@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_account_disbursement_user,account.disbursement.user,model_account_disbursement,group_disbursement_user,1,1,1,0
+access_account_disbursement_manager,account.disbursement.manager,model_account_disbursement,group_disbursement_manager,1,1,1,1
+access_account_disbursement_type_user,account.disbursement.type.user,model_account_disbursement_type,group_disbursement_user,1,0,0,0
+access_account_disbursement_type_manager,account.disbursement.type.manager,model_account_disbursement_type,group_disbursement_manager,1,1,1,1

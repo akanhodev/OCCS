@@ -62,6 +62,29 @@ class SaleOrder(models.Model):
     perc_accompte = fields.Float("% acompte", default=30)
     record_url = fields.Char("URL", compute='_compute_record_url')
     type_of_offer = fields.Selection([('ose', "OSE"), ('osm', 'OSM')], default=False, string="Type d'offre")
+    amount_untaxed_currency = fields.Float("Montant HT en XOF", required=False, compute='_compute_amount_currency',
+                                           store=True)
+    margin_currency = fields.Float("Marge HT en XOF", required=False, compute='_compute_amount_currency',
+                                           store=False)
+
+    def _compute_amount_currency(self):
+        for order in self:
+            amount = 0
+            if order.pricelist_id.currency_id:
+                amount = order.pricelist_id.currency_id._convert(
+                    order.amount_untaxed,
+                    order.company_id.currency_id,
+                    order.company_id,
+                    order.date_order or fields.Date.today()
+                )
+            order.amount_untaxed_currency = amount
+            maring = order.pricelist_id.currency_id._convert(
+                order.margin,
+                order.company_id.currency_id,
+                order.company_id,
+                order.date_order or fields.Date.today()
+            )
+            order.margin_currency = maring
 
     @api.model
     def _compute_record_url(self):
@@ -233,10 +256,13 @@ class SaleOrder(models.Model):
         for res in self:
             attachments = self.env['ir.attachment'].search([('res_model', '=', self._name), ('res_id', '=', res.id)])
             if attachments:
-                if self.env.user.has_group('sales_team.group_sale_manager'):
-                    res.state = 'director_operation'
+                if res.type_of_offer == 'ose':
+                    res.state = 'sale_approved'
                 else:
-                    res.state = 'senior'
+                    if self.env.user.has_group('sales_team.group_sale_manager'):
+                        res.state = 'director_operation'
+                    else:
+                        res.state = 'senior'
             else:
                 raise ValidationError("Les pièces jointes en obligatoires")
 
@@ -244,12 +270,15 @@ class SaleOrder(models.Model):
         for res in self:
             _logger.warning(res.state)
             res.check_validation = True
-            transition = res.flow_id.get_transition(res.flow_id, res.state)
-            if transition:
-                # Vérifier les groupes de l'utilisateur
-                user_groups_ids = self.env.user.groups_id.ids
-                if transition.allowed_groups and not any(group.id in user_groups_ids for group in transition.allowed_groups):
-                    res.check_validation = False
+            if res.state == 'draft' or res.type_of_offer == 'ose':
+                res.check_validation = False
+            else:
+                transition = res.flow_id.get_transition(res.flow_id, res.state)
+                if transition:
+                    # Vérifier les groupes de l'utilisateur
+                    user_groups_ids = self.env.user.groups_id.ids
+                    if transition.allowed_groups and not any(group.id in user_groups_ids for group in transition.allowed_groups):
+                        res.check_validation = False
 
     def validate_sale_and_submit(self):
         for res in self:

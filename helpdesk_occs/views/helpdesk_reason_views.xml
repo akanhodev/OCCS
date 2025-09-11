@@ -20,14 +20,15 @@
                     </div>
                     <group>
                         <group>
-                            <field name="service_id"/>
+                            <field name="offre_ict_id"/>
+                            <field name="domaine_id"/>
                             <field name="sequence"/>
                             <field name="priority" widget="priority"/>
                             <field name="category" />
                         </group>
                         <group>
                             <field name="team_id"/>
-                            <field name="partent_id" />
+                            <field name="parent_id" />
                             <field name="gravity" />
                             <field name="complexity" />
                         </group>
@@ -55,7 +56,9 @@
             <tree string="Motifs SAV" decoration-muted="not active" decoration-danger="priority == '3'" decoration-warning="priority == '2'">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
-                <field name="service_id"/>
+                <field name="offre_ict_id"/>
+                <field name="domaine_id"/>
+                <field name="parent_id" />
                 <field name="team_id"/>
                 <field name="priority" widget="priority"/>
                 <field name="active" invisible="1"/>
@@ -70,14 +73,17 @@
         <field name="arch" type="xml">
             <search string="Rechercher un motif">
                 <field name="name"/>
-                <field name="service_id"/>
+                <field name="domaine_id"/>
                 <field name="team_id"/>
+                <field name="parent_id"/>
+                <field name="offre_ict_id"/>
                 <separator/>
                 <filter string="Haute priorité" name="high_priority" domain="[('priority', 'in', ['2', '3'])]"/>
                 <filter string="Priorité normale" name="normal_priority" domain="[('priority', 'in', ['0', '1'])]"/>
                 <filter string="Archivé" name="inactive" domain="[('active', '=', False)]"/>
                 <group expand="0" string="Regrouper par">
-                    <filter string="Service" name="service" context="{'group_by': 'service_id'}"/>
+                    <filter string="Service" name="Domaine" context="{'group_by': 'domaine_id'}"/>
+                    <filter string="Motif" name="Parent" context="{'group_by': 'parent_id'}"/>
                     <filter string="Équipe" name="team" context="{'group_by': 'team_id'}"/>
                     <filter string="Priorité" name="priority" context="{'group_by': 'priority'}"/>
                 </group>
@@ -92,7 +98,7 @@
         <field name="arch" type="xml">
             <kanban class="o_kanban_mobile">
                 <field name="name"/>
-                <field name="service_id"/>
+                <field name="domaine_id"/>
                 <field name="team_id"/>
                 <field name="priority"/>
                 <templates>
@@ -111,13 +117,19 @@
                             <div class="row">
                                 <div class="col-12">
                                     <span>Service: </span>
-                                    <field name="service_id"/>
+                                    <field name="domaine_id"/>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-12">
                                     <span>Équipe: </span>
                                     <field name="team_id"/>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <span>Offre ICT: </span>
+                                    <field name="offre_ict_id"/>
                                 </div>
                             </div>
                         </div>
@@ -147,5 +159,51 @@
               name="Motifs"
               parent="helpdesk.helpdesk_menu_config"
               action="action_helpdesk_reason"
+              sequence="16"/>
+
+    <!-- Vue tree pour les offres ICT -->
+    <record id="view_helpdesk_offre_ict_tree" model="ir.ui.view">
+        <field name="name">helpdesk.offre.ict.tree</field>
+        <field name="model">helpdesk.offre.ict</field>
+        <field name="arch" type="xml">
+            <tree string="Offre ICT" editable="bottom" create="1">
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+    <!-- Action pour les offres ICT -->
+    <record id="action_helpdesk_offre_ict" model="ir.actions.act_window">
+        <field name="name">Offre ICT</field>
+        <field name="res_model">helpdesk.offre.ict</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <!-- Menu pour les  offres ICT -->
+    <menuitem id="menu_helpdesk_offre_ict"
+              name="Offre ICT"
+              parent="helpdesk.helpdesk_menu_config"
+              action="action_helpdesk_offre_ict"
+              sequence="16"/>
+
+    <!-- Vue tree pour les offres ICT -->
+    <record id="view_domaine_business_tree" model="ir.ui.view">
+        <field name="name">domaine.business.tree</field>
+        <field name="model">domaine.business</field>
+        <field name="arch" type="xml">
+            <tree string="Domaine" editable="bottom" create="1">
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+    <!-- Action pour les offres ICT -->
+    <record id="action_domaine_business" model="ir.actions.act_window">
+        <field name="name">Domaine</field>
+        <field name="res_model">domaine.business</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <!-- Menu pour les  offres ICT -->
+    <menuitem id="menu_domaine_business"
+              name="Domaine"
+              parent="helpdesk.helpdesk_menu_config"
+              action="action_domaine_business"
               sequence="16"/>
 </odoo>

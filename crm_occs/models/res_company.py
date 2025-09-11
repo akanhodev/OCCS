@@ -24,9 +24,9 @@ class ResCompany(models.Model):
                 for ord in orders:
                     if ord.amount_before_savings == 0:
                         ord.amount_before_savings = ord.amount_untaxed
-                        marge_saving = ord.amount_before_savings - ord.amount_untaxed if ord.amount_before_savings > 0 else ord.amount_untaxed
-                        ord.marge_saving = marge_saving
-                        ord.perc_marge_saving = marge_saving / ord.amount_before_savings * 100 if ord.amount_before_savings > 0 else 0.0
+                    marge_saving = ord.amount_before_savings - ord.amount_untaxed if ord.amount_before_savings > 0 else ord.amount_untaxed
+                    ord.marge_saving = marge_saving
+                    ord.perc_marge_saving = marge_saving / ord.amount_before_savings * 100 if ord.amount_before_savings > 0 else 0.0
 
     def compute_all_reference_projet(self):
         for res in self:

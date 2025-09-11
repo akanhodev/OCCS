@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue formulaire -->
+    <record id="view_account_disbursement_type_form" model="ir.ui.view">
+        <field name="name">account.disbursement.type.form</field>
+        <field name="model">account.disbursement.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="journal_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="note" nolabel="1" placeholder="Ajoutez une description ici..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vue liste -->
+    <record id="view_account_disbursement_type_list" model="ir.ui.view">
+        <field name="name">account.disbursement.type.list</field>
+        <field name="model">account.disbursement.type</field>
+        <field name="arch" type="xml">
+            <tree sample="1" multi_edit="1">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="journal_id"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vue recherche -->
+    <record id="view_account_disbursement_type_search" model="ir.ui.view">
+        <field name="name">account.disbursement.type.search</field>
+        <field name="model">account.disbursement.type</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="journal_id"/>
+                <filter string="Archivé" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="Journal" name="journal" context="{'group_by': 'journal_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_account_disbursement_type" model="ir.actions.act_window">
+        <field name="name">Types de décaissement</field>
+        <field name="res_model">account.disbursement.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créer un nouveau type de décaissement
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_account_disbursement_type"
+              name="Types de décaissement"
+              parent="menu_account_disbursement_root"
+              action="action_account_disbursement_type"
+              sequence="55"/>
+</odoo>

@@ -6,8 +6,12 @@
         <field name="model">helpdesk.stage</field>
         <field name="inherit_id" ref="helpdesk.helpdesk_stage_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//group" position="inside">
-                <field name="is_level2"/>
+            <xpath expr="//field[@name='sequence']" position="after">
+                <field name="is_start"/>
+                <field name="is_close"/>
+                <field name="is_cancel"/>
+                <field name="is_solved"/>
+                <field name="is_returned"/>
             </xpath>
         </field>
     </record>
@@ -20,6 +24,11 @@
         <field name="arch" type="xml">
             <field name="fold" position="after">
                 <field name="is_level2"/>
+                <field name="is_start"/>
+                <field name="is_close"/>
+                <field name="is_cancel"/>
+                <field name="is_solved"/>
+                <field name="is_returned"/>
             </field>
         </field>
     </record>

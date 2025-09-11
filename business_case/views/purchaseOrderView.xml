@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="business_case_purchase_order" model="ir.ui.view">
+        <field name="name">purchase.order.form.extended</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='button_unlock']" position="after">
+                <button name="generate_business_case_purchase" type="object" string="Générer le business case" invisible="type_business == 'interne'"/>
+            </xpath>
+            <xpath expr="//field[@name='date_order']" position="after">
+                <field name="type_business" string="Type de business Case"/>
+                <field name="dossier_id" required="type_business=='externe'" invisible="type_business == 'interne'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="business_case_purchase_order_list_view" model="ir.ui.view">
+        <field name="name">purchase.order.business_list_view</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_kpis_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree/field[@name='name']" position="before">
+                <field name="type_business" />
+                <field name="dossier_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="business_case_purchase_order_list_view_all" model="ir.ui.view">
+        <field name="name">purchase.order.business_list_view_all</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree/field[@name='name']" position="before">
+                <field name="type_business" />
+                <field name="dossier_id"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

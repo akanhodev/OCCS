@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="helpdesk_intervention_report_template">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="ticket">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            
+
+                            <!-- En-tête du rapport -->
+                            <div class="text-center mb-4">
+                                <h2><strong>RAPPORT D'INTERVENTION</strong></h2>
+                            </div>
+
+                            <!-- Informations principales -->
+                            <table class="report-table">
+                                <tr>
+                                    <td class="header-cell"><strong>Référence de l'incident</strong></td>
+                                    <td class="value-cell"><t t-esc="ticket.id and ('INC-' + str(ticket.create_date.year) + str(ticket.create_date.month).zfill(2) + str(ticket.create_date.day).zfill(2) + '-' + str(ticket.id).zfill(2)) or ''"/></td>
+                                </tr>
+                                    <tr>
+                                    <td class="header-cell"><strong>Plateforme(s) concernée(s)</strong></td>
+                                    <td class="value-cell">
+                                        <t t-if="ticket.product_id and ticket.product_id.product_id">
+                                            <t t-esc="ticket.product_id.product_id.name"/>
+                                        </t>
+                                        <t t-else="">Non spécifié</t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="header-cell"><strong>Intervenants</strong></td>
+                                    <td class="value-cell"><t t-esc="ticket.user_id.name or 'Non assigné'"/><t t-if="ticket.team_id">, <t t-esc="ticket.team_id.name"/></t></td>
+                                </tr>
+                                <tr>
+                                    <td class="header-cell"><strong>Début de l'incident</strong></td>
+                                    <td class="value-cell"><t t-esc="ticket.create_date and ticket.create_date.strftime('%d/%m/%Y %Hh%Mmin') or ''"/></td>
+                                    <!-- <td class="header-cell"><strong>Type</strong></td> -->
+                                </tr>
+                                <tr>
+                                    <td class="header-cell"><strong>Fin de l'incident</strong></td>
+                                    <td class="value-cell"><t t-esc="ticket.resolution_date and ticket.resolution_date.strftime('%d/%m/%Y %Hh%Mmin') or ''"/></td>
+                                </tr>
+                            </table>
+
+                            <!-- Section Impacts -->
+                            <div class="d-flex row-header">
+                                <div class="section-header">Description</div>
+                                <div class="section-header">Classification</div>
+                            </div>
+                            <div class="col-12">
+                                <div class="d-flex" style="border: 1px solid #000 ; height:580px;">
+                                    <div class="col-7 section-content-content" style="background-color: #f8cbab">
+                                        <div style="padding: 20px;">
+                                            <t t-esc="ticket.description or 'Aucune description fournie'"/>
+                                        </div>
+                                        <div class="d-flex row-header" style="margin-top: 200px;">
+                                            <div class="section-header">Impacts</div>
+                                        </div>
+                                        <div class="w-full" style="padding: 20px;">
+                                            <t t-esc="ticket.impact or 'Aucun impact spécifié'"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-5 section-content-content">
+                                        <div style="padding: 20px; width: 100%" class="d-flex" >
+                                            <div style="width: 50%">
+                                                <span class="header-celll"><strong>Type</strong></span>
+                                            </div>
+                                            <div style="width: 50% ; margin-top : 20px">
+                                                <div class="value-celll " style="margin-top: 20px;">
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.type_intervention == 'materiel' else ''">
+                                                        <t class="myMarge" t-if="ticket.type_intervention == 'materiel'">✓</t>
+                                                    </span> Matériel<br/>
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.type_intervention == 'logiciel' else ''">
+                                                        <t class="myMarge" t-if="ticket.type_intervention == 'logiciel'">✓</t>
+                                                    </span> Logiciel<br/>
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.type_intervention == 'other' else ''">
+                                                        <t class="myMarge" t-if="ticket.type_intervention == 'other'">✓</t>
+                                                    </span> Autre
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="padding: 20px; width: 100%" class="d-flex">
+                                            <div style="width: 50%">
+                                                <span class="header-celll"><strong>Gravité</strong></span>
+                                            </div>
+                                            <div style="width: 50% ; margin-top : 20px;">
+                                                <div class="value-celll" style="margin-top: 20px;">
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'critique' else ''">
+                                                        <t class="myMarge" t-if="ticket.niveau_impact == 'critique'">✓</t>
+                                                    </span> Critique<br/>
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'majeur' else ''">
+                                                        <t class="myMarge" t-if="ticket.niveau_impact == 'majeur'">✓</t>
+                                                    </span> Majeur<br/>
+                                                    <span class="checkbox myMarge" t-att-class="'checked' if ticket.niveau_impact == 'mineur' else ''">
+                                                        <t class="myMarge" t-if="ticket.niveau_impact == 'mineur'">✓</t>
+                                                    </span> Mineur
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="padding: 20px; width: 100%" class="d-flex">
+                                            <div style="width: 50%">
+                                                <span class="header-celll"><strong>Fréquence</strong></span>
+                                            </div>
+                                            <div style="width: 50% ; margin-top : 20px;"  >
+                                                <div class="value-celll" style="margin-top: 20px;">
+                                                    <span class="checkbox myMarge" style="white-space: nowrap" t-att-class="'checked' if ticket.frequence == 'alea' else ''">
+                                                        <t class="myMarge" t-if="ticket.frequence == 'alea'">✓</t>
+                                                    </span> Aléatoire
+                                                    <span class="checkbox myMarge" style="white-space: nowrap" t-att-class="'checked' if ticket.frequence == 'syst' else ''">
+                                                        <t class="myMarge" t-if="ticket.frequence == 'syst'">✓</t>
+                                                    </span> Systématique 
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>                        
+                            
+                        </div>
+                    </t>
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <!-- Section Root-cause -->
+                            <div class="full-width-section ">
+                                <div class="section-title"><strong>Root-cause</strong></div>
+                                <div class="section-content">
+                                    <t t-if="ticket.rootcause">
+                                        <t t-esc="ticket.rootcause or 'Analyse en cours...'"/>
+                                    </t>
+                                    
+                                </div>
+                            </div>
+
+                            <!-- Section Actions/Solutions -->
+                            <div class="full-width-section ">
+                                <div class="section-title"><strong>Actions / Solutions</strong></div>
+                                <div class="section-content">
+                                    <t t-esc="ticket.resolution_details or 'Résolution en cours...'"/>
+                                </div>
+                            </div>
+
+                            <!-- Section Observations -->
+                            <div class="full-width-section ">
+                                <div class="section-title "><strong>Observations</strong></div>
+                                <div class="section-content">
+                                    <t t-if="ticket.observation">
+                                        <br/><br/><t t-esc="ticket.observation"/>
+                                    </t>
+                                </div>
+                            </div>
+
+                            <!-- Section Recommandations -->
+                            <div class="full-width-section ">
+                                <div class="section-title"><strong>Recommandations</strong></div>
+                                <div class="section-content">
+                                    <t t-if="ticket.recommandation">
+                                        <t t-esc="ticket.recommandation"/>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <!-- Action de rapport -->
+        <record id="action_helpdesk_intervention_report" model="ir.actions.report">
+            <field name="name">Rapport d'intervention</field>
+            <field name="model">helpdesk.ticket</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">helpdesk_occs.helpdesk_intervention_report_template</field>
+            <field name="report_file">helpdesk_occs.helpdesk_intervention_report_template</field>
+            <field name="print_report_name">'Rapport_intervention_' + str(object.id)</field>
+            <field name="binding_model_id" ref="helpdesk.model_helpdesk_ticket"/>
+            <field name="binding_type">report</field>
+        </record>
+    </data>
+</odoo>

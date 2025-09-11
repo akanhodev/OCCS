@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+		<report
+            id="action_print_dossier_commercial"
+            model="business.case"
+            string="dossier commercial"
+            report_type="qweb-pdf"
+            name="extenxion_neurones.report_dossier_commercial"
+            file="extenxion_neurones.report_dossier_commercial"
+        />
+    </data>
+</odoo>

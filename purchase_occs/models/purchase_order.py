@@ -21,6 +21,7 @@ class PurchaseOrder(models.Model):
     observation = fields.Text("Observations")
     date_validation = fields.Date("Date de validation")
     final_state = fields.Boolean("Etat final", default=False)
+    amount_untaxed_currency = fields.Float("Montant HT en XOF", required=False, compute='_compute_amount_currency', store=True)
     amount_before_savings = fields.Float("Montant avant saving")
     marge_saving = fields.Float("Montant saving", compute='_compute_marge_saving', store=True)
     perc_marge_saving = fields.Float("Pourcentage saving", compute='_compute_marge_saving', store=True)
@@ -36,10 +37,30 @@ class PurchaseOrder(models.Model):
             if res.amount_untaxed != 0 and res.amount_before_savings == 0:
                 res.amount_before_savings = res.amount_untaxed
 
+    def _compute_amount_currency(self):
+        for order in self:
+            amount = 0
+            if order.company_id.currency_id:
+                amount = order.currency_id._convert(
+                    order.amount_untaxed,
+                    order.company_id.currency_id,
+                    order.company_id,
+                    order.date_order or fields.Date.today()
+                )
+            order.amount_untaxed_currency = amount
+
     @api.depends('amount_before_savings')
     def _compute_marge_saving(self):
         for purchase in self:
-            marge_saving = purchase.amount_before_savings -  purchase.amount_untaxed if purchase.amount_before_savings > 0 else purchase.amount_untaxed
+            marge_saving = purchase.amount_before_savings -  purchase.amount_untaxed \
+                if purchase.amount_before_savings > 0 else purchase.amount_untaxed
+            if purchase.company_id.currency_id:
+                amount = purchase.currency_id._convert(
+                    purchase.marge_saving,
+                    purchase.company_id.currency_id,
+                    purchase.company_id,
+                    purchase.date_order or fields.Date.today()
+                )
             #purchase.amount_before_savings = purchase.amount_untaxed
             purchase.marge_saving = marge_saving
             purchase.perc_marge_saving = marge_saving / purchase.amount_before_savings * 100 if purchase.amount_before_savings > 0 else 0.0

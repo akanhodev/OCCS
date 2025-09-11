@@ -6,3 +6,16 @@ access_helpdesk_reason_manager,helpdesk.reason.manager,model_helpdesk_reason,hel
 access_helpdesk_ticket_escalation_user,helpdesk.ticket.escalation.user,model_helpdesk_ticket_escalation,helpdesk.group_helpdesk_user,1,1,1,0
 access_helpdesk_rootcause_user,helpdesk.rootcause.user,model_helpdesk_rootcause,helpdesk.group_helpdesk_user,1,0,0,0
 access_helpdesk_rootcause_manager,helpdesk.rootcause.manager,model_helpdesk_rootcause,helpdesk.group_helpdesk_manager,1,1,1,1
+access_helpdesk_ticket_escalation_history_user,helpdesk.ticket.escalation.history.user,model_helpdesk_ticket_escalation_history,helpdesk.group_helpdesk_user,1,1,1,0
+access_helpdesk_ticket_escalation_history_manager,helpdesk.ticket.escalation.history.manager,model_helpdesk_ticket_escalation_history,helpdesk.group_helpdesk_manager,1,1
+access_helpdesk_ticket_escalation_wizard_user,helpdesk.ticket.escalation.wizard.user,model_helpdesk_ticket_escalation_wizard,helpdesk.group_helpdesk_user,1,1,1,1
+access_helpdesk_ticket_escalation_wizard_manager,helpdesk.ticket.escalation.wizard.manager,model_helpdesk_ticket_escalation_wizard,helpdesk.group_helpdesk_manager,1,1,1,1
+access_helpdesk_ticket_assign_wizard,helpdesk.ticket.assign.wizard,model_helpdesk_ticket_assign_wizard,helpdesk.group_helpdesk_user,1,1,1,1,1,0
+access_helpdesk_ticket_action_done_history,access_helpdesk.ticket.action.done_history all_user,model_helpdesk_ticket_action_done_history,,1,1,1,1
+access_helpdesk.ticket.solved.wizard,access_helpdesk.ticket.solved.wizard all_user,model_helpdesk_ticket_solved_wizard,,1,1,1,1
+access_helpdesk.offre.ict,helpdesk.offre.ict all_user,model_helpdesk_offre_ict,,1,1,1,1
+access_helpdesk.return.reason,helpdesk.return.reason all_user,model_helpdesk_return_reason,,1,1,1,1
+access_helpdesk.ticket.return.wizard,helpdesk.ticket.return.wizard all_user,model_helpdesk_ticket_return_wizard,,1,1,1,1
+
+
+

@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="business_case_form_view" model="ir.ui.view">
+            <field name="name">business.case.form.extended</field>
+            <field name="model">business.case</field>
+            <field name="arch" type="xml">
+                <form string="Dossier">
+                    <header>
+                        <field name="state" widget="statusbar" />
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <!--invisible="da_count == 0"-->
+                            <button name="action_view_purchase_requisition" type="object" class="oe_stat_button" icon="fa-list-alt">
+                                <field name="da_count" widget="statinfo" string="DAs"/>
+                            </button>
+                            <!--invisible="disbursement_count == 0"-->
+                            <button name="action_view_account_disbursement" type="object" class="oe_stat_button" icon="fa-list-alt">
+                                <field name="disbursement_count" widget="statinfo" string="Decaissements"/>
+                            </button>
+                            <!--invisible="invoice_count == 0"-->
+                            <button name="action_view_move_out_invoice" type="object" class="oe_stat_button" icon="fa-list-alt">
+                                <field name="invoice_count" widget="statinfo" string="Factures Clients"/>
+                            </button>
+                            <!--invisible="pinvoice_count == 0"-->
+                            <button name="action_view_move_in_invoice" type="object" class="oe_stat_button" icon="fa-list-alt">
+                                <field name="pinvoice_count" widget="statinfo" string="Factures fournisseurs"/>
+                            </button>
+                            <!--invisible="sale_count == 0"-->
+                            <button name="action_view_sale" type="object" class="oe_stat_button" icon="fa-list-alt">
+                                <field name="sale_count" widget="statinfo" string="Ventes"/>
+                            </button>
+                            <!--invisible="purchase_count == 0"-->
+                            <button name="action_view_purchase" type="object" class="oe_stat_button" icon="fa-list-alt">
+                                <field name="purchase_count" widget="statinfo" string="Achats"/>
+                            </button>
+
+                        </div>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" readonly="1"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="partner_id" />
+                                <field name="opportunity_id" />
+                                <field name="project_id" />
+                                <field name="project_name" />
+                                <field name="project_ref" />
+                                <field name="date_start_project" />
+                                <field name="date_end_project" />
+                                <field name="domaine_id" />
+                                <field name="ref_bc_customer" />
+                                <field name="payment_term_id" />
+                                <field name="date" />
+                                <field name="date_creation" />
+                                <field name="user_id" />
+                                <field name="team_id" />
+                                <field name="company_id" />
+                                <field name="currency_id" />
+                            </group>
+                            <group string="Chiffres d'affaire/Recouvrements clients">
+                                <field name="amount_business_provisoire" string="Bon de commande"/>
+                                <field name="amount_ca_definitive" string="Montant facturé"/>
+                                <field name="backlog" />
+                                <field name="amount_received" string="Montant facturé payé"/>
+                                <field name="amount_to_cash" string="Montant facturé restant à payé"/>
+                                <field name="rest_a_facture" invisible="0"/>
+                                <field name="reste_a_encaisser" invisible="0"/>
+                                <field name="type_marge_id" />
+                            </group>
+                            <group string="Résumé des dépenses">
+                                <field name="other_depense" />
+                                <field name="depense_stock" />
+                                <field name="depense_provisoire" />
+                                <field name="depense_definitive" />
+                                <field name="amount_po_paid" />
+                                <field name="amount_po_to_cash" />
+                            </group>
+                            <group string="Marge commerciale">
+                                <field name="marge_previsionnelle" />
+                                <field name="perc_marge_previsionnelle" widget="progressbar"/>
+                                <field name="marge_provisoire" />
+                                <field name="perc_marge_provisoire" widget="progressbar"/>
+                                <field name="marge_definitive" />
+                                <field name="perc_marge_definitive" widget="progressbar"/>
+                                <field name="saler_id" />
+                                <field name="employee_saler_id" invisible="1"/>
+                                <field name="av_saler_id" />
+                                <field name="saler_manager_id" />
+                                <field name="employee_saler_manager_id" invisible="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Bons de commande clients" invisible="1">
+                                <field name="in_ids">
+                                        <tree>
+                                        <field name="name"/>
+                                        <field name="partner_id"/>
+                                        <field name="amount_untaxed_currency" sum="Total HT" widget="monetary" />
+                                        <field name="amount_tax_currency"/>
+                                        <field name="amount_total_currency"/>
+                                        <field name="state"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Factures clients" invisible="1">
+                                <field name="in_invoice_ids">
+                                    <tree>
+                                        <field name="name" />
+                                        <field name="partner_id" />
+                                        <field name="amount_untaxed_currency" sum="Total HT" widget="monetary" />
+                                        <field name="amount_tax_currency" />
+                                        <field name="amount_total_currency" />
+                                        <field name="state" />
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Achats fournisseurs" invisible="1">
+                                <field name="out_ids" >
+                                    <tree>
+                                        <field name="name"/>
+                                        <field name="partner_id"/>
+                                        <field name="amount_untaxed_currency" sum="Total HT" widget="monetary" />
+                                        <field name="amount_tax_currency" />
+                                        <field name="amount_total_currency"/>
+                                        <field name="state" />
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Factures Fournisseurs" invisible="1">
+                                <field name="out_invoice_ids" >
+                                    <tree>
+                                        <field name="name" />
+                                        <field name="partner_id" />
+                                        <field name="amount_untaxed_currency" sum="Total HT" widget="monetary" />
+                                        <field name="amount_tax_currency" />
+                                        <field name="amount_total_currency" />
+                                        <field name="state" />
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Décaissements" invisible="1">
+                                <field name="disbursement_ids" />
+                            </page>
+                            <page string="Commissions commerciales">
+                                <field name="committee_ids" >
+                                    <tree>
+                                        <field name="beneficiaire_id" />
+                                        <field name="committee_total" />
+                                        <field name="committee_paid" />
+                                        <field name="committee_payable" />
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids" options="{'post_refresh': 'recipients'}"/>
+                    </div>
+                </form>
+            </field>
+    </record>
+
+    <record id="business_case_tree_view" model="ir.ui.view">
+            <field name="name">business.case.tree_view</field>
+            <field name="model">business.case</field>
+            <field name="arch" type="xml">
+                <tree string="Dossier">
+                    <field name="name" />
+                    <field name="partner_id" />
+                    <field name="date" />
+                    <field name="date_creation" />
+                    <field name="date_end_project" />
+                    <field name="user_id" invisible="1"/>
+                    <field name="saler_id" invisible="1"/>
+                    <field name="av_saler_id" invisible="1"/>
+                    <field name="saler_manager_id" invisible="1"/>
+                    <field name="team_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="amount_business_provisoire" />
+                    <field name="amount_ca_definitive" />
+                    <field name="amount_received" />
+                    <field name="amount_to_cash" />
+                    <field name="other_depense" />
+                    <field name="depense_provisoire" />
+                    <field name="depense_definitive" />
+                    <field name="amount_po_paid" />
+                    <field name="amount_po_to_cash" />
+                    <field name="marge_previsionnelle" />
+                    <field name="perc_marge_previsionnelle" widget="progressbar" />
+                    <field name="marge_provisoire" />
+                    <field name="perc_marge_provisoire" widget="progressbar"/>
+                    <field name="marge_definitive" />
+                    <field name="perc_marge_definitive" widget="progressbar"/>
+<!--                    <field name="rest_a_facture" invisible="1"/>-->
+<!--                    <field name="reste_a_encaisser" invisible="1"/>-->
+                </tree>
+            </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_dossier_management_kanban">
+        <field name="name">business.case.kanban</field>
+        <field name="model">business.case</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date_creation"/>
+                <field name="user_id"/>
+                <field name="amount_business_provisoire"/>
+                <field name="amount_ca_definitive"/>
+                <field name="state" />
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_top mb16">
+                                <div class="o_kanban_record_headings mt4">
+                                    <strong class="o_kanban_record_title"><span><t t-esc="record.name.value"/> </span></strong>
+                                </div>
+                                <strong><field name="amount_business_provisoire" widget="monetary"/></strong>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left text-muted">
+                                    <span><t t-esc="record.partner_id.value"/></span>
+                                    <span><t t-esc="record.date_creation.value"/></span>
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <field name="state" widget="label_selection" options="{'classes': {'draft': 'default', 'cancel': 'default', 'done': 'success'}}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_dossier_management" model="ir.actions.act_window">
+        <field name="name">Dossiers commerciaux</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">business.case</field>
+        <field name="view_mode">tree,kanban,form,pivot</field>
+    </record>
+
+    <menuitem id="dossier_management_root_menu" name="Dossiers Commerciaux" />
+    <menuitem id="dossier_mamanement_main_menu" name="Dossiers Commerciaux" parent="dossier_management_root_menu"
+              action="action_dossier_management" />
+
+    <menuitem id="dossier_mamanement_config_menu" name="Configurations" parent="dossier_management_root_menu"  sequence='100'/>
+
+    <record id="committee_sale_management_tree_view" model="ir.ui.view">
+            <field name="name">committee.sale.management_tree_view</field>
+            <field name="model">committee.sale.management</field>
+            <field name="arch" type="xml">
+                <tree string="Commissions commerciales">
+                    <field name="dossier_id" />
+                    <field name="project_name" />
+                    <field name="beneficiaire_id" />
+                    <field name="committee_total" />
+                    <field name="committee_paid" />
+                    <field name="committee_payable" />
+                    <field name="date" />
+                    <field name="company_id" />
+                </tree>
+            </field>
+    </record>
+
+    <record id="action_committee_sale_management_tree" model="ir.actions.act_window">
+        <field name="name">Commissions commerciales</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">committee.sale.management</field>
+        <field name="view_mode">tree,pivot</field>
+    </record>
+
+    <menuitem id="committee_sale_main_menu" name="Commissions commerciales" parent="dossier_management_root_menu"
+              action="action_committee_sale_management_tree" />
+
+    <!-- gestion des type de marge business -->
+    <record id="type_marge_tree_view" model="ir.ui.view">
+            <field name="name">type.marge_management_tree_view</field>
+            <field name="model">type.marge_management</field>
+            <field name="arch" type="xml">
+                <tree string=">Types de marges">
+                    <field name="name" />
+                    <field name="marge_min" />
+                    <field name="marge_max" />
+                    <field name="date_start" />
+                    <field name="date_end" />
+                </tree>
+            </field>
+    </record>
+
+    <record id="type_marge_form_view" model="ir.ui.view">
+        <field name="name">type.marge_management_form_view</field>
+        <field name="model">type.marge_management</field>
+        <field name="arch" type="xml">
+            <form string=">Types de marges">
+                <sheet>
+                    <group col="4">
+                        <field name="name" />
+                        <field name="marge_min" />
+                        <field name="marge_max" />
+                        <field name="date_start" />
+                        <field name="date_end" />
+                    </group>
+                    <notebook >
+                        <page string="Description">
+                            <field name="description" />
+                        </page>
+                    </notebook>
+                </sheet>
+
+            </form>
+        </field>
+    </record>
+
+    <record id="action_type_marge_management_tree" model="ir.actions.act_window">
+        <field name="name">Types de marges</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">type.marge_management</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="type_marge_setting_menu" name="Types de marges" parent="dossier_mamanement_config_menu"
+              action="action_type_marge_management_tree" />
+
+</odoo>

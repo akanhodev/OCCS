@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_company_form_inh" model="ir.ui.view">
+        <field name="name">res_company.form.extended</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='all_child_ids']" position="before">
+                <header>
+                    <button name="action_generate_business_case" type="object" string="Générer les business case"/>
+                </header>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="Paramétrage Neurones">
+                    <group>
+                        <group>
+                            <field name="users_dc_notify" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

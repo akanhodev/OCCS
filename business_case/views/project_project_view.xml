@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="business_project_project_view_form_simplified" model="ir.ui.view" >
+            <field name="name">project.project.business_view</field>
+            <field name="model">project.project</field>
+            <field name="inherit_id" ref="project.edit_project"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="genrate_business_case" type="object" string="Générer le business case"  />
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

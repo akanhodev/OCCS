@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_donnee_importee,access_donnee_importee,model_donnee_importee,base.group_user,1,1,1,1
+access_lot_import_all_user,access_lot_import,model_lot_import,base.group_user,1,1,1,1
+access_import_pnm_wizard,access_import_pnm_wizard,model_import_pnm_wizard,base.group_user,1,0,1,0
+access_pnm_configuration,access_pnm_configuration,model_pnm_configuration,base.group_user,1,1,1,1
+access_donnee_importee_detail_all_user,access_donnee_importee_detail all,model_donnee_importee_detail,base.group_user,1,1,1,1

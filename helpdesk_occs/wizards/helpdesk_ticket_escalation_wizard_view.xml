@@ -8,7 +8,7 @@
             <field name="arch" type="xml">
                 <form string="Escalader le ticket">
                     <group>
-                        <field name="ticket_id" readonly="1"/>
+                        <field name="type" />
                         <field name="team_id"/>
                         <field name="reason"/>
                     </group>
@@ -23,6 +23,13 @@
                     </footer>
                 </form>
             </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="action_escalade_ticket">
+            <field name="name">Escalader un ticket</field>
+            <field name="res_model">helpdesk.ticket.escalation.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
         </record>
     </data>
 </odoo>

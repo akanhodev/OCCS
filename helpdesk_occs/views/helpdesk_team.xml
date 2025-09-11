@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Hériter de la vue form existante -->
+    <record id="helpdesk_team_view_form_inherit" model="ir.ui.view">
+        <field name="name">helpdesk.team.form.inherit</field>
+        <field name="model">helpdesk.team</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_team_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <div class="oe_title" id="title">
+                    <label for="domaine_id" string="Domaine"/>
+                    <h1><field name="domaine_id" required="1"/></h1>
+                </div>
+                <div class="oe_title" id="title">
+                    <label for="email" string="Email de diffusion"/>
+                    <h1><field name="email" required="1"/></h1>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

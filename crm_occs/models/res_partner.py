@@ -13,6 +13,7 @@ class legalStatus(models.Model):
     name = fields.Char("Nom", required=True)
     description = fields.Text("Description")
     active = fields.Boolean("Actif", default=True)
+    code = fields.Char("Code", required=True)
 
 
 class ResSegmentation(models.Model):
@@ -22,6 +23,7 @@ class ResSegmentation(models.Model):
     name = fields.Char("Nom", required=True)
     description = fields.Text("Description")
     active = fields.Boolean("Actif", default=True)
+    code = fields.Char("Code", required=True)
 
 
 class ResRegimeImposition(models.Model):
@@ -31,6 +33,7 @@ class ResRegimeImposition(models.Model):
     name = fields.Char("Nom", required=True)
     description = fields.Text("Description")
     active = fields.Boolean("Actif", default=True)
+    code = fields.Char("Code", required=True)
 
 
 class ResPartner(models.Model):
