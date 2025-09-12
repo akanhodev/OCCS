@@ -1387,7 +1387,7 @@ class OdooAPIController(http.Controller):
             company = request.env['res.company'].sudo().search([], limit=1)
 
             
-            required_company_fields = ['numero_rc', 'amount', 'date', 'code_journal', 'payment_type', 'ref', 'reference_paiement']
+            required_company_fields = ['numero_rc', 'amount', 'date', 'code_journal', 'payment_type', 'ref', 'reference_paiement' , 'reference_facture']
             for field in required_company_fields:
                 if not data.get(field):
                     return http.Response(
@@ -1427,6 +1427,15 @@ class OdooAPIController(http.Controller):
             if  reference_paiement:
                 return http.Response(
                     json.dumps({'error': 'Reference Paiement déjà utilisé'}),
+                    content_type='application/json',
+                    status=404
+                )
+            reference_facture = request.env['account.move'].sudo().search([
+                    ('reference_facture', '=', data['reference_facture'])
+                ], limit=1)
+            if not reference_facture:
+                return http.Response(
+                    json.dumps({'error': 'Reference Facture non trouvé'}),
                     content_type='application/json',
                     status=404
                 )
