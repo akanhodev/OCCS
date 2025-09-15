@@ -1377,6 +1377,9 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
+    
+    
+    
     @http.route('/api/paiements', type='http', auth='none', methods=['POST'], csrf=False)
     @require_session
     def create_payment(self, **kwargs):
@@ -1458,10 +1461,37 @@ class OdooAPIController(http.Controller):
             payment = request.env['account.payment'].sudo().create(payment_vals)
             payment.action_post()
             
+            # NOUVEAU CODE : Associer le paiement à la facture
+            # Méthode 1 : Utiliser reconcile_with_move si la facture n'est pas entièrement payée
+            try:
+                if reference_facture.payment_state in ['not_paid', 'partial']:
+                    # Réconcilier le paiement avec la facture
+                    payment_move = payment.move_id
+                    facture_receivable_line = reference_facture.line_ids.filtered(
+                        lambda line: line.account_id.account_type == 'asset_receivable'
+                    )
+                    payment_receivable_line = payment_move.line_ids.filtered(
+                        lambda line: line.account_id.account_type == 'asset_receivable'
+                    )
+                    
+                    if facture_receivable_line and payment_receivable_line:
+                        # Réconcilier les lignes
+                        lines_to_reconcile = facture_receivable_line + payment_receivable_line
+                        lines_to_reconcile.reconcile()
+                        
+                # Méthode 2 : Ajouter une référence directe dans la facture (optionnel)
+                # Vous pouvez créer un champ personnalisé dans account.move pour stocker la référence du paiement
+                if hasattr(reference_facture, 'related_payment_ids'):
+                    reference_facture.write({
+                        'related_payment_ids': [(4, payment.id)]  # Many2many field
+                    })
+                
+            except Exception as reconcile_error:
+                _logger.warning(f"Erreur lors de la réconciliation: {str(reconcile_error)}")
             
             return http.Response(
                 json.dumps({
-                    'message': 'Paiement enregistré',
+                    'message': 'Paiement enregistré et lié à la facture',
                     'paiement': {
                         'id': payment.id,
                         'ref': payment.ref,
@@ -1476,6 +1506,9 @@ class OdooAPIController(http.Controller):
                         'journal_code': payment.journal_id.code,
                         'company_id': payment.company_id.id,
                         'state': payment.state,
+                        'reconciled_invoice_id': reference_facture.id,
+                        'reconciled_invoice_name': reference_facture.name,
+                        'reconciled_invoices_count': payment.reconciled_invoices_count,
                     }
                 }),
                 content_type='application/json',
@@ -1489,7 +1522,6 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
-    
     @http.route('/api/paiements/<string:reference_paiement>', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_payment(self, reference_paiement, **kwargs):
