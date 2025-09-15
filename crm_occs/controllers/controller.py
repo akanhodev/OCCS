@@ -1460,9 +1460,6 @@ class OdooAPIController(http.Controller):
             
             payment = request.env['account.payment'].sudo().create(payment_vals)
             payment.action_post()
-            
-            # NOUVEAU CODE : Associer le paiement à la facture
-            # Méthode 1 : Utiliser reconcile_with_move si la facture n'est pas entièrement payée
             try:
                 if reference_facture.payment_state in ['not_paid', 'partial']:
                     # Réconcilier le paiement avec la facture
@@ -1478,9 +1475,6 @@ class OdooAPIController(http.Controller):
                         # Réconcilier les lignes
                         lines_to_reconcile = facture_receivable_line + payment_receivable_line
                         lines_to_reconcile.reconcile()
-                        
-                # Méthode 2 : Ajouter une référence directe dans la facture (optionnel)
-                # Vous pouvez créer un champ personnalisé dans account.move pour stocker la référence du paiement
                 if hasattr(reference_facture, 'related_payment_ids'):
                     reference_facture.write({
                         'related_payment_ids': [(4, payment.id)]  # Many2many field
