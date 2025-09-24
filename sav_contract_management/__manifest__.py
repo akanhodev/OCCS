@@ -4,7 +4,9 @@
     "category": "Services",
     "summary": "Gestion avancée des contrats de service après-vente",
     "depends": [
-        "base", "product", "sale_management", "mail", "helpdesk"
+        "base", "product", "sale_management", "mail",
+        #"helpdesk",
+        "purchase_occs"
     ],
     "data": [
         "security/ir.model.access.csv",

@@ -5,7 +5,7 @@ class SaleOrderRejectionWizard(models.TransientModel):
     _name = 'sale.order.rejection.wizard'
     _description = 'Assistant de rejet de commande'
 
-    rejection_reason = fields.Text('Motif du rejet', required=True)
+    rejection_reason = fields.Text('Motif du rejet', required=False)
 
     def action_reject(self):
         active_model = self.env.context.get('active_model')

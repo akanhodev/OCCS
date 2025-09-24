@@ -10,6 +10,9 @@ access_project_task_checklist_user,project.task_checklist user,model_project_tas
 access_project_task_checklist_manager,project.task_checklist manager,model_project_task_checklist,project.group_project_manager,1,1,1,1
 
 access_project_manager_assign_wizard,access.project.manager.assign.wizard,model_project_manager_assign_wizard,project.group_project_manager,1,1,1,1
+access_suivi.projet.wizard,access.suivi.projet.wizard,model_suivi_projet_wizard,,1,1,1,1
+access_suivi.projet.line,access.suivi.projet.line,model_suivi_projet_line,,1,1,1,1
+
 
 
 

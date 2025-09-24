@@ -19,6 +19,9 @@
 			<field name="model">hr.expense</field>
 			<field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
 			<field name="arch" type="xml">
+                <xpath expr="//button[@name='action_split_wizard']" position="attributes">
+                    <attribute name="invisible">true</attribute>
+                </xpath>
 				<xpath expr="//div[hasclass('oe_title')]" position="before">
 					<div class="oe_title">
                         <label for="type_nv" class="oe_edit_only"/>
@@ -39,8 +42,12 @@
 				</xpath>-->
 				<xpath expr="//div[@id='payment_mode']/field[@name='payment_mode']" position="attributes">
 					<attribute name="horizontal">true</attribute>
+					<attribute name="invisible">true</attribute>
 				</xpath>
-				<xpath expr="//div[@id='payment_mode']" position="after">
+                <xpath expr="//label[@id='lo']" position="attributes">
+					<attribute name="invisible">true</attribute>
+				</xpath>
+				<xpath expr="//label[@id='lo']" position="before">
 					<!--<label for="beneficiaire_id" invisible="payment_mode != 'own_account'"/>-->
 					<label for="beneficiaire_id"/>
 					<div>

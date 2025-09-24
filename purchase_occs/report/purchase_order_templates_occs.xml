@@ -1,0 +1,548 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<template id="report_purchaseorder_document">
+    <!--<t t-call="purchase_occs.basic_layout">-->
+    <t t-call="purchase_occs.basic_layout">
+
+            <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang)"/>
+            <!--<t t-set="address">
+                <div t-field="o.partner_id"
+                     t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}'/>
+            </t>
+            <t t-if="o.dest_address_id">
+                <t t-set="information_block">
+                    <strong>Shipping address:</strong>
+                    <div t-if="o.dest_address_id">
+                        <div t-field="o.dest_address_id"
+                            t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}' name="purchase_shipping_address"/>
+                    </div>
+
+                </t>
+            </t>-->
+
+            <div class="page">
+                <!-- Start Header-->
+                <div class="row">
+                    <div class="col-3 mb4">
+                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="height: 50px;width:100px;" alt="Logo"/>
+                    </div>
+                    <div class="col-9 text-end" style="margin-top:22px;" t-if="o.company_id.report_header" t-field="o.company_id.report_header" name="moto">Company tagline</div>
+                </div>
+                <div t-if="o.company_id.logo or o.company_id.report_header" class="row zero_min_height">
+                    <div class="col-12">
+                        <div style="border-bottom: 1px solid black;"/>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6" name="company_address">
+                        <ul class="list-unstyled" name="company_address_list">
+                            <li t-if="o.company_id.is_company_details_empty"><span t-field="o.company_id.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
+                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                    <strong>Company address block</strong>
+                                    <div>Contains the company address.</div>
+                                </div>
+                            </span></li>
+                            <li t-else="">
+                                <span t-field="o.company_id.company_details">
+                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                        <strong>Company details block</strong>
+                                        <div>Contains the company details.</div>
+                                    </div>
+                                </span>
+                            </li>
+                            <li t-if="not forced_vat"/>
+                            <li t-else="">
+                                <t t-esc="o.company_id.country_id.vat_label or 'Tax ID'">Tax ID</t>:
+                                <span t-esc="forced_vat">US12345671</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- End Header-->
+                <br/>
+                <!-- Partner-->
+                <!--<div class="row">
+                    <div class="col-6">
+                        Left side
+                        <strong t-if="o.dest_address_id">Adresse de livraison:</strong><br/>
+
+                        <div t-if="o.dest_address_id">
+                            <div t-field="o.dest_address_id"
+                                t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}' name="purchase_shipping_address"/>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <strong>Fournisseur:</strong>
+                        <t t-if="o.partner_id.phone">
+                                <span style="font-family: DejaVu Sans, sans-serif;">☎</span> <span t-field="o.partner_id.phone"/>
+                        </t>
+                        <br/>
+                        <div t-field="o.partner_id"
+                                t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}'/>
+                    </div>
+                </div>-->
+                <div class="row">
+                    <div class="col-6">
+                        <strong t-if="o.dest_address_id">Adresse de livraison:</strong><br/>
+                        <t t-if="o.dest_address_id.street">
+                            <span style="font-size:11px;" t-field="o.dest_address_id.street"/><br/>
+                        </t>
+                        <t t-if="o.dest_address_id.street2">
+                            <span style="font-size:11px;" t-field="o.dest_address_id.street2"/><br/>
+                        </t>
+                        <t t-if="o.dest_address_id.city">
+                            <span style="font-size:11px;" t-field="o.dest_address_id.city"/><br/>
+                        </t>
+                        <t t-if="o.dest_address_id.state_id">
+                            <span t-field="o.dest_address_id.state_id"/> <span style="font-size:11px;" t-field="o.dest_address_id.zip"/><br/>
+                        </t>
+                        <t t-if="o.dest_address_id.country_id">
+                            <span style="font-size:11px;" t-field="o.dest_address_id.country_id"/><br/>
+                        </t>
+                        <t t-if="o.dest_address_id.phone">
+                            <span style="font-family: DejaVu Sans, sans-serif;">☎</span> <span style="font-size:11px;" t-field="o.dest_address_id.phone"/>
+                        </t>
+                    </div>
+                    <div class="col-6">
+                        <strong><span t-field="o.partner_id.name"/></strong><br/>
+                        <t t-if="o.partner_id.street">
+                            <span style="font-size:11px;" t-field="o.partner_id.street"/><br/>
+                        </t>
+                        <t t-if="o.partner_id.street2">
+                            <span style="font-size:11px;" t-field="o.partner_id.street2"/><br/>
+                        </t>
+                        <t t-if="o.partner_id.city">
+                            <span style="font-size:11px;" t-field="o.partner_id.city"/><br/>
+                        </t>
+                        <t t-if="o.partner_id.state_id">
+                            <span style="font-size:11px;" t-field="o.partner_id.state_id"/> <span style="font-size:11px;" t-field="o.partner_id.zip"/><br/>
+                        </t>
+                        <t t-if="o.partner_id.country_id">
+                            <span style="font-size:11px;" t-field="o.partner_id.country_id"/><br/>
+                        </t>
+                        <t t-if="o.partner_id.phone">
+                            <span style="font-family: DejaVu Sans, sans-serif;">☎</span> <span style="font-size:11px;" t-field="o.partner_id.phone"/>
+                        </t>
+                    </div>
+                </div>
+
+                <br/>
+                <div class="oe_structure"/>
+                <div class="mt-4">
+                    <h2 t-if="o.state in ['draft', 'sent', 'to approve']">Demande de prix N° <span t-field="o.name"/></h2>
+                    <h2 t-if="o.state in ['purchase', 'done']">Bon de commande N° <span t-field="o.name"/></h2>
+                    <h2 t-if="o.state == 'cancel'">Bon de commande annulé N° <span t-field="o.name"/></h2>
+                </div>
+                <div id="informations" class="row mt-4 mb32">
+                    <div t-if="o.user_id" class="col-3 bm-2">
+                        <strong>Purchase Representative:</strong>
+                        <p t-field="o.user_id" class="m-0"/>
+                    </div>
+                    <div t-if="o.partner_ref" class="col-3 bm-2">
+                        <strong>Votre référence de commande:</strong>
+                        <p t-field="o.partner_ref" class="m-0"/>
+                    </div>
+                    <div t-if="o.state in ['purchase','done'] and o.date_approve" class="col-3 bm-2">
+                        <strong>Date de la commande:</strong>
+                        <p t-field="o.date_approve" class="m-0"/>
+                    </div>
+                    <div t-elif="o.date_order" class="col-3 bm-2">
+                        <strong>Échéance de commande:</strong>
+                        <p t-field="o.date_order" class="m-0"/>
+                    </div>
+                </div>
+                <table class="table table-sm o_main_table table-borderless mt-4">
+                <thead style="display: table-row-group">
+                    <tr style="border-bottom: 1px solid black;">
+                        <th name="th_description" class="text-start"><strong>Description</strong></th>
+                        <th name="th_taxes" class="text-center"><strong>Taxes</strong></th>
+                        <th name="th_date_req" class="text-center"><strong>Date de la demande</strong></th>
+                        <th name="th_quantity" class="text-end"><strong>Qté</strong></th>
+                        <th name="th_price_unit" class="text-end"><strong>Prix unitaire</strong></th>
+                        <th name="th_subtotal" class="text-end">
+                            <strong>Montant</strong>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-set="current_subtotal" t-value="0"/>
+                    <t t-foreach="o.order_line" t-as="line">
+                        <t t-set="current_subtotal" t-value="current_subtotal + line.price_subtotal"/>
+
+                        <tr t-att-class="'bg-200 fw-bold o_line_section' if line.display_type == 'line_section' else 'fst-italic o_line_note' if line.display_type == 'line_note' else ''">
+                            <t t-if="not line.display_type">
+                                <td id="product">
+                                    <span t-field="line.name"/>
+                                </td>
+                                <td name="td_taxes" class="text-center">
+                                    <span t-esc="', '.join(map(lambda x: x.description or x.name, line.taxes_id))"/>
+                                </td>
+                                <td class="text-center">
+                                    <span t-field="line.date_planned"/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-field="line.product_qty"/>
+                                    <span t-field="line.product_uom.name" groups="uom.group_uom"/>
+                                    <span t-if="line.product_packaging_id">
+                                        (<span t-field="line.product_packaging_qty" t-options='{"widget": "integer"}'/> <span t-field="line.product_packaging_id"/>)
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <span t-field="line.price_unit"/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-field="line.price_subtotal"
+                                        t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </t>
+                            <t t-if="line.display_type == 'line_section'">
+                                <td colspan="99" id="section">
+                                    <span t-field="line.name"/>
+                                </td>
+                                <t t-set="current_section" t-value="line"/>
+                                <t t-set="current_subtotal" t-value="0"/>
+                            </t>
+                            <t t-if="line.display_type == 'line_note'">
+                                <td colspan="99" id="note">
+                                    <span t-field="line.name"/>
+                                </td>
+                            </t>
+                        </tr>
+                        <t t-if="current_section and (line_last or o.order_line[line_index+1].display_type == 'line_section')">
+                            <tr class="is-subtotal text-end">
+                                <td colspan="99" id="subtotal">
+                                    <strong class="mr16">Sous-total</strong>
+                                    <span
+                                        t-esc="current_subtotal"
+                                        t-options='{"widget": "monetary", "display_currency": o.currency_id}'
+                                    />
+                                </td>
+                            </tr>
+                        </t>
+                    </t>
+                </tbody>
+                </table>
+
+                <div id="total" class="row justify-content-end">
+                    <div class="col-4">
+                        <table class="table table-sm table-borderless">
+                            <t t-set="tax_totals" t-value="o.tax_totals"/>
+                            <t t-call="purchase.document_tax_totals"/>
+                        </table>
+                    </div>
+                </div>
+
+                <p t-field="o.notes" class="mt-4"/>
+                <div class="oe_structure"/>
+                 <style>
+            p {
+                margin: 0 0 2px 0; /* marge haute = 0, marge basse = 2px */
+                line-height: 1.05; /* compacter l'interligne */
+                text-align: justify;
+            }
+            .col-occs {
+                width: 47%;
+                display: inline-block;
+                vertical-align: top;
+            }
+            .container {
+                width: 100%;
+                padding: 0;
+                margin: 0;
+            }
+        </style>
+                <div style="page-break-before: always;" height="279" width="216">
+                    <div class="row">
+                        <div class="col-12 text-center" style="border: 1px solid black;font-weight: bold;height: 50px;vertical-align: middle;">
+                            <br/>
+                            <h6 style="vertical-align: middle;"><strong>CONDITIONS GENERALES D'ACHAT DE ORANGE CLOUD &amp; CYBER SOLUTIONS</strong></h6>
+                        </div>
+                    </div>
+                    <br/>
+                    <div class="row">
+                        <div class="col-occs" style="font-size: 9.4px;text-justify: justify;">
+                            <p>
+                                Les commandes passées par Orange Cloud &amp; Cyber Solutions pour la fourniture d'équipements (les Equipements) et de
+services (les Prestations) sont régies par les présentes Conditions Générales d'Achat (les CGA) et par les éventuelles conditions
+particulières figurant sur le bon de commande. En cas de contradiction, les stipulations du bon de commande complètent et/ou
+annulent les stipulations des CGA, le tout formant le contrat (le Contrat) entre Orange Cloud &amp; Cyber Solutions et le
+Fournisseur (ci-après, individuellement, la Partie ou collectivement, les Parties). Les conditions générales de vente du
+Fournisseur ne font pas partie du Contrat et lui sont totalement inapplicables, ce que le Fournisseur reconnaît et accepte
+expressément.
+                            </p>
+                            <p>
+                                <strong>1. COMMANDE</strong> <br/>
+Orange Cloud &amp; Cyber Solutions remet via courrier électronique ou en mains propres l'original du bon de commande signé au
+Fournisseur. L'acceptation de la Commande à laquelle s'applique sans réserve les Conditions Générales s'effectue par tout
+moyen laissant trace écrite et sous quelque format que ce soit (décharge sur une copie du Bon de Commande ou sur un
+registre mentionnant les références du Bon de Commande, courrier ou courriel d'acceptation, etc.). Sauf précision
+contraire, cette acceptation marque l'entrée en vigueur du Contrat liant les Parties.<br/>
+Toute modification de la commande doit faire l'objet d'un accord préalable et écrit des Parties.
+                            </p>
+                            <p>
+                                <strong>2. CONDITIONS ET MODALITES DE PAIEMENT</strong>
+                                <br/>
+Le prix des Equipements et des Prestations est indiqué au sein du bon de commande.
+                            </p>
+                            <p>
+                                <strong>2.1 FACTURATION</strong><br/>
+Toutes les factures doivent faire référence au bon de commande, en sus des mentions légales. Tous les règlements seront
+effectués au Fournisseur, après réception de la facture correspondante incontestée par Orange Cloud &amp; Cyber Solutions.
+Chaque facture doit être accompagnée des certificats de réception correspondants ou des documents attestant que les
+Equipements/Prestations ont été livrés et validés par Orange Cloud &amp; Cyber Solutions.
+                            </p>
+                            <p>
+                                <strong>2.2 MODALITÉS DE PAIEMENT</strong><br/>
+Sauf indications contraires au sein du bon de commande, 100% du montant total de la commande est payable au constat de la
+parfaite exécution de la commande.
+Tous les paiements interviendront à l'issue d'une période de 60 jours calendaires courant à compter de la réception par
+Orange Cloud &amp; Cyber Solutions d'une facture
+en 4 exemplaires, accompagnée des certificats de réception correspondants.
+Sauf mention particulière au sein du bon de commande, les factures doivent être déposées à la Direction Financière sise à
+Orange Cloud &amp; Cyber Solutions, Immeuble Orange Digital Floor - Cocody Riviera Golf 4, non loin du rond-point Mel
+Theodore, boulevard Usher Assouan,Abidjan 11 BP 202 ABIDJAN,
+Email : facturation.occs@orangecloudcybersolutions.com<br/>
+Tous les paiements seront effectués par virement bancaire ou chèque barré.
+                            </p>
+                            <p>
+                                <strong>3. PENALITES POUR RETARD D'EXECUTION DE LA COMMANDE</strong><br/>
+Tout retard imputable au Fournisseur par rapport aux délais de réalisation prévus au sein du bon de commande entraîne, sans
+mise en demeure préalable, l'application des pénalités dont le montant sera égal à 2% de la valeur totale de la commande par
+jour de retard.
+Les pénalités encourues par le Fournisseur sont cumulables (elles s'additionnent pour des Equipements et Prestations
+différentes et sont sans limitation particulière), le tout sans préjudice de toute autre action dont dispose Orange Cloud &amp; Cyber
+Solutions.
+Le montant des pénalités viendra en déduction des paiements à effectuer au Fournisseur, ou par recours direct de
+Orange Cloud &amp; Cyber Solutions contre ce dernier, en cas d'insuffisance des sommes dues et si le paiement des
+pénalités n'est pas effectué dans les délais par le Fournisseur.
+                            </p>
+                            <p>
+                                <strong>4. LIVRAISON</strong><br/>
+Le Fournisseur procédera à la livraison des Equipements sous sa responsabilité sur les sites indiqués, conformément au délai
+de livraison et aux indications portées sur le bon de commande. Le Fournisseur avisera Orange Cloud &amp; Cyber Solutions de
+tout retard sur le calendrier d'exécution.
+Les Equipements importés en Côte d'Ivoire seront livrés selon l'incoterm et les conditions figurant au bon de commande.
+                            </p>
+                            <p>
+                                <strong>5. RECEPTION</strong><br/>
+Après vérifications quantitatives des Equipements et/ou opérations de réception provisoire des Prestations par Orange
+Cloud &amp; Cyber Solutions, les Parties signeront un bordereau de livraison et/ou un procès-verbal de réception
+provisoire. La réception provisoire emporte transfert de la propriété.
+En cas d'installation des Equipements par le Fournisseur, la date de la réception provisoire correspond à la date de mise en
+service des Equipements. La mise en service des Equipements fait courir la période de tests de trois mois à l'issue de laquelle
+les Parties prononceront, le cas échéant, la réception définitive.
+En cas de fonctionnement des Equipements non conforme aux normes techniques et aux attentes de Orange Cloud &amp; Cyber
+Solutions, le Fournisseur fera alors toute diligence pour présenter à nouveau les Equipements concernés, installés et mis en
+service par ses soins, aux essais de réception définitive et ce dans un délai de 48 heures courant à compter de l'information faite
+par Orange Cloud &amp; Cyber Solutions.
+La réception définitive sera constatée par la signature par les Parties d'un procès-verbal rédigé par Orange Cloud &amp;
+Cyber Solutions.
+Le délai imparti pour l'établissement du procès-verbal de réception définitive est de 30 jours. La réception définitive emporte
+transfert des risques.
+                            </p>
+                            <p>
+                                <strong>6. GARANTIE CONTRACTUELLE</strong><br/>
+Sans préjudice des dispositions légales, le Fournisseur garantit les Equipements livrés contre tout vice de fabrication dans les
+conditions normales d'utilisation, durant une période de 12 mois à compter de la date de réception définitive.
+La garantie du Fournisseur porte sur la remise en état ou le remplacement à ses frais des Equipements et des Prestations non
+conformes.<br/>
+Pendant la période de garantie, le Fournisseur intervient dès l'appel en garantie de Orange Cloud &amp; Cyber Solutions pour la
+réparation ou le remplacement au choix du Fournisseur des éléments défectueux qui seront à sa charge. Le Fournisseur
+exécutera son obligation dans un délai de 15 jours calendaires courant à compter de l'appel en garantie.
+Le Fournisseur garantit les éléments réparés ou remplacés pour une période expirant à la plus tardive des deux dates suivantes
+: (i) la date initiale de fin de garantie des équipements ou (ii) 6 mois après l'installation de l'élément réparé ou remplacé.
+                            </p>
+                            <p>
+                                <strong>7. CONFIDENTIALITE</strong><br/>
+Chaque Partie s'engage à maintenir confidentiels, sans que cette liste ne soit exhaustive, les informations de toute sorte, les
+données, les logiciels, les procédés techniques, le savoir-faire et documents de toute nature, quelle que soit leur forme,
+concernant l'autre Partie, qu'elle aurait à connaitre dans le cadre de l'exécution du Contrat. Chaque Partie s'engage à traiter
+l'information confidentielle de l'autre Partie avec soin et diligence pour éviter que, par action ou omission, elle ne soit utilisée
+ou communiquée sans autorisation. Le Fournisseur s'engage à restituer à première demande de Orange Cloud &amp; Cyber
+Solutions l'ensemble des informations confidentielles qui lui ont été communiquées.
+                            </p>
+                            <p>
+                                <strong>8. RESPONSABILITE</strong><br/>
+Le Fournisseur garantit la parfaite exécution des Prestations et de l'ensemble des obligations mises à sa charge dans le cadre du
+présent Contrat. Le Prestataire est responsable de tout dommage de quelque nature que ce soit qui pourrait être causé à Orange
+Cloud &amp; Cyber Solutions, à son personnel ou à un tiers, du fait de toute faute, erreur ou négligence relevée à l'encontre du
+Fournisseur, de son personnel ou de ses prestataires. Les conséquences de réclamations de tiers résultant de l'exécution des prestations confiées au Prestataire seront supportées en
+totalité par ce dernier si celui-ci en est responsable. II garantit ainsi Orange Cloud &amp; Cyber Solutions contre tout recours de
+tiers à raison de dommages dont il est responsable et le mettra à couvert des frais exposés pour sa défense et des indemnités
+qu'il aura pu être condamné à verser.
+                            </p>
+                            <p>
+                                <strong>9. ASSURANCE</strong><br/>
+Le Fournisseur déclare avoir souscrit et s'engage à maintenir une police d'assurance auprès d'une compagnie notoirement
+solvable, garantissant les conséquences pécuniaires des dommages causés à Orange Cloud &amp; Cyber Solutions, à son
+personnel ou à des tiers dans l'exécution du Contrat, du fait de sa responsabilité délictuelle ou contractuelle.
+Le Fournisseur s'engage à fournir une attestation d'assurance émanant de sa compagnie d'assurance et précisant les montants
+garantis à Orange Cloud &amp; Cyber Solutions dans les 10 jours calendaires qui suivent l'entrée en vigueur du Contrat.
+                            </p>
+                            <p>
+                                <strong>10. PROPRIETE INTELLECTUELLE</strong><br/>
+Le Fournisseur garantit que les Equipements et tout autre type de résultats fournis par lui à Orange Cloud &amp; Cyber Solutions
+ne contrefont aucun brevet, droit de licence, dessins et modèles, droit d'auteur, droit sur les marques ou tout autre droit de
+propriété intellectuelle d'un tiers. Le Fournisseur déclare qu'il est titulaire de tous les droits d'utilisation, de fabrication et de
+vente des Equipements et que Orange Cloud &amp; Cyber Solutions aura le droit d'utiliser et revendre les Equipements. Le
+Fournisseur accepte de défendre Orange Cloud &amp; Cyber Solutions contre toute réclamation ou action en contrefaçon des droits
+de propriété Intellectuelle d’un tiers, de payer tous les frais engagés par Orange Cloud &amp; Cyber Solutions pour sa défense, y
+compris un montant raisonnable couvrant les honoraires d'avocat, et d'indemniser Orange Cloud &amp; Cyber Solutions de tout
+dommage, perte ou préjudice subi par Orange Cloud &amp; Cyber Solutions découlant directement ou indirectement de cette
+réclamation ou action.
+                            </p>
+                        </div>
+                        <div class="col-occs" style="font-size: 9.4px;text-justify: justify;">
+                            <p>
+                                <strong>11. RESILIATION</strong><br/>
+Le présent Contrat sera résilié de plein droit, sans qu'il ne soit nécessaire pour la Partie qui en prend l'initiative de
+recourir à des formalités préalables, en cas d'inexécution ou de mauvaise exécution de ses obligations par l'autre Partie,
+ce après une mise en demeure demeurée infructueuse plus de 8 jours calendaires et ce sans préjudice de toute action en
+dommages-intérêts.
+                            </p>
+                            <p>
+                                <strong>12. FORCE MAJEURE</strong><br/>
+En cas de force majeure rendant impossible l'exécution par l'une ou l'autre des Parties de ses obligations, les obligations
+de chacune des Parties seront dans un premier temps suspendu.
+Au cas où la suspension excéderait un délai de 2 mois, le Contrat pourra être résilié de plein droit à l'initiative de l'une
+ou l'autre des Parties. Orange Cloud &amp; Cyber Solutions et le Fournisseur seront alors déliés de leurs engagements sans
+qu'une quelconque indemnité ne soit due de part et d'autre.
+                            </p>
+                            <p>
+                                    <strong>13. RSE et CONFORMITE</strong><br/>
+Orange Cloud &amp; Cyber Solutions est une filiale de la société Orange S.A., Orange S.A. y compris ses filiales - agit
+conformément à sa Charte de déontologie du Groupe et sa Politique Anticorruption du Groupe Orange, disponibles sur
+le site : https://www. orange.com/fr/Groupe/Gouvernance/Documentation-gouvernance et conformément<br/>
+à sa Politique
+Achats
+Responsables
+disponible
+sur
+le
+site
+:
+https://www.orange.com/fr/content/download/31869/949513/version/2/file/Politique+Achats+responsables+VF.pdf
+Orange SA a élaboré un « Code de Conduite Fournisseur » joint à l'Accord / Contrat (Annexe xx) pour partager avec ses
+fournisseurs ses engagements relatifs aux normes éthiques et aux comportements responsables, comprenant, de manière
+non limitative, les règles relatives aux Droits de l'Homme, à la protection de l'environnement,<br/> à la santé humaine, au
+travail des enfants et à l'interdiction de l'esclavage sous toutes ses formes, au développement durable, à la lutte contre la
+corruption et au respect des règles relatives aux sanctions économiques. Orange Cloud &amp; Cyber Solutions est en droit
+d'effectuer des modifications du Code de Conduite Fournisseur aux fins de rester conforme à toute disposition
+législative, réglementaire, décision de justice et de renforcer ses stratégies RSE et de Conformité. La dernière version
+mise à jour du Code de Conduite est disponible sur le site : http://www.fournisseurs.orange.com/documents/10155/0/Code+de+conduite+fournisseur+2017+v2/bd8a5282-41ef-4c19-9580-8004b792d7b7
+(ii) Les codes et politiques mentionnés ci-dessus illustrent les engagements d'Orange SA et du Fournisseur à se
+conformer à toute réglementation nationale et internationale et notamment :
+- La loi française n°2017-399 du 27 mars 2017 relative au devoir de vigilance des sociétés mères et des entreprises
+donneuses d'ordre<br/>
+- La loi française n°2016-1691 du 9 décembre 2016 relative à la transparence, à la lutte contre la corruption et à la
+modernisation de la vie économique dite « Sapin II » et le Code pénal français relatif aux crimes et délits financiers et
+économiques ;<br/>
+- Les sanctions internationales (embargos) ; Par conséquent, chaque Partie s'engage à ne pas être inscrite sur des listes
+telles que la « Consolidated Travel Ban and Assets Freeze List » publiée par le Comité de sanctions des Nations Unies,
+la« Specially Designated Nationals and Blocked Persons list » conservée par l'OFAC, la, « Asset Freeze Target List »
+conservée par le Ministère des Finances du Royaume-Uni, ainsi que la liste consolidée des personnes, groupes et entités
+soumises à des sanctions financières européennes.<br/>
+-La Loi américaine sur les pratiques de corruption à l'étranger (US Foreign Corrupt Practices Act),<br/>
+-la Loi britannique relative à la répression et la prévention de la corruption (UK Bribery Act),<br/>
+-la Déclaration Universelle des Droits de l'Homme ;<br/>
+-le Décret n°91-885 du 27/12/1991, portant publication des pactes internationaux relatifs aux droits de l'homme : pacte
+international relatif aux droits civils et politiques, pacte international relatif aux droits économiques, sociaux et culturels<br/>
+-la Convention relatives aux droits de l'enfant adoptée par l'Assemblée Générale des Nations Unies le 20/11/1989, par résolution n° 44/25 ;<br/>
+-le Décret n°90-1163 du 28/09/1990, portant publication de la convention des Nations Unies relatives aux droits de
+l'enfant ;<br/>
+-la Convention de l'Organisation Internationale du Travail (OIT) n° 182 du 17 juin 1999, relative à l'élimination des
+pires formes de travail des enfants ;<br/>
+-la Loi n°2002-56 du 21/01/2002, portant publication de la Convention de l'OIT n°182 du 17 juin 1999 ;<br/>
+-la Convention de l'OIT n° 138 du 26 juin 1973, relative à l'âge minimum d'admission à l'emploi ;<br/>
+-le Décret n°2002-54 du 21/01/2002, portant publication de la convention n° 138 de l'OIT n° 138 du 26 juin 1973 ;<br/>
+-la Convention de l'OCDE sur la corruption ;<br/>
+-la Loi n°2013-660 du 29/09/2013, relative à la prévention et à la lutte contre la corruption et les infractions assimilées
+et les ordonnances modificatives ;<br/>
+-la Convention de Stockholm de 1998 sur les Polluants Organiques Persistants ;<br/>
+-l’Ordonnance n° 2023-900 du 23 novembre 2023, portant Code de
+l'environnement ;<br/>
+-le Protocole de Montréal du 16 septembre 1987 relatif aux substances néfastes pour la couche d'ozone ;<br/>
+-le Décret n°92-857 du 30/11/1992, portant publication du protocole de Montréal du 16 septembre 1987 ;<br/>
+-la Convention de Bâle du 22 mars 1989 sur le Contrôle des Mouvements Transfrontaliers des Déchets Dangereux et leur Destruction ;<br/>
+-le Décret n°94-328 du 09/06/1994, portant publication de la convention de Bâle du 22 mars 1989 ;<br/>
+(Ci-après « les Règles »).
+(iii) Chaque Partie s'engage et exige de ses actionnaires, directeurs, responsables, employés, fournisseurs, filiales et sous-traitants ainsi que de chaque représentant respectif (ci-après les « Tiers ») :<br/>
+- de respecter les Règles par des moyens appropriés à la mise en œuvre effective et au maintien d'un programme de
+conformité.<br/>
+- que les Tiers et personnes qui interviendront de quelque façon que ce soit dans l'exécution du Contrat / Accord
+respectent les Règles et que (ii) l'ensemble des moyens nécessaires à l'exécution du Contrat / Accord qui auront été mis
+en œuvre par les Parties y soient conformes.<br/>
+(iv) Le Fournisseur s'engage à fournir à Orange Cloud &amp; Cyber Solutions toutes informations et données nécessaires aux
+fins i) de se conformer à toute obligation de reporting et ii) de mettre en œuvre les Règles RSE et stratégie de
+Conformité d'Orange SA.<br/>
+A la demande de Orange Cloud &amp; Cyber Solutions, le Fournisseur s'engage à participer régulièrement avec Orange SA à
+des réunions pour faire le bilan des indicateurs relatifs aux Règles et définir un plan d'action, si nécessaire.
+(v) Afin de garantir le respect des Règles pendant toute la durée du Contrat / Accord, chacune des Parties s'engage à
+fournir, sur demande et à tout moment, à l'autre Partie, l'ensemble des éléments requis pour établir ladite conformité, et à
+informer l'autre Partie, sans délai, dès lors qu'elle a connaissance ou a des raisons d'avoir connaissance, de tout
+manquement aux Règles commis par elle ou un Tiers, ainsi que des mesures correctives mises en place pour se
+conformer aux Règles.<br/>
+(vi) Orange Cloud &amp; Cyber Solutions et/ou son représentant habilité sont en droit d'auditer le Fournisseur et ses Sous-
+traitants aux fins d'évaluer efficacement le respect des Règles par le Fournisseur et ses Sous-traitants.<br/>
+(vii) Orange Cloud &amp; Cyber Solutions et/ou son représentant habilité sont en droit de demander au Fournisseur et ses
+Sous-traitants une évaluation RSE sur le périmètre des activités de leur entreprise. Il doit s'agir d'une évaluation
+réalisée par un organisme tiers reconnu en matière d'analyse extra-financière. La méthodologie d'évaluation doit
+s'appuyer sur des référentiels internationaux comme par exemple la norme ISO26000, le Global Reporting Initiative
+(GRI), ou le Global Compact. Les frais liés à l'évaluation sont à la charge du Fournisseur ou de ses Sous-traitants, à
+l'exception de certains cas particuliers liés à notre démarche de soutien aux PME.<br/>
+(viii) En cas de non-respect par l'une des Parties des Règles et des engagements mentionnés ci-dessus, l'autre Partie aura
+le droit de résilier le Contrat / Accord conformément aux dispositions de l'article « Résiliation ».
+                            </p>
+                            <p>
+                                <strong>14. CESSION-SOUS-TRAITANCE</strong><br/>
+Le Fournisseur s'interdit de céder tout ou partie de ses droits et obligations ou de sous-traiter tout ou partie des
+Prestations résultant du présent Contrat, sous quelque forme et sous quelque modalité que ce soit, sans l'accord préalable
+et écrit d'Orange Cloud &amp; Cyber Solutions.
+                            </p>
+                            <p>
+                                <strong>15. REGULARITE AU REGARD DE LA LEGISLATION SOCIALE</strong><br/>
+Le Fournisseur s'engage à réaliser ou faire réaliser le travail qui fait l'objet du présent Contrat avec des salariés
+régulièrement employés notamment au regard des affiliations au régime de la sécurité sociale et plus généralement à
+l'ensemble des obligations légales qui lui sont applicables (temps de travail, sécurité, recours à du personnel étranger,
+congés, etc.).
+                            </p>
+                            <p>
+                                <strong>16. LOI APPLICABLE ET REGLEMENT DE LITIGES</strong><br/>
+Les présentes CGA sont régies par le droit ivoirien.
+A défaut d'accord amiable dans un délai de 15 jours à compter de la survenance d'un différend relevant des présentes,
+celui-ci sera porté devant le tribunal compétent d'Abidjan par la Partie la plus diligente.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div t-attf-class="footer o_standard_footer o_company_#{o.company_id.id}_layout">
+                    <div class="text-center" style="border-top: 1px solid black;">
+                        <ul class="list-inline mb4">
+                            <div t-field="o.company_id.report_footer"/>
+                        </ul>
+
+                        <div t-if="report_type == 'pdf'" class="text-muted">
+                            Page: <span class="page"/> / <span class="topage"/>
+                        </div>
+                        <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
+                            <span t-out="o.name">(document name)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </t>
+</template>
+
+<template id="purchase_order_templates_occs">
+    <t t-call="web.html_container">
+        <t t-foreach="docs" t-as="o">
+            <t t-call="purchase_occs.report_purchaseorder_document" t-lang="o.partner_id.lang"/>
+        </t>
+    </t>
+</template>
+
+ <!-- Allow edits (e.g. studio) without changing the often inherited base template -->
+<template id="document_tax_totals" inherit_id="account.document_tax_totals_template" primary="True"></template>
+
+</odoo>

@@ -8,7 +8,7 @@ from odoo.exceptions import ValidationError, UserError
 _logger = logging.getLogger(__name__)
 
 
-class ProjectProject(models.Model):
+class ProjectProjectType(models.Model):
     _name = "project.project.type"
     _description = "Project type managment"
 
@@ -32,6 +32,7 @@ class ProjectProject(models.Model):
         'sale.order')
     opportunity_id = fields.Many2one("crm.lead", "Opportunité", required=False)
     date_recept = fields.Date("Date de reception", required=False)
+    date_pv = fields.Date("Date PV")
     partner_id = fields.Many2one("res.partner", "Client", required=False)
     reference = fields.Char("REF", required=True, default="New")
     ca_sale = fields.Float("CA HT", required=True, compute="_get_all_amount", store=True)
@@ -55,6 +56,7 @@ class ProjectProject(models.Model):
     consultation_prix_ids = fields.One2many("consultation.prix", "project_id", "Les consultations de prix")
     technical_offer = fields.Binary("Dossier technique", attachment=True)
     ebitda_file = fields.Binary("EBITDA", attachment=True)
+    projet_risque = fields.Selection([('oui', 'Oui'), ('non', 'Non')], string="Projet à risque", default='non')
 
     def _get_all_amount(self):
         for project in self:

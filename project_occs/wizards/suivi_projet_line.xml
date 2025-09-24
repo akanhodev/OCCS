@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_suivi_projet_line_tree" model="ir.ui.view">
+    <field name="name">suivi.projet.line.tree</field>
+    <field name="model">suivi.projet.line</field>
+        <field name="arch" type="xml">
+            <tree string="Résultats suivi projet" create="false" edit="false" delete="false">
+                <field name="reference"/>
+                <field name="date_recep"/>
+                <field name="fin_prev"/>
+                <field name="statut"/>
+                <field name="taux_avancement"/>
+                <field name="date_pv"/>
+                <field name="partner_id"/>
+                <field name="name"/>
+                <field name="projet_risque"/>
+                <field name="domaine"/>
+                <field name="secteur"/>
+                <field name="chef_projet"/>
+                <field name="commercial"/>
+                <field name="ca_sale"/>
+                <field name="prestataires"/>
+                <field name="service_charge"/>
+                <field name="contrat_maintenance"/>
+                <field name="renouvellement"/>
+                <field name="date_debut_contrat_maintenance"/>
+                <field name="date_fin_contrat_maintenance"/>
+                <field name="licence"/>
+                <field name="renouvellement_licence"/>
+                <field name="date_debut_contrat_licence"/>
+                <field name="date_fin_contrat_licence"/>
+                <field name="sale_margin"/>
+            </tree>
+        </field>
+    </record>
+</odoo>

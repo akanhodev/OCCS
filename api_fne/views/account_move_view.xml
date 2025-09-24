@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<record id="view_invoice_form_inherit_account_move"
+		model="ir.ui.view">
+		<field name="name">account.move</field>
+		<field name="model">account.move</field>
+		<field name="inherit_id" ref="account.view_move_form" />
+		<field name="arch" type="xml">
+			<button name="button_draft" position="after">
+                <!--attrs="{'invisible': ['|', '|',('state', '!=', 'posted'),('fne_create', '=', True),('move_type', '!=', 'out_invoice')]}"-->
+				<button name="open_wizard_fne" string="Créer Fact FNE" type="object" class="oe_highlight"
+                        invisible="state != 'posted' or fne_create == True or move_type != 'out_invoice'"
+                        style="background-color:#a1170c" groups="api_fne.group_api_fne_user"/>
+                <!--attrs="{'invisible': ['|', '|',('state', '!=', 'posted'),('fne_create', '=', False),('move_type', '!=', 'out_refund')]}"-->
+				<button name="action_send_refund_to_api" string="Créer Fact Avoir FNE" type="object" class="oe_highlight"
+                        invisible="state != 'posted' or fne_create == False or move_type != 'out_refund'"
+                        style="background-color:#a1170c" groups="api_fne.group_api_fne_user"/>
+
+			</button>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                    <div class="oe_title text-right">
+                        <h1 class="d-flex text-center">
+                            <field style="color:green;" name="fne_message" nolabel="1"
+                                   invisible="fne_create == False" readonly="1"
+                            />
+                        </h1>
+                    </div>
+                </xpath>
+
+			<field name="ref" position="after">
+                <!--attrs="{'readonly': [('state', '!=', 'draft')]}" -->
+				<field name="payment_methode"
+                       readonly="state != 'draft'"
+                       groups="api_fne.group_api_fne_user"/>
+				<field name="code_journal" invisible="1"/>
+				<field name="partner_id" invisible="1"/>
+				<field name="move_type" invisible="1"/>
+				<field name="fne_create" invisible="1"/>
+			</field>
+			<notebook position="inside">
+				<page string="Infos Fne" name="fne_infos" groups="api_fne.group_api_fne_user">
+					<group>
+						<group>
+							<field name="fne_move_id" readonly="1" force_save="1"/>
+							<field name="fne_token" readonly="1" force_save="1"/>
+						</group>
+						<group>
+							<field name="reference" readonly="1" force_save="1"/>
+							<field name="date_create" readonly="1" force_save="1"/>
+						</group>
+					</group>
+				</page>
+			</notebook>
+		</field>
+	</record>
+
+
+	<record id="view_invoice_form_inherit_account_move_line"	model="ir.ui.view">
+		<field name="name">account.move.line</field>
+		<field name="model">account.move.line</field>
+		<field name="inherit_id" ref="account.view_move_line_form"/>
+		<field name="arch" type="xml">
+			<field name="partner_id" position="after">
+				<field name="fne_move_line_id" readonly="1" groups="api_fne.group_api_fne_user"/>
+			</field>
+		</field>
+	</record>
+</odoo>
+
+

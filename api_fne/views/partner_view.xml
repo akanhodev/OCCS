@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+   <data>
+       <!--School Management Form View-->
+       <record id="school_management_res_partner_view_form" model="ir.ui.view">
+			<field name="name">res.partner.form</field>
+			<field name="model">res.partner</field>
+			<field name="inherit_id" ref="base.view_partner_form" />
+			<field name="arch" type="xml">
+
+                <field name="vat" position="after">
+					<field name="type_client" groups="api_fne.group_api_fne_user"/>
+                    <!--attrs="{'invisible': [('type_client', '!=', 'B2B')], 'required': [('type_client', '=', 'B2B')]}"-->
+					<field name="ncc"
+                           invisible="type_client != 'B2B'" required="type_client == 'B2B'"
+                           groups="api_fne.group_api_fne_user"/>
+				</field>
+      		</field>
+		</record>
+	</data>
+</odoo>

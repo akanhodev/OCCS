@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="suivi_projet_xlsx" model="ir.actions.report">
+            <field name="name">Suivi des Projets</field>
+            <field name="model">suivi.projet.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">project_occs.suivi_projet_xlsx</field>
+            <field name="report_file">project_occs.suivi_projet_xlsx</field>
+            <field name="print_report_name">Suivi des Projets</field>
+            <field name="binding_model_id" ref="model_suivi_projet_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
+    </data>
+
+</odoo>
