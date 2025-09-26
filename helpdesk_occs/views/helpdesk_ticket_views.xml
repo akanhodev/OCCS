@@ -134,6 +134,8 @@
                     <field name="is_stage_solve" invisible="1"/>
                     <field name="is_in_progress" invisible="1"/>
                     <field name="is_cancel" invisible="1"/>
+                    <field name="is_in_hold" invisible="1"/>
+                    <field name="is_returned" invisible="1"/>
                     <button name="action_assign_to_me" type="object" string="M'assigner"
                         class="btn-primary" invisible="1"/>
                     <!--invisible="is_stage_closed == True or is_stage_solve == True or is_in_progress == True"-->
@@ -142,19 +144,25 @@
                             type="object"
                             string="Assigner"
                             class="btn-primary"
-                             invisible="is_start == True"
+                             invisible="is_start == True or is_stage_closed == True or is_cancel == True or is_stage_solve == True"
                     />
-                    <!--invisible="is_stage_closed == True or is_stage_solve == True"-->
-                    <button name="%(action_escalade_ticket)s" invisible="is_stage_closed == True or is_cancel == True" string="Escalader un ticket" type="action" class="oe_highlight" />
-                    <button name="%(action_helpdesk_ticket_solved)s" invisible="is_in_progress == False" string="Résoudre le ticket" type="action" class="oe_highlight" />
-                    <button name="%(action_helpdesk_ticket_return)s" invisible="is_stage_closed == True or is_stage_solve == True" string="Retourner le ticket" type="action" class="oe_highlight" />
+                    <!--invisible="is_stage_closed == True or is_stage_solve == True" not is_stage_closed or not is_stage_solve-->
+                    <button name="%(action_escalade_ticket)s"
+                            invisible="is_start == True or is_stage_closed == True or is_cancel == True or is_stage_solve == True"
+                            string="Escalader un ticket" type="action" class="oe_highlight" />
+                    <button name="%(action_helpdesk_ticket_solved)s"
+                            invisible="is_stage_closed == True or is_cancel == True or is_stage_solve == True or is_start == True"
+                            string="Résoudre le ticket" type="action" class="oe_highlight" />
+                    <button name="%(action_helpdesk_ticket_return)s"
+                            invisible="is_start == True or is_in_progress == True or is_returned == True or is_stage_closed == True or is_cancel == True"
+                            string="Retourner le ticket" type="action" class="oe_highlight" />
                     <button
                             name="action_close_ticket"
                             type="object"
                             confirm="Êtes-vous sûr de vouloir marquer ce ticket comme clôturer ?"
                             string="Clôturer le ticket"
                             class="btn-primary"
-                             invisible="is_stage_closed == True or is_stage_solve == True"
+                             invisible="is_start == True or is_in_progress == True or is_stage_closed == True or is_in_hold == True or is_returned == True or is_cancel == True"
                     />
                     <button
                             name="action_cancel_ticket"
@@ -162,7 +170,7 @@
                             confirm="Êtes-vous sûr de annuler ce ticket ?"
                             string="Annuler le ticket"
                             class="btn-primary"
-                             invisible="is_stage_closed == True or is_stage_solve == True"
+                             invisible="is_stage_closed == True or is_stage_solve == True or is_in_progress == True or is_returned == True or is_cancel == True"
                     />
                 </header>
 

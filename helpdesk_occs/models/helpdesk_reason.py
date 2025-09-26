@@ -51,6 +51,10 @@ class HelpdeskReason(models.Model):
         string='Offre ICT',
         tracking=True,
     )
+    type_motif = fields.Selection([
+        ('0', 'Motif'),
+        ('1', 'Sous-motif'),
+    ], string='Type motif', tracking=True)
 
 
 class HelpdeskICT(models.Model):

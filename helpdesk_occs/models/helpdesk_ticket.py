@@ -15,12 +15,14 @@ class HelpdeskTicket(models.Model):
         'helpdesk.reason',
         string='Motif',
         tracking=True,
-        domain="[('domaine_id', '=', domaine_id), ('parent_id', '=', False)]",
+        domain="[('domaine_id', '=', domaine_id), ('type_motif', '=', '0')]",
     )
     sub_reason_id = fields.Many2one(
         'helpdesk.reason',
         string='Sous-motif',
-        tracking=True, domain="[('parent_id', '=', reason_id)]",
+        tracking=True,
+        #domain="[('parent_id', '=', reason_id), ('domaine_id', '=', domaine_id)]"
+        domain="[('parent_id', '=', reason_id), ('type_motif', '=', '1')]",
     )
 
     escalation_team_id = fields.Many2one(
@@ -145,6 +147,8 @@ class HelpdeskTicket(models.Model):
     is_stage_solve = fields.Boolean(compute="_compute_stage", store=True)
     is_in_progress = fields.Boolean(compute="_compute_stage", store=True)
     is_cancel = fields.Boolean(compute="_compute_stage", store=True)
+    is_in_hold = fields.Boolean(compute="_compute_stage", store=True)
+    is_returned = fields.Boolean(compute="_compute_stage", store=True)
 
 
     @api.onchange('contract_id')
@@ -178,6 +182,8 @@ class HelpdeskTicket(models.Model):
                 rec.is_stage_closed = False
                 rec.is_stage_solve = False
                 rec.is_cancel = False
+                rec.is_in_hold = False
+                rec.is_returned = False
             if rec.stage_id.is_close:
                 rec.is_stage_closed = rec.stage_id.is_close
                 if not rec.resolution_details:
@@ -186,24 +192,66 @@ class HelpdeskTicket(models.Model):
                 rec.is_stage_solve = False
                 rec.is_cancel = False
                 rec.is_start = False
+                rec.is_in_hold = False
+                rec.is_returned = False
             if rec.stage_id.is_in_progress:
                 rec.is_in_progress = rec.stage_id.is_in_progress
                 rec.is_stage_closed = False
                 rec.is_stage_solve = False
                 rec.is_cancel = False
                 rec.is_start = False
+                rec.is_in_hold = False
+                rec.is_returned = False
             if rec.stage_id.is_solved:
                 rec.is_stage_solve = rec.stage_id.is_solved
+                #Vérification des champs obligatoires pour la clôture
+                mandatory_fields = {
+                    'rootcause_id': _('Catégorie Cause racine'),
+                    'rootcause': _('Cause racine'),
+                    'resolution_details': _('Détails de la résolution'),
+                    'gravity': _('Gravité'),
+                    'impact': _('Impact'),
+                }
+                missing_fields = []
+                for field, label in mandatory_fields.items():
+                    if not self[field]:
+                        missing_fields.append(label)
+
+                if missing_fields:
+                    raise ValidationError(_(
+                        'Veuillez remplir les champs obligatoires suivants avant de clôturer le ticket :\n'
+                        '%s'
+                    ) % '\n'.join(f'- {field}' for field in missing_fields))
                 rec.is_in_progress = False
                 rec.is_stage_closed = False
                 rec.is_cancel = False
                 rec.is_start = False
+                rec.is_in_hold = False
+                rec.is_returned = False
             if rec.stage_id.is_cancel:
                 rec.is_cancel = rec.stage_id.is_cancel
                 rec.is_stage_closed = False
                 rec.is_in_progress = False
                 rec.is_stage_solve = False
                 rec.is_start = False
+                rec.is_in_hold = False
+                rec.is_returned = False
+            if rec.stage_id.is_in_hold:
+                rec.is_in_hold = rec.stage_id.is_in_hold
+                rec.is_stage_closed = False
+                rec.is_in_progress = False
+                rec.is_stage_solve = False
+                rec.is_cancel = False
+                rec.is_start = False
+                rec.is_returned = False
+            if rec.stage_id.is_returned:
+                rec.is_returned = rec.stage_id.is_returned
+                rec.is_stage_closed = False
+                rec.is_in_progress = False
+                rec.is_stage_solve = False
+                rec.is_cancel = False
+                rec.is_start = False
+                rec.is_in_hold = False
 
 
     @api.model
@@ -418,8 +466,7 @@ class HelpdeskTicket(models.Model):
             if new_stage.is_close:
                 for ticket in self:
                     if not ticket.resolution_details:
-                        raise ValidationError(
-                            "Veuillez renseigner les détails de la résolution avant de clôturer le ticket.")
+                        raise ValidationError("Veuillez renseigner les détails de la résolution avant de clôturer le ticket.")
                     # Envoi de l'email de clôture
                     ticket._send_closure_email()
         return super().write(vals)
