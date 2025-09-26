@@ -8,3 +8,5 @@ from . import helpdesk_history_escalade
 from . import helpdesk_sla
 from . import helpdesk_history_action_done
 from . import helpdesk_ticket
+from . import helpdesk_return_reason
+from . import helpdesk_team
