@@ -576,6 +576,13 @@ class HrExpense(models.Model):
         ('no', "Non"),
     ], "Est une mission", default="no")
 
+    @api.onchange("type_nv")
+    def _onchange_type_nv(self):
+        if self.type_nv == 'remboursement_no_avance':
+            self.payment_mode = 'own_account'
+        else:
+            self.payment_mode = 'company_account'
+
     @api.depends('sheet_id', 'sheet_id.account_move_ids', 'sheet_id.state')
     def _compute_state(self):
         for expense in self:

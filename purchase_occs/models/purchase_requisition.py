@@ -114,3 +114,9 @@ class PurchaseRequisitionLine(models.Model):
         for res in self:
             res.amount_total = res.price_unit * res.product_qty
 
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        if self.product_id:
+            self.product_category_id = self.product_id.categ_id.id
+        else:
+            self.product_category_id = False

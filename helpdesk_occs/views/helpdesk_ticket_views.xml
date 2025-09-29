@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
+        <record model="ir.ui.menu" id="helpdesk.menu_helpdesk_root">
+            <field name="name">SAV</field>
+        </record>
         <!--helpdesk.helpdesk_ticket_view_form-->
         <record id="helpdesk.helpdesk_ticket_view_form" model="ir.ui.view">
             <field name="name">helpdesk.ticket.form</field>
@@ -8,10 +11,10 @@
             <field name="arch" type="xml">
                 <form string="Helpdesk Ticket">
                     <header>
-                        <field name="is_stage_closed" invisible="1"/>
                         <field name="stage_id" widget="statusbar_duration" options="{'clickable': '1', 'fold_field': 'fold'}"/>
                     </header>
                     <sheet>
+                        <field name="is_stage_closed" invisible="1"/>
                         <field name="legend_blocked" invisible="1"/>
                         <field name="legend_normal" invisible="1"/>
                         <field name="legend_done" invisible="1"/>
@@ -64,6 +67,7 @@
                         <group class="mb-0 mt-4">
                             <group>
                                 <field name="active" invisible="1"/>
+                                <field name="type_reclamation" widget="radio" options="{'horizontal': True}" required="1"/>
                                 <field name="team_id" readonly="1" required="1" context="{'kanban_view_ref': 'helpdesk.helpdesk_team_view_kanban_mobile', 'default_use_sla': True}"/>
                                 <field name="user_id" string="Créé par" readonly="1" class="field_user_id" domain="['&amp;', ('id', 'in', domain_user_ids), ('share', '=', False)]" widget="many2one_avatar_user"/>
                                 <field name="domain_user_ids" readonly="is_stage_closed == True" invisible="1"/>
@@ -125,26 +129,40 @@
             <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
             <field name="arch" type="xml">
                 <header position="inside">
+                    <field name="is_start" invisible="1"/>
                     <field name="is_stage_closed" invisible="1"/>
+                    <field name="is_stage_solve" invisible="1"/>
+                    <field name="is_in_progress" invisible="1"/>
+                    <field name="is_cancel" invisible="1"/>
+                    <field name="is_in_hold" invisible="1"/>
+                    <field name="is_returned" invisible="1"/>
                     <button name="action_assign_to_me" type="object" string="M'assigner"
                         class="btn-primary" invisible="1"/>
+                    <!--invisible="is_stage_closed == True or is_stage_solve == True or is_in_progress == True"-->
                     <button
                             name="action_assign_ticket"
                             type="object"
                             string="Assigner"
                             class="btn-primary"
-                             invisible="is_stage_closed == True"
+                             invisible="is_start == True or is_stage_closed == True or is_cancel == True or is_stage_solve == True"
                     />
-                    <button name="%(action_escalade_ticket)s" invisible="is_stage_closed == True" string="Escalader un ticket" type="action" class="oe_highlight" />
-                    <button name="%(action_helpdesk_ticket_solved)s" invisible="is_stage_closed == True" string="Résoudre le ticket" type="action" class="oe_highlight" />
-                    <button name="%(action_helpdesk_ticket_return)s" invisible="is_stage_closed == True" string="Retourner le ticket" type="action" class="oe_highlight" />
+                    <!--invisible="is_stage_closed == True or is_stage_solve == True" not is_stage_closed or not is_stage_solve-->
+                    <button name="%(action_escalade_ticket)s"
+                            invisible="is_start == True or is_stage_closed == True or is_cancel == True or is_stage_solve == True"
+                            string="Escalader un ticket" type="action" class="oe_highlight" />
+                    <button name="%(action_helpdesk_ticket_solved)s"
+                            invisible="is_stage_closed == True or is_cancel == True or is_stage_solve == True or is_start == True"
+                            string="Résoudre le ticket" type="action" class="oe_highlight" />
+                    <button name="%(action_helpdesk_ticket_return)s"
+                            invisible="is_start == True or is_in_progress == True or is_returned == True or is_stage_closed == True or is_cancel == True"
+                            string="Retourner le ticket" type="action" class="oe_highlight" />
                     <button
                             name="action_close_ticket"
                             type="object"
                             confirm="Êtes-vous sûr de vouloir marquer ce ticket comme clôturer ?"
                             string="Clôturer le ticket"
                             class="btn-primary"
-                             invisible="is_stage_closed == True"
+                             invisible="is_start == True or is_in_progress == True or is_stage_closed == True or is_in_hold == True or is_returned == True or is_cancel == True"
                     />
                     <button
                             name="action_cancel_ticket"
@@ -152,7 +170,7 @@
                             confirm="Êtes-vous sûr de annuler ce ticket ?"
                             string="Annuler le ticket"
                             class="btn-primary"
-                             invisible="is_stage_closed == True"
+                             invisible="is_stage_closed == True or is_stage_solve == True or is_in_progress == True or is_returned == True or is_cancel == True"
                     />
                 </header>
 
@@ -164,16 +182,16 @@
                     </div>
                 </xpath>
                 <xpath expr="//field[@name='user_id']" position="after">
-                    <field name="domaine_id" options="{'edit': '0', 'delete': '0'}" readonly="is_stage_closed == True"/>
-                    <field name="reason_id"  options="{'edit': '0', 'delete': '0'}" readonly="is_stage_closed == True"/>
-                    <field name="sub_reason_id"  options="{'edit': '0', 'delete': '0'}" readonly="is_stage_closed == True"/>
+                    <field name="domaine_id"  options="{'no_create': True, 'no_open': True}" readonly="is_stage_closed == True"/>
+                    <field name="reason_id"   options="{'no_create': True, 'no_open': True}" readonly="is_stage_closed == True"/>
+                    <field name="sub_reason_id"   options="{'no_create': True, 'no_open': True}" readonly="is_stage_closed == True"/>
                     <field name="gravity" readonly="is_stage_closed == True"/>
                     <field name="frequence" readonly="is_stage_closed == True"/>
                     <field name="type_intervention" readonly="is_stage_closed == True"/>
                     <field name="niveau_impact" readonly="is_stage_closed == True"/>
                 </xpath>
                 <xpath expr="//field[@name='partner_id']" position="after">
-                    <field name="contract_id" readonly="is_stage_closed == True" options="{'edit': '0', 'delete': '0'}"/>
+                    <field name="address_id" readonly="is_stage_closed == True"/>
                     <label for="start_date" string="Période"/>
                     <div>
                         <field name="start_date" class="oe_inline"/>
@@ -181,11 +199,16 @@
                         <field name="end_date" class="oe_inline"/>
                     </div>
                     <field name="etat_contact" readonly="1"/>
-                    <field name="product_id" readonly="is_stage_closed == True" options="{'edit': '0', 'delete': '0'}"/>
+                    <field name="product_id" readonly="is_stage_closed == True"  options="{'no_create': True, 'no_open': True}"/>
                 </xpath>
                 <xpath expr="//field[@name='partner_id']" position="before">
                     <field name="plaignant" readonly="is_stage_closed == True"/>
                     <field name="plaignant_phone" readonly="is_stage_closed == True"/>
+                    <field name="contract_id" readonly="is_stage_closed == True"
+                           invisible="type_reclamation == 'ose'"  options="{'no_create': True, 'no_open': True}" required="type_reclamation == 'osm'"/>
+                    <field name="order_id" readonly="is_stage_closed == True" options="{'no_create': True, 'no_open': True}"
+                           invisible="type_reclamation == 'osm'"  required="type_reclamation == 'ose'"/>
+                    <field name="ref_telco" placeholder="Ref telco" readonly="is_stage_closed == True"/>
                 </xpath>
                 <xpath expr="//field[@name='partner_id']" position="after">
                     <field name="saler_user_id" readonly="is_stage_closed == True"/>
@@ -238,7 +261,7 @@
                             </group>
                         </group>
                     </page>
-                    <page name="action_done_history" string="Historique des actions menées">
+                    <page name="action_done_history_ids" string="Historique des actions menées">
                         <field name="action_done_history_ids" readonly="is_stage_closed == True">
                             <tree string="Historique des actions menées" editable="bottom">
                                 <field name="date" readonly="1"/>
@@ -259,7 +282,7 @@
                             </tree>
                         </field>
                     </page>
-                    <page name="escalade_history" string="Historisation des escalades">
+                    <page name="escalation_history_ids" string="Historisation des escalades">
                         <field name="escalation_history_ids" readonly="is_stage_closed == True">
                             <tree string="Historique des escalades" create="0" delete="0">
                                 <field name="date_start"/>
@@ -269,6 +292,7 @@
                                 <field name="team_id"/>
                                 <field name="stage_id"/>
                                 <field name="user_id"/>
+                                <field name="ticket_id" column_invisible="True"/>
                             </tree>
                         </field>
                     </page>

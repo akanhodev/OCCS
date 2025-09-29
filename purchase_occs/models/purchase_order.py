@@ -25,7 +25,7 @@ class PurchaseOrder(models.Model):
     amount_before_savings = fields.Float("Montant avant saving")
     marge_saving = fields.Float("Montant saving", compute='_compute_marge_saving', store=True)
     perc_marge_saving = fields.Float("Pourcentage saving", compute='_compute_marge_saving', store=True)
-    rejection_reason = fields.Text('Motif du rejet', required=True)
+    rejection_reason = fields.Text('Motif du rejet', required=False)
     date_reject = fields.Datetime("Date de rejet")
     rejected_by = fields.Many2one("res.users", "Rejeté par")
     check_validation = fields.Boolean("Etat de validation", default=False, compute="_check_validation")

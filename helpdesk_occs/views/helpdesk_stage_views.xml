@@ -8,6 +8,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='sequence']" position="after">
                 <field name="is_start"/>
+                <field name="is_in_progress"/>
                 <field name="is_close"/>
                 <field name="is_cancel"/>
                 <field name="is_solved"/>

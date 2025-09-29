@@ -10,17 +10,19 @@ _logger = logging.getLogger(__name__)
 class HelpdeskTicket(models.Model):
     _inherit = 'helpdesk.ticket'
 
-    domaine_id = fields.Many2one("domaine.business", "Domaine", required=False)
+
     reason_id = fields.Many2one(
         'helpdesk.reason',
         string='Motif',
         tracking=True,
-        domain="[('domaine_id', '=', domaine_id), ('parent_id', '=', False)]",
+        domain="[('domaine_id', '=', domaine_id), ('type_motif', '=', '0')]",
     )
     sub_reason_id = fields.Many2one(
         'helpdesk.reason',
         string='Sous-motif',
-        tracking=True, domain="[('parent_id', '=', reason_id)]",
+        tracking=True,
+        #domain="[('parent_id', '=', reason_id), ('domaine_id', '=', domaine_id)]"
+        domain="[('parent_id', '=', reason_id), ('type_motif', '=', '1')]",
     )
 
     escalation_team_id = fields.Many2one(
@@ -30,7 +32,6 @@ class HelpdeskTicket(models.Model):
     )
 
     escalation_count = fields.Integer(
-        compute='_compute_escalation_count',
         string='Nombre d\'escalades',
     )
 
@@ -48,7 +49,8 @@ class HelpdeskTicket(models.Model):
     plaignant_phone = fields.Char(
         string='Téléphone du plaignant',
     )
-    contract_id = fields.Many2one('sav.contract', string='Contrat', domain="[('partner_id', '=', partner_id)]",
+    contract_id = fields.Many2one('sav.contract', string="Référence Abonnement",
+                                  #domain="[('partner_id', '=', partner_id),('state', '=', 'active')]",
                                   required=False)
     product_id = fields.Many2one('sav.contract.line', string='Produit/Service concerné',
                                  domain="[('contract_id', '=', contract_id)]", required=False)
@@ -59,11 +61,6 @@ class HelpdeskTicket(models.Model):
     resolution_date = fields.Datetime('Date de résolution', readonly=True)
     gravity = fields.Selection([('24', "24H"), ('48', "48H"), ('72', "72H")],
                                string="Gravité", required=True)
-    escalation_history_ids = fields.One2many(
-        'helpdesk.ticket.escalation.history',
-        'ticket_id',
-        string='Historique des escalades'
-    )
     current_escalation_start = fields.Datetime(string='Début de l\'étape courante')
     reason_escalade = fields.Text(
         string='Raison de l\'escalade',
@@ -95,27 +92,21 @@ class HelpdeskTicket(models.Model):
         tracking=True,
         help='Date de la première escalade du ticket'
     )
+
     time_to_escalation = fields.Float(
         string='Temps avant escalade (heures)',
         compute='_compute_time_to_escalation',
         store=True,
         help='Temps écoulé entre la création du ticket et la première escalade'
     )
+
     frequence = fields.Selection([('alea', "Aléatoire"), ('syst', "Systématique")], string="Fréquence", default='alea')
-    impact = fields.Html('Impact', required=False, sanitize=True, strip_style=True)
-    observation = fields.Html('Observation', required=False, sanitize=True, strip_style=True)
+    impact = fields.Text('Impact', required=False)
+    observation = fields.Text('Observation', required=False)
     type_intervention = fields.Selection([('materiel', "Matériel"), ('logiciel', "Logiciel"), ('other', "Autres")],
                                          string="Type d'intervention", required=False)
     niveau_impact = fields.Selection([('critique', "Critique"), ('majeur', "Majeur"), ('mineur', "Mineur")],
                                          string="Niveau d'impact", required=False, default='critique')
-    recommandation = fields.Html('Recommendations', required=False, sanitize=True, strip_style=True)
-
-    action_done_history_ids = fields.One2many(
-        'helpdesk.ticket.action.done_history',
-        'ticket_id',
-        string='Historique des actions menées'
-    )
-    is_stage_closed = fields.Boolean(compute="_compute_is_stage_closed", store=True)
     user_id = fields.Many2one(
         'res.users', string='Créé par',
         #compute='_compute_user_and_stage_ids',
@@ -124,15 +115,54 @@ class HelpdeskTicket(models.Model):
         default=lambda self: self.env.user.id
         #domain=lambda self: [('groups_id', 'in', self.env.ref('helpdesk.group_helpdesk_user').id)]
     )
-    #domaine_id = fields.Many2one("domaine.business", "Domaine", required=False)
+    domaine_id = fields.Many2one("domaine.business", "Domaine", required=False)
     start_date = fields.Date(related="contract_id.start_date", string='Date de début', store=True)
     end_date = fields.Date(related="contract_id.end_date", string='Date de fin', store=True)
     etat_contact = fields.Selection(related='contract_id.state', store=True, string='État du contact')
+    escalation_history_ids = fields.One2many(
+        comodel_name='helpdesk.ticket.escalation.history',
+        inverse_name='ticket_id',
+        string='Historique des escalades'
+    )
+    action_done_history_ids = fields.One2many(
+        comodel_name='helpdesk.ticket.action.done_history',
+        inverse_name='ticket_id',
+        string='Historique des actions menées'
+    )
     return_reason_ids = fields.One2many(
-        'helpdesk.return.reason',
-        'ticket_id',
+        comodel_name='helpdesk.return.reason',
+        inverse_name='ticket_id',
         string='Historique des retours'
     )
+    ref_telco = fields.Char(string="Référence Telco")
+    address_id = fields.Many2one("res.partner", string="Adresse",
+                                 domain="[('parent_id', '=', partner_id)]",
+                                 help="Adresse de facturation du client pour ce ticket")
+    type_reclamation = fields.Selection([('osm', "OSM"), ('ose', "OSE")],
+                                         string="Type de réclamation", default='osm')
+    order_id = fields.Many2one('sale.order', string="Référence Abonnement", domain="[('is_subscription', '=', True)]",
+                               required=False)
+    is_start = fields.Boolean(compute="_compute_stage", store=True)
+    is_stage_closed = fields.Boolean(compute="_compute_stage", store=True)
+    is_stage_solve = fields.Boolean(compute="_compute_stage", store=True)
+    is_in_progress = fields.Boolean(compute="_compute_stage", store=True)
+    is_cancel = fields.Boolean(compute="_compute_stage", store=True)
+    is_in_hold = fields.Boolean(compute="_compute_stage", store=True)
+    is_returned = fields.Boolean(compute="_compute_stage", store=True)
+
+
+    @api.onchange('contract_id')
+    def _get_contract_id(self):
+        for rec in self:
+            if rec.contract_id :
+                rec.partner_id = rec.contract_id.partner_id.id
+
+    @api.onchange('order_id')
+    def _get_order_id(self):
+        for rec in self:
+            if rec.order_id:
+                #raise ValidationError(_("Vous ne pouvez pas Escalader un ticket à une même équipe !"))
+                rec.partner_id = rec.order_id.partner_id.id
 
     @api.onchange('team_id')
     def _get_domaine_id(self):
@@ -150,10 +180,86 @@ class HelpdeskTicket(models.Model):
             if not ticket.stage_id or ticket.stage_id not in ticket.team_id.stage_ids:
                 ticket.stage_id = ticket.team_id._determine_stage()[ticket.team_id.id]"""
 
-    @api.depends('stage_id.is_close')
-    def _compute_is_stage_closed(self):
+    @api.depends('stage_id')
+    def _compute_stage(self):
         for rec in self:
-            rec.is_stage_closed = rec.stage_id.is_close
+            if rec.stage_id.is_start:
+                rec.is_start = rec.stage_id.is_start
+                rec.is_in_progress = False
+                rec.is_stage_closed = False
+                rec.is_stage_solve = False
+                rec.is_cancel = False
+                rec.is_in_hold = False
+                rec.is_returned = False
+            if rec.stage_id.is_close:
+                rec.is_stage_closed = rec.stage_id.is_close
+                if not rec.resolution_details:
+                    raise ValidationError("Veuillez renseigner les détails de la résolution avant de clôturer le ticket.")
+                rec.is_in_progress = False
+                rec.is_stage_solve = False
+                rec.is_cancel = False
+                rec.is_start = False
+                rec.is_in_hold = False
+                rec.is_returned = False
+            if rec.stage_id.is_in_progress:
+                rec.is_in_progress = rec.stage_id.is_in_progress
+                rec.is_stage_closed = False
+                rec.is_stage_solve = False
+                rec.is_cancel = False
+                rec.is_start = False
+                rec.is_in_hold = False
+                rec.is_returned = False
+            if rec.stage_id.is_solved:
+                rec.is_stage_solve = rec.stage_id.is_solved
+                #Vérification des champs obligatoires pour la clôture
+                mandatory_fields = {
+                    'rootcause_id': _('Catégorie Cause racine'),
+                    'rootcause': _('Cause racine'),
+                    'resolution_details': _('Détails de la résolution'),
+                    'gravity': _('Gravité'),
+                    'impact': _('Impact'),
+                }
+                missing_fields = []
+                for field, label in mandatory_fields.items():
+                    if not self[field]:
+                        missing_fields.append(label)
+
+                if missing_fields:
+                    raise ValidationError(_(
+                        'Veuillez remplir les champs obligatoires suivants avant de clôturer le ticket :\n'
+                        '%s'
+                    ) % '\n'.join(f'- {field}' for field in missing_fields))
+                rec.is_in_progress = False
+                rec.is_stage_closed = False
+                rec.is_cancel = False
+                rec.is_start = False
+                rec.is_in_hold = False
+                rec.is_returned = False
+            if rec.stage_id.is_cancel:
+                rec.is_cancel = rec.stage_id.is_cancel
+                rec.is_stage_closed = False
+                rec.is_in_progress = False
+                rec.is_stage_solve = False
+                rec.is_start = False
+                rec.is_in_hold = False
+                rec.is_returned = False
+            if rec.stage_id.is_in_hold:
+                rec.is_in_hold = rec.stage_id.is_in_hold
+                rec.is_stage_closed = False
+                rec.is_in_progress = False
+                rec.is_stage_solve = False
+                rec.is_cancel = False
+                rec.is_start = False
+                rec.is_returned = False
+            if rec.stage_id.is_returned:
+                rec.is_returned = rec.stage_id.is_returned
+                rec.is_stage_closed = False
+                rec.is_in_progress = False
+                rec.is_stage_solve = False
+                rec.is_cancel = False
+                rec.is_start = False
+                rec.is_in_hold = False
+
 
     @api.model
     def _get_view(self, view_id=None, view_type='form', **options):
@@ -367,8 +473,7 @@ class HelpdeskTicket(models.Model):
             if new_stage.is_close:
                 for ticket in self:
                     if not ticket.resolution_details:
-                        raise ValidationError(
-                            "Veuillez renseigner les détails de la résolution avant de clôturer le ticket.")
+                        raise ValidationError("Veuillez renseigner les détails de la résolution avant de clôturer le ticket.")
                     # Envoi de l'email de clôture
                     ticket._send_closure_email()
         return super().write(vals)

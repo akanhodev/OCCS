@@ -14,14 +14,22 @@
                     <field name="name" readonly="1"/>
                     <group>
                         <group string="Informations du client">
-                            <field name="partner_id"/>
+                            <field name="partner_id" required="1"/>
+                            <field name="address_id" options="{'no_open': True, 'no_create': True}" invisible="1"/>
                             <field name="contract_type"/>
-                            <field name="saler_user_id" />
+                            <field name="saler_user_id" options="{'no_open': True, 'no_create': True}"/>
+                            <field name="domaine_business_id" required="1"/>
+                            <field name="ref_telco" placeholder="Ref telco"/>
                         </group>
                         <group string="Durée">
                             <field name="start_date"/>
                             <field name="end_date"/>
                             <field name="duration"/>
+                            <separator string="Contact sur site"/>
+                            <field name="address_site" required="1"/>
+                            <field name="contact_site" placeholder="Nom &amp; Prénom"/>
+                            <field name="phone_site" required="1"/>
+                            <field name="email_site"/>
                             <field name="company_id" invisible="1"/>
                         </group>
 
@@ -45,6 +53,12 @@
                         </page>
                     </notebook>
                 </sheet>
+                <!-- Chatter -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" groups="base.group_user"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -106,7 +120,7 @@
         <field name="name">sav.contract.pivot</field>
         <field name="model">sav.contract</field>
         <field name="arch" type="xml">
-            <pivot string="Analyse Contrats SAV">
+            <pivot string="Analyse Contrat SAV">
                 <field name="partner_id" groupby="True"/>
                 <field name="contract_type" groupby="True"/>
                 <field name="id" type="count"/>
@@ -115,11 +129,11 @@
     </record>
 
     <record id="action_sav_contract" model="ir.actions.act_window">
-        <field name="name">Contrats SAV</field>
+        <field name="name">Contrat SAV</field>
         <field name="res_model">sav.contract</field>
         <field name="view_mode">tree,form,kanban,graph,pivot</field>
     </record>
 
-    <menuitem id="menu_sav_root" name="SAV" sequence="10"/>
-    <menuitem id="menu_sav_contract" name="Contrats SAV" parent="menu_sav_root" action="action_sav_contract"/>
+    <menuitem id="menu_sav_root" name="Contrat SAV" sequence="10"/>
+    <menuitem id="menu_sav_contract" name="Contrat SAV" parent="menu_sav_root" action="action_sav_contract"/>
 </odoo>

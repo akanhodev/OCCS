@@ -8,7 +8,7 @@ class PurchaseOrderRejectionWizard(models.TransientModel):
     _name = 'purchase.order.rejection.wizard'
     _description = 'Assistant de rejet de commande'
 
-    rejection_reason = fields.Text('Motif du rejet', required=True)
+    rejection_reason = fields.Text('Motif du rejet', required=False)
 
     def action_reject(self):
         _logger.warning(self.env.context)

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_api_wizard_form" model="ir.ui.view">
+            <field name="name">api.wizard.form</field>
+            <field name="model">api.wizard</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group string="Infos facture">
+                            <group>
+                                <field name="payment_methode" required="1"/>
+                            </group>
+                            <group>
+                                <field name="move_id" readonly="1" required="1"/>
+                            </group>
+                        </group>
+                        <group string="Infos client">
+                            <group>
+                                <field name="type_client" readonly="1" required="1"/>
+                                <field name="partner_id" readonly="1" required="1"/>
+                                <!--attrs="{'required': [('type_client', '=', 'B2B')],'invisible': [('type_client', '!=', 'B2B')]}"-->
+                                <field name="ncc" readonly="1"
+                                       required="type_client == 'B2B'" invisible="type_client != 'B2B'"
+                                />
+                            </group>
+                            <group>
+                                <field name="partner_phone" readonly="1" required="1"/>
+                                <field name="partner_email" readonly="1" required="1"/>
+                            </group>
+                        </group>
+
+                        <!--<group string="Infos Api">
+                            <group>
+                                <field name="url" readonly="1" required="1"/>
+                                <field name="api_key" readonly="1" required="1" />
+                                <field name="pos" readonly="1" required="1" />
+                            </group>
+                            <group>
+                                <field name="company_id" readonly="1" required="1"/>
+                                <field name="user_id"/>
+                            </group>
+                        </group>-->
+
+						<footer>
+                            <button name="action_wizard" string="Confirmer" type="object"
+							class="oe_highlight"/>
+						        ou
+						    <button string="Annuler" class="oe_link" special="cancel" />
+                        </footer>
+					</sheet>
+                </form>
+            </field>
+        </record>
+        <record id="wizard_api_action" model="ir.actions.act_window">
+            <field name="name">Api Fne</field>
+            <field name="res_model">api.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

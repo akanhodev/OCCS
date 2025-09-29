@@ -5,7 +5,7 @@ class ResPartnerRejectionWizard(models.TransientModel):
     _name = 'res.partner.rejection.wizard'
     _description = 'Assistant de rejet des clients'
 
-    rejection_reason = fields.Text('Motif du rejet', required=True)
+    rejection_reason = fields.Text('Motif du rejet', required=False)
 
     def action_reject(self):
         active_model = self.env.context.get('active_model')

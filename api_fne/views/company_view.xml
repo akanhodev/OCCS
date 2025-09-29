@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+        <record model="ir.ui.view" id="view_company_form_view">
+            <field name="name">res.company.form</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="base.view_company_form"/>
+            <field name="arch" type="xml">
+                <!--<field name="phone" position="before">
+                    <field name="parcelle" />
+                    <field name="mobile" />
+                </field>-->
+                <notebook position="inside">
+                    <page string="Api Fne" name="other_info" groups="api_fne.group_api_fne_user">
+                        <group>
+                            <group>
+                                <field name="url"/>
+                                <field name="api_key"/>
+                                <field name="pos"/>
+                                <field name="entity"/>
+                            </group>
+                        </group>
+                    </page>
+                </notebook>
+            </field>
+        </record>
+</odoo>

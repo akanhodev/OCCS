@@ -1,4 +1,5 @@
-from odoo import fields, models, api
+from odoo import fields, models, api, _
+from odoo.exceptions import ValidationError
 
 
 class HelpdeskTicketEscalationWizard(models.TransientModel):
@@ -48,8 +49,11 @@ class HelpdeskTicketEscalationWizard(models.TransientModel):
         self.ensure_one()
 
         ticket = self.env['helpdesk.ticket'].browse(self.env.context.get('active_id'))
+        current_team_id = ticket.team_id
+        if current_team_id.domaine_id.id == self.team_id.domaine_id.id and self.type == 'escalade':
+            raise ValidationError(_("Vous ne pouvez pas Escalader un ticket à une même équipe !"))
         if ticket:
-            ticket._send_assigned_team_email(self.team_id)
+            #ticket._send_assigned_team_email(self.team_id)
             ticket.write({'team_id': self.team_id.id, 'reason_escalade': self.reason, 'type_operation': self.type})
             ticket.action_escalate_ticket()
 
