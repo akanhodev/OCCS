@@ -377,6 +377,7 @@ paths:
                   origin,
                   reference_facture,
                   invoice_lines,
+                  ref_abonnement
                 ]
               properties:
                 numero_rc:
@@ -390,7 +391,7 @@ paths:
                 reference_facture:
                   {
                     type: string,
-                    description: La référence de la factu d'origine,
+                    description: La référence de la facture d'origine,
                   }
                 code_domaine:
                   { type: string, enum: ["UCC", "CS", "CLD", "CE", "AUT"] }
