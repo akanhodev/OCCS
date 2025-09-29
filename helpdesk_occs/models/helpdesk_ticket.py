@@ -157,6 +157,13 @@ class HelpdeskTicket(models.Model):
             if rec.contract_id :
                 rec.partner_id = rec.contract_id.partner_id.id
 
+    @api.onchange('order_id')
+    def _get_order_id(self):
+        for rec in self:
+            if rec.order_id:
+                #raise ValidationError(_("Vous ne pouvez pas Escalader un ticket à une même équipe !"))
+                rec.partner_id = rec.order_id.partner_id.id
+
     @api.onchange('team_id')
     def _get_domaine_id(self):
         for rec in self:
