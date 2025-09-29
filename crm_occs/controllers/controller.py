@@ -1656,7 +1656,7 @@ class OdooAPIController(http.Controller):
                 content_type='application/json',
                 status=500
             )
-    @http.route('/produits/<string:default_code>', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/api/produits/<string:default_code>', type='http', auth='none', methods=['GET'], csrf=False)
     @require_session
     def get_product_detail(self, default_code, **kwargs):
         """Récupération du détail d'un produit spécifique"""
