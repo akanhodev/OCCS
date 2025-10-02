@@ -192,14 +192,16 @@
                 </xpath>
                 <xpath expr="//field[@name='partner_id']" position="after">
                     <field name="address_id" readonly="is_stage_closed == True"/>
-                    <label for="start_date" string="Période"/>
-                    <div>
+                    <label for="start_date" string="Période" invisible="type_reclamation == 'ose'"/>
+                    <div invisible="type_reclamation == 'ose'">
                         <field name="start_date" class="oe_inline"/>
                         <span> - </span>
                         <field name="end_date" class="oe_inline"/>
                     </div>
-                    <field name="etat_contact" readonly="1"/>
-                    <field name="product_id" readonly="is_stage_closed == True"  options="{'no_create': True, 'no_open': True}"/>
+                    <field name="etat_contact" readonly="1" invisible="type_reclamation == 'ose'"/>
+                    <field name="subscription_state" readonly="1" invisible="type_reclamation == 'osm'"/>
+                    <field name="product_id" invisible="type_reclamation == 'ose'" readonly="is_stage_closed == True"  options="{'no_create': True, 'no_open': True}"/>
+                    <field name="order_line_id" invisible="type_reclamation == 'osm'" readonly="is_stage_closed == True"  options="{'no_create': True, 'no_open': True}"/>
                 </xpath>
                 <xpath expr="//field[@name='partner_id']" position="before">
                     <field name="plaignant" readonly="is_stage_closed == True"/>
@@ -208,7 +210,8 @@
                            invisible="type_reclamation == 'ose'"  options="{'no_create': True, 'no_open': True}" required="type_reclamation == 'osm'"/>
                     <field name="order_id" readonly="is_stage_closed == True" options="{'no_create': True, 'no_open': True}"
                            invisible="type_reclamation == 'osm'"  required="type_reclamation == 'ose'"/>
-                    <field name="ref_telco" placeholder="Ref telco" readonly="is_stage_closed == True"/>
+                    <field name="subscription_end_date" invisible="type_reclamation == 'osm'" readonly="1"/>
+                    <field name="ref_telco" placeholder="Ref telco" readonly="is_stage_closed == True" invisible="type_reclamation == 'ose'"/>
                 </xpath>
                 <xpath expr="//field[@name='partner_id']" position="after">
                     <field name="saler_user_id" readonly="is_stage_closed == True"/>
