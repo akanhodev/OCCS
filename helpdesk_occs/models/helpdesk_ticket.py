@@ -6,6 +6,15 @@ from odoo.exceptions import ValidationError, UserError
 import logging
 _logger = logging.getLogger(__name__)
 
+SUBSCRIPTION_STATES = [
+    ('1_draft', 'Quotation'),  # Quotation for a new subscription
+    ('2_renewal', 'Renewal Quotation'),  # Renewal Quotation for existing subscription
+    ('3_progress', 'In Progress'),  # Active Subscription or confirmed renewal for active subscription
+    ('4_paused', 'Paused'),  # Active subscription with paused invoicing
+    ('5_renewed', 'Renewed'),  # Active or ended subscription that has been renewed
+    ('6_churn', 'Churned'),  # Closed or ended subscription
+    ('7_upsell', 'Upsell'),  # Quotation or SO upselling a subscription
+]
 
 class HelpdeskTicket(models.Model):
     _inherit = 'helpdesk.ticket'
@@ -118,7 +127,7 @@ class HelpdeskTicket(models.Model):
     domaine_id = fields.Many2one("domaine.business", "Domaine", required=False)
     start_date = fields.Date(related="contract_id.start_date", string='Date de début', store=True)
     end_date = fields.Date(related="contract_id.end_date", string='Date de fin', store=True)
-    etat_contact = fields.Selection(related='contract_id.state', store=True, string='État du contact')
+    etat_contact = fields.Selection(related='contract_id.state', store=True, string='État du contrat')
     escalation_history_ids = fields.One2many(
         comodel_name='helpdesk.ticket.escalation.history',
         inverse_name='ticket_id',
@@ -142,6 +151,10 @@ class HelpdeskTicket(models.Model):
                                          string="Type de réclamation", default='osm')
     order_id = fields.Many2one('sale.order', string="Référence Abonnement", domain="[('is_subscription', '=', True)]",
                                required=False)
+    order_line_id = fields.Many2one('sale.order.line', string="Produit/Service concerné",
+                               domain="[('product_template_id.recurring_invoice', '=', True),('order_id.is_subscription', '=', True),('order_id', '=', order_id)]")
+    subscription_end_date = fields.Date(string='Fin abonnement')
+    subscription_state = fields.Selection(related='order_id.subscription_state', store=True, string='État du contrat')
     is_start = fields.Boolean(compute="_compute_stage", store=True)
     is_stage_closed = fields.Boolean(compute="_compute_stage", store=True)
     is_stage_solve = fields.Boolean(compute="_compute_stage", store=True)
@@ -163,6 +176,7 @@ class HelpdeskTicket(models.Model):
             if rec.order_id:
                 #raise ValidationError(_("Vous ne pouvez pas Escalader un ticket à une même équipe !"))
                 rec.partner_id = rec.order_id.partner_id.id
+                rec.subscription_end_date = rec.order_id.end_date
 
     @api.onchange('team_id')
     def _get_domaine_id(self):
@@ -829,3 +843,8 @@ class HelpdeskTicket(models.Model):
 
 
 
+# class SaleOrderLine(models.Model):
+#     _inherit = "sale.order.line"
+#
+#     # order_id.is_subscription
+#     order_id = fields.Many2one('sale.order', string="Order", domain="[('is_subscription', '=', order_id.is_subscription)]")
