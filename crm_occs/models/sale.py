@@ -66,7 +66,7 @@ class SaleOrder(models.Model):
                                            store=True)
     margin_currency = fields.Float("Marge HT en XOF", required=False, compute='_compute_amount_currency',
                                            store=False)
-    object = fields.Char("Objet")
+    #object = fields.Char("Objet")
 
     def _compute_amount_currency(self):
         for order in self:
