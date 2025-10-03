@@ -65,9 +65,27 @@
 								</div>-->
 								<field name="type_destination" widget="radio" options="{'horizontal': true}"/>
 								<field name="country_id" invisible="type_destination != 'non_local'"/>
-								<field name="date_from"/>
-								<field name="date_to"/>
-								<field name="nb_jours" readonly="1"/>
+								<field name="date_from" invisible="1"/>
+								<field name="date_to" invisible="1"/>
+								<field name="date_depart" required="1"/>
+								<field name="heure_depart" widget="float_time"/>
+								<field name="date_retour" required="1"/>
+								<field name="heure_retour" widget="float_time"/>
+                                <!--<label for="date_depart" string="Date départ"/>
+								<div>
+									<div name="date_edit_only" class="o_row oe_edit_only">
+										<field name="date_depart" class="oe_inline" readonly="state != 'draft'"/>
+										Heure départ<field name="heure_depart" class="oe_inline" widget="float_time" readonly="state != 'draft'"/>
+									</div>
+								</div>-->
+                                <!--<label for="date_retour" string="Date retour"/>
+								<div>
+									<div name="date_edit_only" class="o_row oe_edit_only">
+										<field name="date_retour" class="oe_inline" readonly="state != 'draft'"/>
+										Heure retour<field name="heure_retour" class="oe_inline" widget="float_time" readonly="state != 'draft'"/>
+									</div>
+								</div>-->
+								<field name="nb_jours" readonly="1" force_save="1"/>
 								<field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
 							</group>
 						</group>
