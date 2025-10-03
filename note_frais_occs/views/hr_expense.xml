@@ -514,12 +514,12 @@
                 </xpath>
             </field>
         </record>-->
-        <record id="action_historique_frais_notes_frais_form_no_create" model="ir.actions.act_window.view">
+       <!-- <record id="action_historique_frais_notes_frais_form_no_create" model="ir.actions.act_window.view">
             <field name="sequence" eval="2"/>
             <field name="view_mode">form</field>
             <field name="view_id" ref="view_historique_frais_notes_frais_form"/>
             <field name="act_window_id" ref="action_historique_frais_notes_frais"/>
-        </record>
+        </record>-->
 
 		<menuitem id="menu_voir_all_les_notes_frais"
 				  name="Historique notes de frais"
