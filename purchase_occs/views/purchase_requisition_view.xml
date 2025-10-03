@@ -24,7 +24,6 @@
                     </header>
                 </xpath>
                 <xpath expr="//field[@name='origin']" position="before">
-                    <field name="project_id" />
                     <field name="flow_id" invisible="0"/>
                     <field name="final_state" invisible="1" />
                     <field name="check_validation" invisible="1"/>
@@ -32,6 +31,7 @@
                 <xpath expr="//notebook" position="before">
                     <group>
                         <group>
+                            <field name="project_id" />
                             <field name="domaine_id" />
                             <field name="nature_depense_id" />
                         </group>

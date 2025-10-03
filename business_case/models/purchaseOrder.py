@@ -54,6 +54,12 @@ class PurchaseOrder(models.Model):
     amount_total_currency = fields.Float(string='Montant total en dévise', store=False, readonly=True,
                                          compute='_compute_amount_currency')
 
+    @api.onchange('project_id')
+    def _onchange_project_id(self):
+        if self.project_id and self.project_id.business_case_id:
+            self.type_business = 'externe'
+            self.dossier_id = self.project_id.business_case_id
+            self.domaine_id = self.project_id.domaine_id
 
     def generate_business_case_purchase(self):
         for order in self:

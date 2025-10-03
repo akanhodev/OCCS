@@ -6,6 +6,8 @@ _logger = logging.getLogger(__name__)
 class Projectproject(models.Model):
     _inherit = 'project.project'
 
+    business_case_id = fields.Many2one("business.case", string="Business Case", ondelete="set null")
+
     @api.model_create_multi
     def create(self, vals_list):
         projects = super().create(vals_list)
@@ -24,6 +26,7 @@ class Projectproject(models.Model):
             }
             business_case = self.env['business.case'].create(values)
             if business_case:
+                project.business_case_id = business_case
                 (project.opportunity_id.order_ids.filtered_domain(self.env['crm.lead']._get_lead_sale_order_domain()).write({
                     'dossier_id': business_case.id,
                 }))
@@ -65,6 +68,8 @@ class Projectproject(models.Model):
                         'in_ids': orders.ids if orders else False,
                     }
                     business_case = self.env['business.case'].create(values)
+                    if business_case:
+                        project.business_case_id = business_case
                 if orders:
                     orders.write({'dossier_id': business_case.id})
                 invoices = orders.invoice_ids
@@ -105,3 +110,4 @@ class Projectproject(models.Model):
                         })
             else:
                 _logger.warning(project.name)
+
