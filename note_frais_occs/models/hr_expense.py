@@ -74,6 +74,7 @@ class HrExpenseIndemnity(models.Model):
     _name = 'hr.expense.indemnity'
     _rec_name = "name"
     _inherit = ['mail.thread.main.attachment', 'mail.activity.mixin', 'analytic.mixin']
+    _description = "Gestion des indemnités de mission"
 
     @api.model
     def _default_employee_id(self):
