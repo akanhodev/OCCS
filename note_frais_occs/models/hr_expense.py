@@ -167,8 +167,9 @@ class HrExpenseIndemnity(models.Model):
     def action_compute_line(self):
         for rec in self:
             if rec.date_depart and rec.date_retour:
-                delta = (rec.date_retour - rec.date_depart).days
-                jour_total = max(delta, 0)
+                delta = rec.date_retour - rec.date_depart
+                days = delta.days
+                jour_total = max(days, 0)
                 nuitees = jour_total
                 indemnity_id = self.env['interval.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
                 if not indemnity_id:
@@ -192,10 +193,13 @@ class HrExpenseIndemnity(models.Model):
                         )
                         line.nbre = jour_total
                         line.montant = total
+                rec.action_generate_repas_lines()
 
     def action_generate_repas_lines(self):
         for rec in self:
-            jours_total = (rec.date_retour - rec.date_depart).days + 1
+            delta = rec.date_retour - rec.date_depart
+            days = delta.days
+            jours_total = days + 1
             jours_inter = max(jours_total - 2, 0)
             indemnity_id = self.env['interval.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
             # Heure départ et retour
@@ -257,10 +261,13 @@ class HrExpenseIndemnity(models.Model):
                     if self.is_heure_in_range(heure_retour, heure_debut, heure_fin):
                         if nbre_repas:
                             prix = 0
-                            if 11 < jours_total <= 20:
+                            if 1 < jours_total <= 10:
+                                prix = prix_unitaire
+                            elif  11 <= jours_total <= 20:
                                 prix = prix_unitaire * taux_75
-                            if 20 < jours_total:
+                            elif 20 < jours_total:
                                 prix = prix_unitaire * taux_50
+
                             montant = prix * nbre_repas
                             rec.lines_ids = [(0, 0, {
                                 'name': f"{nbre_repas} repas : heure d'arrivée compris {heure_debut_str} <= {str(heure_retour)[:5]} <= {heure_fin_str}",
@@ -311,6 +318,7 @@ class HrExpenseIndemnity(models.Model):
                             'indemnity_id': indemnity.id,
                         })]
             if rec.type_destination == 'non_local':
+                _logger.info(f'Type de destination : {rec.type_destination}')
                 for line in forfais_repas_depart_ids:
                     # L'heure de interval de calcul des repas
                     heure_debut = line.heure_debut
