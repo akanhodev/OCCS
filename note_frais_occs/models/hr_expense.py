@@ -285,16 +285,20 @@ class HrExpenseIndemnity(models.Model):
                     limit1 = indemnity_id.interval2
                     limit2 = indemnity_id.interval4
                     # + jour_parlier2
-                    if jours_total < 20:
+                    jour_parlier1 = 0
+                    jour_parlier2 = 0
+                    jour_parlier3 = 0
+                    if 11 <= jours_total <= 20:
                         jour_parlier2 = 1
                         jour_parlier3 = 0
-                    else:
+                        jour_parlier1 = 1
+                    if 20 < jours_total:
                         jour_parlier2 = 0
                         jour_parlier3 = 1
-                    palier_1 = min(jours_inter, limit1) -1
+                    palier_1 = min(jours_inter, limit1) - jour_parlier1
                     palier_2 = min(max(jours_inter - limit1, 0), limit2 - limit1) +jour_parlier2
                     palier_3 = max(jours_inter - limit2, 0) +jour_parlier3
-                    if palier_1:
+                    if palier_1 and jours_total <= 10:
                         rec.lines_ids = [(0, 0, {
                             'name': f'Palier 1 : {palier_1} jours => {palier_1} * 2',
                             'prix_unitaire': prix_unitaire * taux_100,
@@ -302,7 +306,7 @@ class HrExpenseIndemnity(models.Model):
                             'montant': palier_1 * repas_par_jour * taux_100,
                             'indemnity_id': indemnity.id,
                         })]
-                    if palier_2:
+                    if palier_2 and 11 <= jours_total <= 20:
                         prix = 0
                         if 1 < jours_total <= 10:
                             prix = prix_unitaire
@@ -317,7 +321,7 @@ class HrExpenseIndemnity(models.Model):
                             'montant': palier_2 * repas_par_jour * taux_75,
                             'indemnity_id': indemnity.id,
                         })]
-                    if palier_3:
+                    if palier_3 and 20 < jours_total:
                         prix = 0
                         if 1 < jours_total <= 10:
                             prix = prix_unitaire
