@@ -94,6 +94,12 @@ class HrExpenseIndemnity(models.Model):
     # Période mission
     date_from = fields.Datetime("Date et heure départ")
     date_to = fields.Datetime("Date et heure retour")
+    # Date et heure de départ
+    date_depart = fields.Date("Date départ")
+    heure_depart = fields.Float("Heure départ")
+    # Date et heure de retour
+    date_retour = fields.Date("Date retour")
+    heure_retour = fields.Float("Heure retour")
     company_id = fields.Many2one("res.company", "Société", default=lambda self: self.env.user.company_id.id)
     description = fields.Text("Note")
     state = fields.Selection([
@@ -147,7 +153,6 @@ class HrExpenseIndemnity(models.Model):
                                                                       ('type_destination', '=', 'non_local')], limit=1)
 
                 if indemnity_id and indemnity_id.lines_ids:
-                    #raise UserError("Aucun interval.indemnity trouvé.")
                     # Construire les lignes à créer
                     new_lines = [
                         (0, 0, {
@@ -158,23 +163,10 @@ class HrExpenseIndemnity(models.Model):
                     # Remplacer toutes les lignes existantes
                     rec.lines_ids = [(5, 0, 0)] + new_lines
 
-    #@api.depends('date_from', 'date_to')
-    @api.onchange('date_from', 'date_to', 'type_destination')
+    @api.onchange('date_depart', 'date_retour', 'type_destination')
     def action_compute_line(self):
         for rec in self:
-            _logger.warning("Début du calcul")
-            rec.action_generate_repas_lines()
-            _logger.warning("Fin de calcul")
-            if not rec.date_from or not rec.date_to:
-                for line in rec.lines_ids:
-                    line.nbre = 0
-                continue
-
-            start_dt = rec.date_from
-            end_dt = rec.date_to
-            start_date = start_dt.date()
-            end_date = end_dt.date()
-            delta = (end_date - start_date).days
+            delta = (rec.date_retour - rec.date_depart).days
             jour_total = max(delta, 0)
             nuitees = jour_total
             indemnity_id = self.env['interval.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
@@ -183,7 +175,6 @@ class HrExpenseIndemnity(models.Model):
 
             limit1 = indemnity_id.interval2
             limit2 = indemnity_id.interval4
-            #if rec.type_destination == 'local':
             for line in rec.lines_ids:
                 base = line.prix_unitaire or 0.0
                 if line.indemnity_id.type_indemnity == 'hebergement':
@@ -201,105 +192,68 @@ class HrExpenseIndemnity(models.Model):
                     line.nbre = jour_total
                     line.montant = total
 
-            # if rec.type_destination == 'non_local':
-            #     #raise UserError("Aucun interval.indemnity trouvé.")
-            #     # for line in rec.lines_ids:
-            #     #     line.montant = line.nbre * line.prix_unitaire
-            #     self.action_generate_repas_lines()
-            #     indemnity_id = self.env['category.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id),
-            #                                       ('type_destination', '=', 'non_local')], limit=1)
-            #     print(indemnity_id)
-            #     if indemnity_id and indemnity_id.lines_ids:
-            #         # Construire les lignes à créer
-            #         new_lines = [
-            #             (0, 0, {
-            #                 'indemnity_id': line.indemnity_id.id,
-            #                 'prix_unitaire': line.amount,
-            #                 'nbre': rec.nb_jours or 1,  # Assurez-vous que nbre est défini
-            #             }) for line in indemnity_id.lines_ids
-            #         ]
-            #         # Remplacer toutes les lignes existantes
-            #         rec.lines_ids = [(5, 0, 0)] + new_lines
-
-
     def action_generate_repas_lines(self):
         for rec in self:
-            if not rec.date_from or not rec.date_to:
-                continue
-            start_dt = rec.date_from
-            end_dt = rec.date_to
-            start_date = start_dt.date()
-            end_date = end_dt.date()
-            jours_total = (end_date - start_date).days + 1
+            jours_total = (rec.date_retour - rec.date_depart).days + 1
             jours_inter = max(jours_total - 2, 0)
+            indemnity_id = self.env['interval.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
+            # Heure départ et retour
+            heure_depart = rec.heure_depart
+            heure_retour = rec.heure_retour
+            # === Récupération de l’indemnité repas
+            indemnity_repas = rec.lines_ids.filtered(lambda l: l.indemnity_id.type_indemnity == 'repas')
+            indemnity = indemnity_repas[0].indemnity_id
+            # Recupération des forfais repas
+            forfais_repas_depart_ids = indemnity_id.mapped("forfais_repas_depart_ids")
+            forfais_repas_arrivee_ids = indemnity_id.mapped("forfais_repas_arrivee_ids")
+            # Recupération du prix unitaire repas
+            prix_unitaire = indemnity_repas[0].prix_unitaire or 0.0
+            repas_par_jour = prix_unitaire * 2
+            # Supprimer uniquement les lignes "repas"
+            repas_lines = rec.lines_ids.filtered(lambda l: l.indemnity_id.type_indemnity == 'repas')
+            rec.lines_ids -= repas_lines  # Sans unlink direct
+            # Calcul des repas pour les locaux
             if rec.type_destination == 'local':
-                indemnity_id = self.env['interval.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
-                # === Récupération de l’indemnité repas
-                indemnity_repas = rec.lines_ids.filtered(lambda l: l.indemnity_id.type_indemnity == 'repas')
-                if not indemnity_repas:
-                    continue  # Aucune indemnité repas associée
-
-                indemnity = indemnity_repas[0].indemnity_id
-                prix_unitaire = indemnity_repas[0].prix_unitaire or 0.0
-                repas_par_jour = prix_unitaire * 2
                 # Supprimer uniquement les lignes "repas"
-                repas_lines = rec.lines_ids.filtered(lambda l: l.indemnity_id.type_indemnity == 'repas')
-                rec.lines_ids -= repas_lines  # Sans unlink direct
                 taux_100 = indemnity_id.taux_100 / 100
                 taux_75 = indemnity_id.taux_75 / 100
                 taux_50 = indemnity_id.taux_50 / 100
                 # === Repas jour de départ ===
-                forfais_repas_depart_ids = indemnity_id.mapped("forfais_repas_depart_ids")
-                h_depart = start_dt.time()
                 for line in forfais_repas_depart_ids:
-                    heure_du_jour = start_dt.hour + start_dt.minute / 60.0
                     heure_debut = line.heure_debut
                     heure_fin = line.heure_fin
-                    nbre_repas = 0
-
                     heure_debut_str = self.float_to_hour_min_str(heure_debut)
                     heure_fin_str = self.float_to_hour_min_str(heure_fin)
-
+                    # initialisation du nombre de repas
+                    nbre_repas = 0
                     if line.dejeuner == 'yes':
                         nbre_repas +=1
                     if line.diner == 'yes':
                         nbre_repas += 1
-                    _logger.warning("Avant le test d'intervalle")
-                    val = self.is_heure_in_range(heure_du_jour, heure_debut, heure_fin)
-                    _logger.info(f"Le retour du test {val}")
-                    _logger.warning("Après le check d'intervalle")
-
-                    if self.is_heure_in_range(heure_du_jour, heure_debut, heure_fin):
+                    if self.is_heure_in_range(heure_depart, heure_debut, heure_fin):
                         montant = prix_unitaire * nbre_repas * taux_100
                         if nbre_repas:
                             rec.lines_ids = [(0, 0, {
-                                'name': f"{nbre_repas} repas : heure de départ compris {heure_debut_str} <= {str(h_depart)[:5]} <= {heure_fin_str}",
+                                'name': f"{nbre_repas} repas : heure de départ compris {heure_debut_str} <= {str(heure_depart)[:5]} <= {heure_fin_str}",
                                 'prix_unitaire': prix_unitaire * taux_100,
                                 'nbre': nbre_repas,
                                 'montant': montant ,
                                 'indemnity_id': indemnity.id,
                             })]
-                # === Repas jour d’arrivée ===
-                forfais_repas_arrivee_ids = indemnity_id.mapped("forfais_repas_arrivee_ids")
-                h_arrivee = end_dt.time()
+                # === Repas jour de retour ===
                 for line in forfais_repas_arrivee_ids:
-                    heure_du_jour = end_dt.hour + end_dt.minute / 60.0
                     heure_debut = line.heure_debut
                     heure_fin = line.heure_fin
                     nbre_repas = 0
 
                     heure_debut_str = self.float_to_hour_min_str(heure_debut)
-                    #h_h_arrivee_str = self.float_to_hour_min_str(h_arrivee)
                     heure_fin_str = self.float_to_hour_min_str(heure_fin)
 
                     if line.dejeuner == 'yes':
                         nbre_repas +=1
                     if line.diner == 'yes':
                         nbre_repas += 1
-                    if self.is_heure_in_range(heure_du_jour, heure_debut, heure_fin):
-                        _logger.warning('Save service error : %s %s %s',
-                                        (line.heure_debut, line.heure_fin, heure_du_jour, nbre_repas))
-                        #montant = prix_unitaire * nbre_repas * taux_50
+                    if self.is_heure_in_range(heure_retour, heure_debut, heure_fin):
                         if nbre_repas:
                             prix = 0
                             if 11 < jours_total <= 20:
@@ -308,9 +262,8 @@ class HrExpenseIndemnity(models.Model):
                                 prix = prix_unitaire * taux_50
                             montant = prix * nbre_repas
                             rec.lines_ids = [(0, 0, {
-                                'name': f"{nbre_repas} repas : heure d'arrivée compris {heure_debut_str} <= {str(h_arrivee)[:5]} <= {heure_fin_str}",
+                                'name': f"{nbre_repas} repas : heure d'arrivée compris {heure_debut_str} <= {str(heure_retour)[:5]} <= {heure_fin_str}",
                                 'prix_unitaire': prix,
-                                #'prix_unitaire': prix_unitaire * taux_50,
                                 'nbre': nbre_repas,
                                 'montant': montant,
                                 'indemnity_id': indemnity.id,
@@ -357,41 +310,23 @@ class HrExpenseIndemnity(models.Model):
                             'indemnity_id': indemnity.id,
                         })]
             if rec.type_destination == 'non_local':
-                indemnity_id = self.env['interval.indemnity'].search(
-                    [('emploi_category_id', '=', rec.emploi_category_id.id)])
-                # === Récupération de l’indemnité repas
-                indemnity_repas = rec.lines_ids.filtered(lambda l: l.indemnity_id.type_indemnity == 'repas')
-                if not indemnity_repas:
-                    continue  # Aucune indemnité repas associée
-
-                indemnity = indemnity_repas[0].indemnity_id
-                prix_unitaire = indemnity_repas[0].prix_unitaire or 0.0
-                repas_par_jour = prix_unitaire * 2
-                # Supprimer uniquement les lignes "repas"
-                repas_lines = rec.lines_ids.filtered(lambda l: l.indemnity_id.type_indemnity == 'repas')
-                rec.lines_ids -= repas_lines  # Sans unlink direct
-                taux_100 = indemnity_id.taux_100 / 100
-                taux_75 = indemnity_id.taux_75 / 100
-                taux_50 = indemnity_id.taux_50 / 100
-                # === Repas jour de départ ===
-                forfais_repas_depart_ids = indemnity_id.mapped("forfais_repas_depart_ids")
-                h_depart = start_dt.time()
                 for line in forfais_repas_depart_ids:
-                    heure_du_jour = start_dt.hour + start_dt.minute / 60.0
+                    # L'heure de interval de calcul des repas
                     heure_debut = line.heure_debut
                     heure_fin = line.heure_fin
-                    nbre_repas = 0
                     heure_debut_str = self.float_to_hour_min_str(heure_debut)
                     heure_fin_str = self.float_to_hour_min_str(heure_fin)
+                    # Initialisation du nombre de repas
+                    nbre_repas = 0
                     if line.dejeuner == 'yes':
                         nbre_repas += 1
                     if line.diner == 'yes':
                         nbre_repas += 1
-                    if self.is_heure_in_range(heure_du_jour, heure_debut, heure_fin):
-                        montant = prix_unitaire * nbre_repas * taux_100
+                    if self.is_heure_in_range(heure_depart, heure_debut, heure_fin):
+                        montant = prix_unitaire * nbre_repas
                         if nbre_repas:
                             rec.lines_ids = [(0, 0, {
-                                'name': f"{nbre_repas} repas : heure de départ compris {heure_debut_str} <= {str(h_depart)[:5]} <= {heure_fin_str}",
+                                'name': f"{nbre_repas} repas : heure de départ compris {heure_debut_str} <= {str(heure_depart)[:5]} <= {heure_fin_str}",
                                 'prix_unitaire': prix_unitaire,
                                 'nbre': nbre_repas,
                                 'montant': montant,
@@ -399,28 +334,24 @@ class HrExpenseIndemnity(models.Model):
                             })]
                 # === Repas jour d’arrivée ===
                 forfais_repas_arrivee_ids = indemnity_id.mapped("forfais_repas_arrivee_ids")
-                h_arrivee = end_dt.time()
-                _logger.warning('Save service error h_arrivee: %s',
-                                (h_arrivee))
                 for line in forfais_repas_arrivee_ids:
-                    heure_du_jour = end_dt.hour + end_dt.minute / 60.0
-                    _logger.info(f"Save heure_du_jour: {heure_du_jour}")
+                    # L'heure de interval de calcul des repas
                     heure_debut = line.heure_debut
                     heure_fin = line.heure_fin
-                    nbre_repas = 0
                     heure_debut_str = self.float_to_hour_min_str(heure_debut)
                     heure_fin_str = self.float_to_hour_min_str(heure_fin)
-                    #_logger.info(f"Save heure_debut_str heure_fin_str: {heure_debut_str} {heure_fin_str}")
+                    # Initialisation du nombre de repas
+                    nbre_repas = 0
                     if line.dejeuner == 'yes':
                         nbre_repas += 1
                     if line.diner == 'yes':
                         nbre_repas += 1
-                    if self.is_heure_in_range(heure_du_jour, heure_debut, heure_fin):
-                        montant = prix_unitaire * nbre_repas * taux_50
+                    # Test si l'heure de retour est dans l'intervalle
+                    if self.is_heure_in_range(heure_retour, heure_debut, heure_fin):
+                        montant = prix_unitaire * nbre_repas
                         if nbre_repas:
                             rec.lines_ids = [(0, 0, {
-                                'name': f"{nbre_repas} repas : heure d'arrivée compris {heure_debut_str} <= {str(h_arrivee)[:5]} <= {heure_fin_str}",
-                                # 'prix_unitaire': prix_unitaire * taux_50,
+                                'name': f"{nbre_repas} repas : heure de retour compris {heure_debut_str} <= {str(heure_retour)[:5]} <= {heure_fin_str}",
                                 'prix_unitaire': prix_unitaire,
                                 'nbre': nbre_repas,
                                 'montant': montant,
@@ -433,13 +364,6 @@ class HrExpenseIndemnity(models.Model):
                     if not indemnity_id:
                         raise UserError("Aucun intervalle d’indemnité trouvé.")
 
-                    #limit1 = indemnity_id.interval2
-                    #limit2 = indemnity_id.interval4
-
-                    # palier_1 = min(jours_inter, limit1)
-                    # palier_2 = min(max(jours_inter - limit1, 0), limit2 - limit1)
-                    # palier_3 = max(jours_inter - limit2, 0)
-
                     # Calcul du reste de nombre de repas
                     rec.lines_ids = [(0, 0, {
                         'name': f"{jours_inter * 2} repas jours intermédiaires",
@@ -448,33 +372,6 @@ class HrExpenseIndemnity(models.Model):
                         'montant': repas_par_jour * jours_inter,
                         'indemnity_id': indemnity.id,
                     })]
-
-                    """if palier_1:
-                        rec.lines_ids = [(0, 0, {
-                            'name': f'Palier 1 : {palier_1} jours => {palier_1} * 2',
-                            'prix_unitaire': prix_unitaire * taux_100,
-                            'nbre': palier_1 * 2,
-                            'montant': palier_1 * repas_par_jour * taux_100,
-                            'indemnity_id': indemnity.id,
-                        })]
-
-                    if palier_2:
-                        rec.lines_ids = [(0, 0, {
-                            'name': f'Palier 2 : {palier_2} jours => {palier_2} * 2',
-                            'prix_unitaire': prix_unitaire * taux_75,
-                            'nbre': palier_2 * 2,
-                            'montant': palier_2 * repas_par_jour * taux_75,
-                            'indemnity_id': indemnity.id,
-                        })]
-
-                    if palier_3:
-                        rec.lines_ids = [(0, 0, {
-                            'name': f'Palier 3 : {palier_3} jours => {palier_3} * 2',
-                            'prix_unitaire': prix_unitaire * taux_50,
-                            'nbre': palier_3 * 2,
-                            'montant': palier_3 * repas_par_jour * taux_50,
-                            'indemnity_id': indemnity.id,
-                        })]"""
 
     def float_to_hour_min_str(self, h_float):
         heures = int(h_float)
@@ -497,11 +394,11 @@ class HrExpenseIndemnity(models.Model):
         for rec in self:
             rec.montant = sum(line.montant for line in rec.lines_ids)
 
-    @api.depends('date_from', 'date_to')
+    @api.onchange('date_depart', 'date_retour')
     def _compute_nb_jours(self):
         for rec in self:
-            if rec.date_from and rec.date_to and rec.date_from <= rec.date_to:
-                rec.nb_jours = (rec.date_to - rec.date_from).days + 1
+            if rec.date_retour and rec.date_depart:
+                rec.nb_jours = (rec.date_retour - rec.date_depart).days + 1
             else:
                 rec.nb_jours = 0
 
