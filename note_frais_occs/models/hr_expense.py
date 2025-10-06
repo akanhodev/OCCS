@@ -166,31 +166,32 @@ class HrExpenseIndemnity(models.Model):
     @api.onchange('date_depart', 'date_retour', 'type_destination')
     def action_compute_line(self):
         for rec in self:
-            delta = (rec.date_retour - rec.date_depart).days
-            jour_total = max(delta, 0)
-            nuitees = jour_total
-            indemnity_id = self.env['interval.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
-            if not indemnity_id:
-                raise UserError("Aucun interval.indemnity trouvé.")
+            if rec.date_depart and rec.date_retour:
+                delta = (rec.date_retour - rec.date_depart).days
+                jour_total = max(delta, 0)
+                nuitees = jour_total
+                indemnity_id = self.env['interval.indemnity'].search([('emploi_category_id', '=', rec.emploi_category_id.id)])
+                if not indemnity_id:
+                    raise UserError("Aucun interval.indemnity trouvé.")
 
-            limit1 = indemnity_id.interval2
-            limit2 = indemnity_id.interval4
-            for line in rec.lines_ids:
-                base = line.prix_unitaire or 0.0
-                if line.indemnity_id.type_indemnity == 'hebergement':
-                    palier_1 = min(nuitees, limit1)
-                    palier_2 = min(max(nuitees - limit1, 0), limit2 - limit1)
-                    palier_3 = max(nuitees - limit2, 0)
-                    taux_100 = indemnity_id.taux_100 / 100
-                    taux_75 = indemnity_id.taux_75 / 100
-                    taux_50 = indemnity_id.taux_50 / 100
-                    total = (
-                            palier_1 * base * taux_100 +
-                            palier_2 * base * taux_75 +
-                            palier_3 * base * taux_50
-                    )
-                    line.nbre = jour_total
-                    line.montant = total
+                limit1 = indemnity_id.interval2
+                limit2 = indemnity_id.interval4
+                for line in rec.lines_ids:
+                    base = line.prix_unitaire or 0.0
+                    if line.indemnity_id.type_indemnity == 'hebergement':
+                        palier_1 = min(nuitees, limit1)
+                        palier_2 = min(max(nuitees - limit1, 0), limit2 - limit1)
+                        palier_3 = max(nuitees - limit2, 0)
+                        taux_100 = indemnity_id.taux_100 / 100
+                        taux_75 = indemnity_id.taux_75 / 100
+                        taux_50 = indemnity_id.taux_50 / 100
+                        total = (
+                                palier_1 * base * taux_100 +
+                                palier_2 * base * taux_75 +
+                                palier_3 * base * taux_50
+                        )
+                        line.nbre = jour_total
+                        line.montant = total
 
     def action_generate_repas_lines(self):
         for rec in self:
