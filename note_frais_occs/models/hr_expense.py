@@ -74,6 +74,7 @@ class HrExpenseIndemnity(models.Model):
     _name = 'hr.expense.indemnity'
     _rec_name = "name"
     _inherit = ['mail.thread.main.attachment', 'mail.activity.mixin', 'analytic.mixin']
+    _description = "Gestion des indemnités de mission"
 
     @api.model
     def _default_employee_id(self):
@@ -302,17 +303,31 @@ class HrExpenseIndemnity(models.Model):
                             'indemnity_id': indemnity.id,
                         })]
                     if palier_2:
+                        prix = 0
+                        if 1 < jours_total <= 10:
+                            prix = prix_unitaire
+                        elif 11 <= jours_total <= 20:
+                            prix = prix_unitaire * taux_75
+                        elif 20 < jours_total:
+                            prix = prix_unitaire * taux_50
                         rec.lines_ids = [(0, 0, {
                             'name': f'Palier 2 : {palier_2} jours => {palier_2} * 2',
-                            'prix_unitaire': prix_unitaire * taux_75,
+                            'prix_unitaire': prix,
                             'nbre': palier_2 * 2,
                             'montant': palier_2 * repas_par_jour * taux_75,
                             'indemnity_id': indemnity.id,
                         })]
                     if palier_3:
+                        prix = 0
+                        if 1 < jours_total <= 10:
+                            prix = prix_unitaire
+                        elif 11 <= jours_total <= 20:
+                            prix = prix_unitaire * taux_75
+                        elif 20 < jours_total:
+                            prix = prix_unitaire * taux_50
                         rec.lines_ids = [(0, 0, {
                             'name': f'Palier 3 : {palier_3} jours => {palier_3} * 2',
-                            'prix_unitaire': prix_unitaire * taux_50,
+                            'prix_unitaire': prix,
                             'nbre': palier_3 * 2,
                             'montant': palier_3 * repas_par_jour * taux_50,
                             'indemnity_id': indemnity.id,
