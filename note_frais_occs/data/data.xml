@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="1">
+        <record id="seq_hr_expense" model="ir.sequence">
+            <field name="name">Ref note de frais</field>
+            <field name="code">hr.expense</field>
+            <field name="prefix">%(day)s%(y)s</field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+        </record>
         <record id="directeur" model="hr.contract.category">
             <field name="name">Directeur</field>
             <field name="sequence">1</field>

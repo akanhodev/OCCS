@@ -555,6 +555,7 @@ class HrExpense(models.Model):
             raise ValidationError(_('The current user has no related employee. Please, create one.'))
         return employee
 
+    ref = fields.Char("Référence", default="Nouveau")
     indemnity_id = fields.Many2one("hr.expense.indemnity")
     journal_ndf_id = fields.Many2one("account.journal", domain=[('type', '=', 'cash')], string="Caisse")
     employee_id = fields.Many2one(
@@ -720,6 +721,7 @@ class HrExpense(models.Model):
                 'employee_id': self[0].employee_id.id,
                 'name': expense_name,
                 'type_nv': self.type_nv,
+                'ref': self.ref,
                 'beneficiaire_id': self.beneficiaire_id.id,
                 'is_mission': 'yes' if self.lines_ids else 'no',
                 'user_id': self.user_id.id,
@@ -762,6 +764,11 @@ class HrExpense(models.Model):
             if lines:
                 for d in lines:
                     self.env['hr.expense_sheet.line'].create(d)
+
+    def create(self, vals_list):
+        if vals_list.get('ref', 'Nouveau') == 'Nouveau':
+            vals_list['ref'] = self.env['ir.sequence'].next_by_code('hr.expense') or 'Nouveau'
+        return super().create(vals_list)
 
 
 class HrExpenseLine(models.Model):
@@ -822,6 +829,7 @@ class HrExpenseSheet(models.Model):
     def _default_employee_id(self):
         return self.env.user.employee_id
 
+    ref = fields.Char("Référence", default="Nouveau")
     journal_ndf_id = fields.Many2one("account.journal", domain=[('type', '=', 'cash')], string="Caisse")
     lines_ids = fields.One2many("hr.expense_sheet.line", "hr_expense_sheet_id", "Ligne NDF")
     is_mission = fields.Selection([
