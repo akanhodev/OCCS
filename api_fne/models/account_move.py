@@ -134,7 +134,7 @@ class AccountMove(models.Model):
                 record.date_create = fields.Date.today()
                 record.fne_create = False
                 record.fne_avoir_create = True
-                record.fne_message2 = 'Facture Avoir FNE non créée'
+                record.fne_message2 = 'Facture Avoir FNE créée'
                 #record.message_post(body="Réponse API : %s" % json.dumps(result, indent=2))
                 if response.status_code == 400:
                     result = response.json()
