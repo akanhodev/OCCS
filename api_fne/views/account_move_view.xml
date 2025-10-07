@@ -19,10 +19,14 @@
 			</button>
             <xpath expr="//div[hasclass('oe_title')]" position="before">
                     <div class="oe_title text-right">
+                        <field name="fne_avoir_create" invisible="1"/>
                         <h1 class="d-flex text-center">
                             <field style="color:green;" name="fne_message" nolabel="1"
-                                   invisible="fne_create == False" readonly="1"
+                                   invisible="fne_create == False or move_type == 'out_refund'" readonly="1"
                             />
+                            <field style="color:green;" name="fne_message2" nolabel="1"
+                               invisible="fne_avoir_create == False" readonly="1"
+                        />
                         </h1>
                     </div>
                 </xpath>

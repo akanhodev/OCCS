@@ -285,16 +285,20 @@ class HrExpenseIndemnity(models.Model):
                     limit1 = indemnity_id.interval2
                     limit2 = indemnity_id.interval4
                     # + jour_parlier2
-                    if jours_total < 20:
+                    jour_parlier1 = 0
+                    jour_parlier2 = 0
+                    jour_parlier3 = 0
+                    if 11 <= jours_total <= 20:
                         jour_parlier2 = 1
                         jour_parlier3 = 0
-                    else:
+                        jour_parlier1 = 1
+                    if 20 < jours_total:
                         jour_parlier2 = 0
                         jour_parlier3 = 1
-                    palier_1 = min(jours_inter, limit1) -1
+                    palier_1 = min(jours_inter, limit1) - jour_parlier1
                     palier_2 = min(max(jours_inter - limit1, 0), limit2 - limit1) +jour_parlier2
                     palier_3 = max(jours_inter - limit2, 0) +jour_parlier3
-                    if palier_1:
+                    if palier_1 and jours_total <= 10:
                         rec.lines_ids = [(0, 0, {
                             'name': f'Palier 1 : {palier_1} jours => {palier_1} * 2',
                             'prix_unitaire': prix_unitaire * taux_100,
@@ -302,7 +306,7 @@ class HrExpenseIndemnity(models.Model):
                             'montant': palier_1 * repas_par_jour * taux_100,
                             'indemnity_id': indemnity.id,
                         })]
-                    if palier_2:
+                    if palier_2 and 11 <= jours_total <= 20:
                         prix = 0
                         if 1 < jours_total <= 10:
                             prix = prix_unitaire
@@ -317,7 +321,7 @@ class HrExpenseIndemnity(models.Model):
                             'montant': palier_2 * repas_par_jour * taux_75,
                             'indemnity_id': indemnity.id,
                         })]
-                    if palier_3:
+                    if palier_3 and 20 < jours_total:
                         prix = 0
                         if 1 < jours_total <= 10:
                             prix = prix_unitaire
@@ -847,6 +851,7 @@ class HrExpenseSheet(models.Model):
     ref = fields.Char("Référence", default="Nouveau")
     journal_ndf_id = fields.Many2one("account.journal", domain=[('type', '=', 'cash')], string="Caisse")
     lines_ids = fields.One2many("hr.expense_sheet.line", "hr_expense_sheet_id", "Ligne NDF")
+    historique_validation_ids = fields.One2many("historique.validation", "expense_sheet_id", "Ligne NDF")
     is_mission = fields.Selection([
         ('yes', 'Oui'),
         ('no', "Non"),
@@ -1066,6 +1071,12 @@ class HrExpenseSheet(models.Model):
         self.get_url_direct_link()
         self.send_notification('email_action_refus_sheet', self.id, self.env.context)
         self.state = 'refused'
+        self.env['historique.validation'].create({
+            'date_validation': fields.Datetime.now(),
+            'user_id': self.env.user.id,
+            'state': 'refused',
+            'expense_sheet_id': self.id,
+        })
 
 
     def _do_submit(self):
@@ -1097,6 +1108,12 @@ class HrExpenseSheet(models.Model):
             self.get_url_direct_link()
             self.send_notification('email_action_submit_sheet', self.id, self.env.context)
         self.write({'state': 'submit'})
+        self.env['historique.validation'].create({
+            'date_validation': fields.Datetime.now(),
+            'user_id': self.env.user.id,
+            'state': 'submit',
+            'expense_sheet_id': self.id,
+        })
 
     """
     Senior manager : Approuver "Soumettre au contrôleur"
@@ -1125,6 +1142,12 @@ class HrExpenseSheet(models.Model):
             self.send_notification('email_action_approve_expense_sheets', self.id, self.env.context)
         #self._do_approve()
         self.state = 'approve'
+        self.env['historique.validation'].create({
+            'date_validation': fields.Datetime.now(),
+            'user_id': self.env.user.id,
+            'state': 'approve',
+            'expense_sheet_id': self.id,
+        })
 
     def _do_approve(self):
         for sheet in self.filtered(lambda s: s.state in {'submit', 'draft'}):
@@ -1167,6 +1190,12 @@ class HrExpenseSheet(models.Model):
             self.get_url_direct_link()
             self.send_notification('email_action_controleur_approve_sheets', self.id, self.env.context)
         self.write({'state': 'd_opp'})
+        self.env['historique.validation'].create({
+            'date_validation': fields.Datetime.now(),
+            'user_id': self.env.user.id,
+            'state': 'd_opp',
+            'expense_sheet_id': self.id,
+        })
 
     # Directeur des opérations ⇒ Trésorier ou Comptable
     def action_dopp_approve_sheets(self):
@@ -1187,14 +1216,32 @@ class HrExpenseSheet(models.Model):
                 self.write({'state': 'compta'})
                 self.get_url_direct_link()
                 self.send_notification('email_action_dopp_approve_sheets_comptable', self.id, self.env.context)
+                self.env['historique.validation'].create({
+                    'date_validation': fields.Datetime.now(),
+                    'user_id': self.env.user.id,
+                    'state': 'compta',
+                    'expense_sheet_id': self.id,
+                })
             else:
                 self.write({'state': 'treso'})
                 self.get_url_direct_link()
                 self.send_notification('email_action_dopp_approve_sheets_treso', self.id, self.env.context)
+                self.env['historique.validation'].create({
+                    'date_validation': fields.Datetime.now(),
+                    'user_id': self.env.user.id,
+                    'state': 'treso',
+                    'expense_sheet_id': self.id,
+                })
         if self.type_nv == 'remboursement_no_avance':
             self.write({'state': 'compta_no_avance'})
             self.get_url_direct_link()
             self.send_notification('email_action_dopp_approve_sheets_comptable', self.id, self.env.context)
+            self.env['historique.validation'].create({
+                'date_validation': fields.Datetime.now(),
+                'user_id': self.env.user.id,
+                'state': 'compta_no_avance',
+                'expense_sheet_id': self.id,
+            })
 
     # Comptable ⇒ Soumettre à la trésorie pour décaissement
     def action_compta_to_treso(self):
@@ -1213,6 +1260,12 @@ class HrExpenseSheet(models.Model):
         self.write({'state': 'treso_no_avance'})
         self.get_url_direct_link()
         self.send_notification('email_action_compta_to_treso', self.id, self.env.context)
+        self.env['historique.validation'].create({
+            'date_validation': fields.Datetime.now(),
+            'user_id': self.env.user.id,
+            'state': 'treso_no_avance',
+            'expense_sheet_id': self.id,
+        })
 
     # Soumettre à l'assistante pour clôture
     def action_done(self):
@@ -1220,6 +1273,12 @@ class HrExpenseSheet(models.Model):
         self.write({'state': 'done'})
         self.get_url_direct_link()
         self.send_notification('email_action_treso_decaissement_ok', self.id, self.env.context)
+        self.env['historique.validation'].create({
+            'date_validation': fields.Datetime.now(),
+            'user_id': self.env.user.id,
+            'state': 'done',
+            'expense_sheet_id': self.id,
+        })
 
     # Assistante ⇒ soumission pour validation : Si Remboursement < Avance
     def action_assistante_to_compta(self):
@@ -1241,6 +1300,12 @@ class HrExpenseSheet(models.Model):
                 self.get_url_direct_link()
                 self.send_notification('email_action_assistante_sheet_trop_percu', self.id, self.env.context)
                 rec.state = 'trop_percu'
+                self.env['historique.validation'].create({
+                    'date_validation': fields.Datetime.now(),
+                    'user_id': self.env.user.id,
+                    'state': 'trop_percu',
+                    'expense_sheet_id': self.id,
+                })
             if rec.state == 'is_remboursement_greater':
                 notif = []
                 group_id = self.env.ref('note_frais_occs.group_comptable').id
@@ -1257,6 +1322,12 @@ class HrExpenseSheet(models.Model):
                 self.get_url_direct_link()
                 self.send_notification('email_action_assistante_sheet_moins_percu', self.id, self.env.context)
                 rec.state = 'moins_percu'
+                self.env['historique.validation'].create({
+                    'date_validation': fields.Datetime.now(),
+                    'user_id': self.env.user.id,
+                    'state': 'moins_percu',
+                    'expense_sheet_id': self.id,
+                })
 
     def account_move_list(self):
         self.ensure_one()
@@ -1311,6 +1382,12 @@ class HrExpenseSheet(models.Model):
             rec.get_url_direct_link()
             rec.send_notification('email_action_notifier_tresorier_trop_percu', rec.id, rec.env.context)
             rec.write({'state': 'treso_trop_percu'})
+            self.env['historique.validation'].create({
+                'date_validation': fields.Datetime.now(),
+                'user_id': self.env.user.id,
+                'state': 'treso_trop_percu',
+                'expense_sheet_id': self.id,
+            })
 
     # Comptable ⇒ enregistrement paiement moins perçu
     def action_register_moins_percu(self):
@@ -1344,6 +1421,12 @@ class HrExpenseSheet(models.Model):
             rec.get_url_direct_link()
             rec.send_notification('email_action_notifier_tresorier_moins_percu', rec.id, rec.env.context)
             rec.write({'state': 'treso_moins_percu'})
+            self.env['historique.validation'].create({
+                'date_validation': fields.Datetime.now(),
+                'user_id': self.env.user.id,
+                'state': 'treso_moins_percu',
+                'expense_sheet_id': self.id,
+            })
 
     # Assistante ⇒ soumission pour validation : Si Remboursement > Avance
     def action_assistante_senior_manager(self):
@@ -1363,6 +1446,12 @@ class HrExpenseSheet(models.Model):
             self.get_url_direct_link()
             self.send_notification('email_action_submit_sheet', self.id, self.env.context)
         self.write({'state': 'submit'})
+        self.env['historique.validation'].create({
+            'date_validation': fields.Datetime.now(),
+            'user_id': self.env.user.id,
+            'state': 'submit',
+            'expense_sheet_id': self.id,
+        })
 
 
     @api.depends("remboursement")
@@ -1429,8 +1518,20 @@ class HrExpenseSheet(models.Model):
             if rec.type_nv == 'remboursement_avance':
                 if not rec.remboursement:
                     rec.state = 'av_regul'
+                    self.env['historique.validation'].create({
+                        'date_validation': fields.Datetime.now(),
+                        'user_id': self.env.user.id,
+                        'state': 'av_regul',
+                        'expense_sheet_id': self.id,
+                    })
             else:
                 rec.write({'state': 'compta_no_avance_paiement'})
+                self.env['historique.validation'].create({
+                    'date_validation': fields.Datetime.now(),
+                    'user_id': self.env.user.id,
+                    'state': 'compta_no_avance_paiement',
+                    'expense_sheet_id': self.id,
+                })
 
     def create_piece(self, diff, move_type, journal_id, account_id, name):
         mv_list = []
