@@ -418,6 +418,16 @@
 							</tree>
 						</field>
 					</page>
+                    <page string="Historique de validation">
+						<field name="historique_validation_ids" widget="section_and_note_one2many" readonly="1">
+							<tree editable="bottom" string="Historique de validation">
+								<field name="date_validation" readonly="1" force_save="1"/>
+								<field name="user_id" readonly="1" force_save="1"/>
+								<field name="state" readonly="1"/>
+								<field name="expense_sheet_id" column_invisible="True"/>
+							</tree>
+						</field>
+					</page>
 				</xpath>
 
 			</field>

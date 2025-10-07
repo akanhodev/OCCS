@@ -14,3 +14,4 @@ access_hr.contract.category,hr.contract.category,model_hr_contract_category,,1,1
 access_hr.expense_sheet.line,hr.expense_sheet.line,model_hr_expense_sheet_line,,1,1,1,1
 access_forfais.repas.depart,forfais.repas.depart,model_forfais_repas_depart,,1,1,1,1
 access_forfais.repas.arrivee,forfais.repas.arrivee,model_forfais_repas_arrivee,,1,1,1,1
+access_historique.validation,historique.validation,model_historique_validation,,1,1,1,1

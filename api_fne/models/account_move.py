@@ -47,7 +47,9 @@ class AccountMove(models.Model):
     reference = fields.Char(string="Référence", track_visibility="always")
     date_create = fields.Date(string="Date création")
     fne_create = fields.Boolean(default=False, track_visibility="always")
+    fne_avoir_create = fields.Boolean(default=False, track_visibility="always")
     fne_message = fields.Char(string="Etat FNE", default="Facture FNE non créée")
+    fne_message2 = fields.Char(string="Etat Avoir FNE", default="Facture Avoir FNE non créée")
     fne_state = fields.Selection([
         ('yes', 'Facture FNE créée'),
         ('no', 'Facture FNE non créée'),
@@ -131,6 +133,8 @@ class AccountMove(models.Model):
                 # Date de création
                 record.date_create = fields.Date.today()
                 record.fne_create = False
+                record.fne_avoir_create = True
+                record.fne_message2 = 'Facture Avoir FNE non créée'
                 #record.message_post(body="Réponse API : %s" % json.dumps(result, indent=2))
                 if response.status_code == 400:
                     result = response.json()
