@@ -22,21 +22,15 @@
 
             <div class="page">
                 <!-- Start Header-->
-                <div class="row">
+                <div class="row" style="margin-bottom: 5px;">
                     <div class="col-3 mb4">
-                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="height: 50px;width:100px;" alt="Logo"/>
-                    </div>
-                    <div class="col-9 text-end" style="margin-top:22px;" t-if="o.company_id.report_header" t-field="o.company_id.report_header" name="moto">Company tagline</div>
-                </div>
-                <div t-if="o.company_id.logo or o.company_id.report_header" class="row zero_min_height">
-                    <div class="col-12">
-                        <div style="border-bottom: 1px solid black;"/>
+                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height: 150px;" alt="Logo"/>
                     </div>
                 </div>
-                <div class="row">
+                <!--<div class="row">
                     <div class="col-6" name="company_address">
                         <ul class="list-unstyled" name="company_address_list">
-                            <li t-if="o.company_id.is_company_details_empty"><span t-field="o.company_id.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
+                            <li t-if="o.company_id.is_company_details_empty"><span t-field="o.company_id.partner_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: true}">
                                 <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
                                     <strong>Company address block</strong>
                                     <div>Contains the company address.</div>
@@ -57,7 +51,7 @@
                             </li>
                         </ul>
                     </div>
-                </div>
+                </div>-->
                 <!-- End Header-->
                 <br/>
                 <!-- Partner-->
@@ -184,15 +178,14 @@
                                     <span t-field="line.product_qty"/>
                                     <span t-field="line.product_uom.name" groups="uom.group_uom"/>
                                     <span t-if="line.product_packaging_id">
-                                        (<span t-field="line.product_packaging_qty" t-options='{"widget": "integer"}'/> <span t-field="line.product_packaging_id"/>)
+                                        (<span t-field="line.product_packaging_qty" t-options="{&quot;widget&quot;: &quot;integer&quot;}"/> <span t-field="line.product_packaging_id"/>)
                                     </span>
                                 </td>
                                 <td class="text-end">
                                     <span t-field="line.price_unit"/>
                                 </td>
                                 <td class="text-end">
-                                    <span t-field="line.price_subtotal"
-                                        t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    <span t-field="line.price_subtotal" t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: o.currency_id}"/>
                                 </td>
                             </t>
                             <t t-if="line.display_type == 'line_section'">
@@ -212,10 +205,7 @@
                             <tr class="is-subtotal text-end">
                                 <td colspan="99" id="subtotal">
                                     <strong class="mr16">Sous-total</strong>
-                                    <span
-                                        t-esc="current_subtotal"
-                                        t-options='{"widget": "monetary", "display_currency": o.currency_id}'
-                                    />
+                                    <span t-esc="current_subtotal" t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: o.currency_id}"/>
                                 </td>
                             </tr>
                         </t>
@@ -234,6 +224,30 @@
 
                 <p t-field="o.notes" class="mt-4"/>
                 <div class="oe_structure"/>
+                <br/>
+                <t t-if="o.state in ('purchase')">
+                    <t t-set="plafond" t-value="50000000"/>
+                    <div class="row">
+                        <t t-if="plafond &gt;= o.amount_untaxed">
+                            <div class="offset-6 col-6 text-center">
+                                <p class="fw-bold col-6 text-center"> Directrice des opérations</p>
+                                <img t-if="o.company_id.director_operation_id.signature_user" t-att-src="image_data_uri(o.company_id.director_operation_id.signature_user)" style="max-height: 100px; max-width: 150px;"/>
+
+                            </div>
+                        </t>
+                        <t t-if="o.amount_untaxed &gt; 50000000">
+                            <div class="col-6 text-center">
+                                <p class="fw-bold col-6 text-center"> Directrice des opérations</p>
+                                <img t-if="o.company_id.director_operation_id.signature_user" t-att-src="image_data_uri(o.company_id.director_operation_id.signature_user)" style="max-height: 100px; max-width: 150px;"/>
+
+
+                            </div>
+                            <div class="col-6 text-center">
+                                <p class="fw-bold col-6 text-center"> Président</p>
+                            </div>
+                        </t>
+                    </div>
+                </t>
                  <style>
             p {
                 margin: 0 0 2px 0; /* marge haute = 0, marge basse = 2px */
@@ -516,7 +530,7 @@ celui-ci sera porté devant le tribunal compétent d'Abidjan par la Partie la pl
                     </div>
                 </div>
 
-                <div t-attf-class="footer o_standard_footer o_company_#{o.company_id.id}_layout">
+                <!--<div t-attf-class="footer o_standard_footer o_company_#{o.company_id.id}_layout">
                     <div class="text-center" style="border-top: 1px solid black;">
                         <ul class="list-inline mb4">
                             <div t-field="o.company_id.report_footer"/>
@@ -525,6 +539,27 @@ celui-ci sera porté devant le tribunal compétent d'Abidjan par la Partie la pl
                         <div t-if="report_type == 'pdf'" class="text-muted">
                             Page: <span class="page"/> / <span class="topage"/>
                         </div>
+                        <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
+                            <span t-out="o.name">(document name)</span>
+                        </div>
+                    </div>
+                </div>-->
+                <div t-attf-class="footer o_standard_footer o_company_#{o.company_id.id}_layout">
+                    <div class="row" style="border-top: 1px solid black;">
+                        <div class="col-9 text-left" style="font-size: 9px; margin-top: 15px;">
+                            <strong><span t-field="o.company_id.report_footer"/></strong><br/>
+                            Page: <span class="page"/> / <span class="topage"/>
+                        </div>
+
+                        <div class="col-3">
+                            <img t-if="o.company_id.footer_page" t-att-src="image_data_uri(o.company_id.footer_page)" style="max-height: 250px; max-width: 200px; margin-top: 10px;" alt="Logo"/>
+                        </div>
+                        <!--
+                        <ul class="list-inline mb4">
+                            <div t-field="company.report_footer"/>
+                        </ul>
+                        -->
+
                         <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
                             <span t-out="o.name">(document name)</span>
                         </div>

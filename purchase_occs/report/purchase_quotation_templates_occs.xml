@@ -8,40 +8,9 @@
 
             <div class="page">
                 <!-- Start Header-->
-                <div class="row">
+                <div class="row" style="margin-bottom: 5px;">
                     <div class="col-3 mb4">
-                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="height: 50px;width:100px;" alt="Logo"/>
-                    </div>
-                    <div class="col-9 text-end" style="margin-top:22px;" t-if="o.company_id.report_header" t-field="o.company_id.report_header" name="moto">Company tagline</div>
-                </div>
-                <div t-if="o.company_id.logo or o.company_id.report_header" class="row zero_min_height">
-                    <div class="col-12">
-                        <div style="border-bottom: 1px solid black;"/>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-6" name="company_address">
-                        <ul class="list-unstyled" name="company_address_list">
-                            <li t-if="o.company_id.is_company_details_empty"><span t-field="o.company_id.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
-                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
-                                    <strong>Company address block</strong>
-                                    <div>Contains the company address.</div>
-                                </div>
-                            </span></li>
-                            <li t-else="">
-                                <span t-field="o.company_id.company_details">
-                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
-                                        <strong>Company details block</strong>
-                                        <div>Contains the company details.</div>
-                                    </div>
-                                </span>
-                            </li>
-                            <li t-if="not forced_vat"/>
-                            <li t-else="">
-                                <t t-esc="o.company_id.country_id.vat_label or 'Tax ID'">Tax ID</t>:
-                                <span t-esc="forced_vat">US12345671</span>
-                            </li>
-                        </ul>
+                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height: 150px;" alt="Logo"/>
                     </div>
                 </div>
                 <!-- End Header-->
@@ -489,14 +458,21 @@ celui-ci sera porté devant le tribunal compétent d'Abidjan par la Partie la pl
                 </div>
 
                 <div t-attf-class="footer o_standard_footer o_company_#{o.company_id.id}_layout">
-                    <div class="text-center" style="border-top: 1px solid black;">
-                        <ul class="list-inline mb4">
-                            <div t-field="o.company_id.report_footer"/>
-                        </ul>
-
-                        <div t-if="report_type == 'pdf'" class="text-muted">
+                    <div class="row" style="border-top: 1px solid black;">
+                        <div class="col-9 text-left" style="font-size: 9px; margin-top: 15px;">
+                            <strong><span t-field="o.company_id.report_footer"/></strong><br/>
                             Page: <span class="page"/> / <span class="topage"/>
                         </div>
+
+                        <div class="col-3">
+                            <img t-if="o.company_id.footer_page" t-att-src="image_data_uri(o.company_id.footer_page)" style="max-height: 250px; max-width: 200px; margin-top: 10px;" alt="Logo"/>
+                        </div>
+                        <!--
+                        <ul class="list-inline mb4">
+                            <div t-field="company.report_footer"/>
+                        </ul>
+                        -->
+
                         <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
                             <span t-out="o.name">(document name)</span>
                         </div>
