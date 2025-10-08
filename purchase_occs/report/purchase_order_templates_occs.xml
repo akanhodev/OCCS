@@ -27,54 +27,49 @@
                         <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height: 150px;" alt="Logo"/>
                     </div>
                 </div>
-                <!--<div class="row">
-                    <div class="col-6" name="company_address">
-                        <ul class="list-unstyled" name="company_address_list">
-                            <li t-if="o.company_id.is_company_details_empty"><span t-field="o.company_id.partner_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: true}">
-                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
-                                    <strong>Company address block</strong>
-                                    <div>Contains the company address.</div>
-                                </div>
-                            </span></li>
-                            <li t-else="">
-                                <span t-field="o.company_id.company_details">
-                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
-                                        <strong>Company details block</strong>
-                                        <div>Contains the company details.</div>
-                                    </div>
-                                </span>
-                            </li>
-                            <li t-if="not forced_vat"/>
-                            <li t-else="">
-                                <t t-esc="o.company_id.country_id.vat_label or 'Tax ID'">Tax ID</t>:
-                                <span t-esc="forced_vat">US12345671</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>-->
-                <!-- End Header-->
                 <br/>
-                <!-- Partner-->
-                <!--<div class="row">
-                    <div class="col-6">
-                        Left side
-                        <strong t-if="o.dest_address_id">Adresse de livraison:</strong><br/>
+                <div class="row text-center">
+                    <h3>BON DE COMMANDE </h3>
+                </div>
+                <br/>
+                 <div id="informations" class="row" style="font-size: 14px;">
+                    <div class="col-2"><strong>Acheteur :</strong></div>
+                    <div class="col-4"><span t-field="o.user_id"/></div>
+                    <div class="col-3"><strong>N° Commande :</strong></div>
+                    <div class="col-3"><span t-field="o.name"/></div>
+                </div>
+                <div id="informations" class="row" style="font-size: 14px;">
+                    <div class="col-2" style="font-weight: bold;"><strong>Organisation :</strong></div>
+                    <div class="col-4">0687</div>
+                    <div class="col-3" style="font-weight: bold;">N° Demande d'achat :</div>
+                    <div class="col-3"><span t-field="o.requisition_id"/></div>
 
-                        <div t-if="o.dest_address_id">
-                            <div t-field="o.dest_address_id"
-                                t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}' name="purchase_shipping_address"/>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <strong>Fournisseur:</strong>
-                        <t t-if="o.partner_id.phone">
-                                <span style="font-family: DejaVu Sans, sans-serif;">☎</span> <span t-field="o.partner_id.phone"/>
-                        </t>
-                        <br/>
-                        <div t-field="o.partner_id"
-                                t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}'/>
-                    </div>
-                </div>-->
+                </div>
+                <div id="informations" class="row" style="font-size: 14px;">
+                    <div class="col-2" style="font-weight: bold;">Type :</div>
+                    <div class="col-4"><span t-field="o.nature_id"/></div>
+                    <div class="col-3" style="font-weight: bold;">N° de Contrat :</div>
+                    <div class="col-3"/>
+                </div>
+                <div id="informations" class="row" style="font-size: 14px;">
+                    <div class="col-2" style="font-weight: bold;">Devise :</div>
+                    <div class="col-4"><span t-field="o.currency_id"/></div>
+                    <div class="col-3" style="font-weight: bold;">Date d'émission :</div>
+                    <div class="col-3"><span t-field="o.date_validation"/></div>
+                </div>
+                <div id="informations" class="row" style="font-size: 14px;">
+                    <div class="col-2" style="font-weight: bold;"><strong>Taux :</strong></div>
+                    <div class="col-4"><span t-field="o.date_approve"/></div>
+                    <div class="col-3" style="font-weight: bold;"><strong>Date d'impression :</strong></div>
+                    <div class="col-3"><span t-out="time.strftime('%d-%m-%Y %H:%M:%S')"/></div>
+                </div>
+                <div id="informations" class="row" style="font-size: 14px;">
+                    <div class="col-6"/>
+                    <div class="col-3" style="font-weight: bold;"><strong>Code fournisseur :</strong></div>
+                    <div class="col-3"><span t-field="o.partner_id.ref"/></div>
+
+                </div>
+                <br/>
                 <div class="row">
                     <div class="col-6">
                         <strong t-if="o.dest_address_id">Adresse de livraison:</strong><br/>
