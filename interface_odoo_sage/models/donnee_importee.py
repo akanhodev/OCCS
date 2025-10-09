@@ -76,7 +76,7 @@ class LotImport(models.Model):
 
         for ligne in contenu:
             ligne = ligne.rstrip()
-            if not ligne or ligne.startswith("OMCI") or len(ligne) < 90:
+            if not ligne or ligne.startswith("OCI") or len(ligne) < 90:
                 continue
 
             valeurs = {
@@ -94,12 +94,10 @@ class LotImport(models.Model):
                         date_str = str(extrait)
                         # Format: JJMMAA
                         date = datetime.strptime(date_str, "%d%m%y")
-
                         extrait = date.strftime("%Y-%m-%d")
                     except Exception:
                         extrait = 0
                 valeurs[config.name] = extrait
-
             self.env["donnee.importee"].create(valeurs)
 
     def _get_analytic_account(self, centre_cout):
@@ -248,6 +246,38 @@ class DonneeImportee(models.Model):
 
     operation = fields.Char("Opération")
     centre_cout = fields.Char("Centre de coût")
+    account_code = fields.Char("compte comptable")
     libelle = fields.Char("Libellé")
     sens = fields.Char("Sens")
     montant = fields.Float("Montant")
+    lot_id = fields.Many2one(
+        'lot.import',
+        string='Lot d\'import',
+        required=False,
+        ondelete='cascade'
+    )
+    journal_id = fields.Many2one("account.journal", "Journal", related='lot_id.journal_id')
+    date = fields.Date("Date")
+    date_creation = fields.Datetime(
+        string='Date de création',
+        default=fields.Datetime.now,
+        readonly=True
+    )
+    state = fields.Selection(
+        related='lot_id.state',
+        string='État',
+        store=True
+    )
+
+
+class DonneeImporteeDetail(models.Model):
+    _name = "donnee.importee.detail"
+    _description = "Donnée détails"
+
+    name = fields.Char("Opération")
+    account_code = fields.Char("compte comptable")
+    libelle = fields.Char("Libellé")
+    amount_total = fields.Float("Montant Total")
+    amount_cumul_lines = fields.Float("Montant lignes cumul")
+    lot_id = fields.Many2one("lot.import")
+    number_lines = fields.Integer("Nombre de lignes")

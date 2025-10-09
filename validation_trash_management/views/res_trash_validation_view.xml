@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="trash_validaiton_tree_view" model="ir.ui.view">
+            <field name="name">res.trash.validation.tree</field>
+            <field name="model">res.trash.validation</field>
+            <field name="arch" type="xml">
+                <tree string="Corbeille de validation">
+                    <field name="name"/>
+                    <field name="user_initiator_id"/>
+                    <field name="date_submit" />
+                    <button name="action_open" class="oe_stat_button" icon="fa-book" type="object" />
+                </tree>
+            </field>
+        </record>
+
+        <!--
+        <record id="trash_validation_search_view" model="ir.ui.view">
+            <field name="name">res.trash.validation.search</field>
+            <field name="model">res.trash.validation</field>
+            <field name="arch" type="xml">
+                <search string="ModelTitle">
+                    <group expand="1" string="Group By">
+                        <filter string="Example Field" name="example_field" domain="[]"
+                                context="{'group_by':'example_field'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+        -->
+
+        <record id="trash_validation_act_window" model="ir.actions.act_window">
+            <field name="name">Corbeille de validation</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">res.trash.validation</field>
+            <field name="view_mode">tree</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">
+                    There is no examples click here to add new ModelTitle.
+                </p>
+            </field>
+        </record>
+
+        <menuitem name="Corbeille de validations" id="trash_management_main"/>
+        <menuitem name="A valider" id="trash_management_sub_main" parent="trash_management_main"
+                  action="trash_validation_act_window"/>
+
+    </data>
+</odoo>
