@@ -11,6 +11,16 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
+class HrContractCategory(models.Model):
+    _name = 'hr.contract.category'
+    _description = "Gestion des cetegories d'employee"
+    _order = 'sequence'
+
+    name = fields.Char('Désignation')
+    code = fields.Char('Code')
+    sequence = fields.Integer('Séquence')
+    description = fields.Text('Description')
+
 
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
