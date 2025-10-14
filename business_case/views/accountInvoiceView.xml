@@ -15,7 +15,7 @@
                     <field name="used_into_dc" />
                 </xpath>
                 <xpath expr="//notebook" position="inside">
-                    <page string="Autres informations" invisible="0">
+                    <page string="Autres informations" invisible="1">
                         <group>
                             <field name="amount_untaxed_currency" />
                             <field name="amount_tax_currency" />

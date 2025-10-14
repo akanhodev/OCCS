@@ -4,6 +4,7 @@ import logging
 
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
+from odoo.http import request
 
 _logger = logging.getLogger(__name__)
 
@@ -57,6 +58,31 @@ class ProjectProject(models.Model):
     technical_offer = fields.Binary("Dossier technique", attachment=True)
     ebitda_file = fields.Binary("EBITDA", attachment=True)
     projet_risque = fields.Selection([('oui', 'Oui'), ('non', 'Non')], string="Projet à risque", default='non')
+    type_of_offer = fields.Selection([('ose', "OSE"), ('osm', 'OSM')], default=False, string="Type d'offre")
+    email_to = fields.Char('Email', help="Email to")
+    email_cc = fields.Char('Email', help="Email cc")
+    record_url = fields.Char("Link", compute='get_url_direct_link')
+
+    def send_notification(self, email_id, res_id, context=None):
+        template_id = self.env['ir.model.data'].check_object_reference('project_occs', email_id)
+        try:
+            mail_templ = self.env['mail.template'].browse(template_id[1])
+            mail_templ.send_mail(res_id=res_id, force_send=True)
+            return True
+        except:
+            return False
+
+    @api.model
+    def get_url_direct_link(self):
+        base_url = request.env['ir.config_parameter'].sudo().get_param('web.base.url')
+        base_url += '/web#id=%d&view_type=form&model=%s' % (self.id, self._name)
+        if base_url:
+            # self.url_link = base_url
+            self.write({'record_url': base_url})
+            return base_url
+        else:
+            self.write({'record_url': '#'})
+            return '#'
 
     def _get_all_amount(self):
         for project in self:

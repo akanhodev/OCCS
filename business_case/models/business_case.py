@@ -181,7 +181,7 @@ class BusinessCase(models.Model):
                                         store=True)
     perc_marge_previsionnelle = fields.Float("% Marge Prévisionnelle", compute="get_marge_previsionnelle",
                                              store=True)
-    user_id = fields.Many2one("res.users", "Responsable, ", required=True)
+    user_id = fields.Many2one("res.users", "Responsable, ", required=False)
     company_id = fields.Many2one('res.company', 'Company',
                                  default=lambda self: self.env['res.company']._company_default_get('sale.order'))
     team_id = fields.Many2one('crm.team', 'Sales Channel', change_default=True, default=_get_default_team,

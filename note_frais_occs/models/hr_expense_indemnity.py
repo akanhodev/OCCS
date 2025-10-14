@@ -417,6 +417,19 @@ class HrExpenseIndemnity(models.Model):
         action = self.env["ir.actions.actions"]._for_xml_id("hr_expense.hr_expense_actions_my_all")
         action['res_id'] = expense_id.id
         action['views'] = [[self.env.ref('hr_expense.hr_expense_view_form').id, 'form']]
+        ir_attachment = self.env['ir.attachment']
+        attachments = ir_attachment.sudo().search([('res_model', '=', self._name), ('res_id', '=', expense_id.id)])
+        if attachments:
+            for attachment in attachments:
+                ir_attachment.sudo().create({
+                    'name': attachment.name,
+                    'type': attachment.type,
+                    'datas': attachment.datas,
+                    'res_model': expense_id._name,
+                    'res_id': expense_id.id,
+                    'mimetype': attachment.mimetype,
+                    'description': attachment.description,
+                })
         return action
 
     def action_view_note_frais(self):

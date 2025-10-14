@@ -6,9 +6,16 @@
 			<field name="model">hr.expense.indemnity</field>
 			<field name="arch" type="xml">
 				<tree string="Indemnités">
+                    <field name="employee_id"/>
+                    <field name="beneficiaire_id"/>
 					<field name="emploi_category_id"/>
 					<field name="montant"/>
 					<field name="type_destination"/>
+                    <field name="country_id"/>
+                    <field name="date_depart"/>
+                    <field name="heure_depart" widget="float_time"/>
+                    <field name="date_retour"/>
+                    <field name="heure_retour" widget="float_time"/>
 					<field name="currency_id" column_invisible="True"/>
 				</tree>
 			</field>
@@ -132,7 +139,7 @@
 				  parent="hr_expense.menu_hr_expense_root"
 				  action="action_hr_expense_indemnity"
 				  sequence="2"
-				  groups="note_frais_occs.group_assistante"
+				  groups="note_frais_occs.group_assistante,note_frais_occs.group_directeur_operations"
 		/>
 
 		<record id="view_interval_indemnity_tree" model="ir.ui.view">

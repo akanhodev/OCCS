@@ -30,14 +30,21 @@
                     <attribute name="invisible">1</attribute>
                 </xpath>
 
-                <xpath expr="//group[@id='header_right_group']" position="before">
+                <!--<xpath expr="//group[@id='header_right_group']" position="before">
                     <group id="header_occs">
-                        <field name="flow_id" />
+                        <field name="flow_id"  invisible="1"/>
                         <field name="check_validation" invisible="1"/>
                         <field name="nature_id" invisible="move_type == 'out_invoice'"/>
                         <field name="domaine_id" />
                         <field name="project_id" />
                     </group>
+                </xpath>-->
+                <xpath expr="//group[@id='header_left_group']" position="inside">
+                    <field name="flow_id"  invisible="1"/>
+                    <field name="check_validation" invisible="1"/>
+                    <field name="nature_id" invisible="move_type == 'out_invoice'"/>
+                    <field name="domaine_id" />
+                    <field name="project_id" />
                 </xpath>
                 <xpath expr="//sheet/group" position="inside">
                     <group name="validation_info" string="Informations de validation"
@@ -49,7 +56,7 @@
                     </group>
                 </xpath>
                 <xpath expr="//notebook" position="inside">
-                    <page string="Historique des validations" name="validation_history">
+                    <page string="Historique des validations" name="validation_history" invisible="1">
                         <field name="validation_history_ids" readonly="1">
                             <tree>
                                 <field name="date"/>

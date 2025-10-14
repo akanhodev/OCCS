@@ -199,6 +199,191 @@ class HrExpenseSheet(models.Model):
     #         else:
     #             raise ValidationError("Aucune transition disponible")
 
+    # @api.model
+    # def action_open_dynamic_ndf_view(self):
+    #     user = self.env.user
+    #     action = None
+    #     domains = []
+    #     # Senior manager
+    #     if user.has_group('note_frais_occs.group_senior_manager'):
+    #         action = self.env.ref('note_frais_occs.action_voir_ses_notes_frais')
+    #         #action['domain'] = [('state', '=', 'submit'), ('user_id', '=', self.env.uid)]
+    #         domains.append([('state', '=', 'submit'), ('user_id', '=', self.env.uid)])
+    #     # Contrôleur de gestion
+    #     if user.has_group('note_frais_occs.group_controleur_gestion'):
+    #         action = self.env.ref('note_frais_occs.action_voir_ses_notes_frais')
+    #         #action['domain'] = [('state', '=', 'approve')]
+    #         domains.append([('state', '=', 'approve')])
+    #     # Directeur des opérations
+    #     if user.has_group('note_frais_occs.group_directeur_operations'):
+    #         action = self.env.ref('note_frais_occs.action_voir_ses_notes_frais')
+    #         #action['domain'] = [('state', '=', 'd_opp')]
+    #         domains.append([('state', '=', 'd_opp')])
+    #     # Trésorier
+    #     if user.has_group('note_frais_occs.group_tresorier'):
+    #         action = self.env.ref('note_frais_occs.action_voir_ses_notes_frais')
+    #         #action['domain'] = [('state', 'in', ['treso', 'treso_no_avance', 'treso_no_avance',
+    #         'is_remboursement_equal','treso_trop_percu', 'treso_moins_percu'])]
+    #         domains.append([('state', 'in', ['treso', 'treso_no_avance', 'treso_no_avance', 'is_remboursement_equal', 'treso_trop_percu', 'treso_moins_percu'])])
+    #     # Comptable
+    #     if user.has_group('note_frais_occs.group_comptable'):
+    #         action = self.env.ref('note_frais_occs.action_voir_ses_notes_frais')
+    #         #action['domain'] = [('state', 'in', ['compta_no_avance', 'compta_no_avance_paiement', 'trop_percu', 'compta'])]
+    #         domains.append([('state', 'in', ['compta_no_avance', 'compta_no_avance_paiement', 'trop_percu', 'compta'])])
+    #     """else:
+    #         action = self.env.ref('module_name.action_default')"""
+    #     """if domains:
+    #         if len(domains) == 1:
+    #             action['domain'] = domains[0]
+    #         else:
+    #             # Ajouter les opérateurs OR
+    #             combined_domain = ['|'] * (len(domains) - 1)
+    #             for domain in domains:
+    #                 combined_domain.extend(domain)
+    #             action['domain'] = combined_domain
+    #     action['domain'] = domains[0]"""
+    #     raise ValidationError(_("Aucune transition disponible %s") % domains)
+    #     return action.read()[0]
+
+    # @api.model
+    # def action_open_dynamic_ndf_view(self):
+    #     """Ouvre dynamiquement la vue en cumulant tous les états selon les groupes de l'utilisateur."""
+    #     user = self.env.user
+    #     action = self.env.ref('note_frais_occs.action_voir_ses_notes_frais').sudo().read()[0]
+    #
+    #     # --- Table de correspondance groupe -> états ---
+    #     group_state_map = {
+    #         'note_frais_occs.group_senior_manager': ['submit'],
+    #         'note_frais_occs.group_controleur_gestion': ['approve'],
+    #         'note_frais_occs.group_directeur_operations': ['d_opp'],
+    #         'note_frais_occs.group_tresorier': [
+    #             'treso', 'treso_no_avance', 'is_remboursement_equal',
+    #             'treso_trop_percu', 'treso_moins_percu'
+    #         ]
+    #         ,
+    #         'note_frais_occs.group_comptable': [
+    #             'compta_no_avance', 'compta_no_avance_paiement',
+    #             'trop_percu', 'compta'
+    #         ],
+    #     }
+    #
+    #     # --- Fusionner tous les états des groupes de l'utilisateur ---
+    #     states = []
+    #     for group_xml_id, group_states in group_state_map.items():
+    #         if user.has_group(group_xml_id):
+    #             states.extend(group_states)
+    #
+    #     # --- Construire le domaine final ---
+    #     if states:
+    #         domain = [('state', 'in', list(set(states)))]  # supprime les doublons
+    #         # Pour Senior Manager, ajouter filtre sur son propre user_id
+    #         if user.has_group('note_frais_occs.group_senior_manager'):
+    #             domain.append(('user_id', '=', user.id))
+    #         action['domain'] = domain
+    #     else:
+    #         # Aucun groupe → voir seulement ses propres notes
+    #         action['domain'] = [('user_id', '=', user.id)]
+    #
+    #     return action
+
+    # @api.model
+    # def action_open_dynamic_ndf_view(self):
+    #     """Ouvre dynamiquement la vue en cumulant tous les états selon tous les groupes."""
+    #     user = self.env.user
+    #     action = self.env.ref('note_frais_occs.action_voir_ses_notes_frais').sudo().read()[0]
+    #
+    #     # --- Table groupe -> états ---
+    #     group_state_map = {
+    #         'note_frais_occs.group_senior_manager': ['submit'],
+    #         'note_frais_occs.group_controleur_gestion': ['approve'],
+    #         'note_frais_occs.group_directeur_operations': ['d_opp'],
+    #         'note_frais_occs.group_tresorier': [
+    #             'treso', 'treso_no_avance', 'is_remboursement_equal',
+    #             'treso_trop_percu', 'treso_moins_percu'
+    #         ],
+    #         'note_frais_occs.group_comptable': [
+    #             'compta_no_avance', 'compta_no_avance_paiement',
+    #             'trop_percu', 'compta'
+    #         ],
+    #     }
+    #
+    #     # --- Cumuler tous les états des groupes de l'utilisateur ---
+    #     all_states = []
+    #     senior_manager_applies = False
+    #     for group_xml_id, states in group_state_map.items():
+    #         if user.has_group(group_xml_id):
+    #             all_states.extend(states)
+    #             if group_xml_id == 'note_frais_occs.group_senior_manager':
+    #                 senior_manager_applies = True
+    #
+    #     all_states = list(set(all_states))  # supprimer doublons
+    #
+    #     # --- Construire le domaine final ---
+    #     if all_states:
+    #         domain = [('state', 'in', all_states)]
+    #         # Si Senior Manager, appliquer user_id seulement pour les états "submit"
+    #         if senior_manager_applies:
+    #             domain = ['|', ('state', 'in', [s for s in all_states if s != 'submit']),
+    #                       '&', ('state', '=', 'submit'), ('user_id', '=', user.id)]
+    #         action['domain'] = domain
+    #     else:
+    #         # Aucun groupe → seulement ses propres notes
+    #         action['domain'] = [('user_id', '=', user.id)]
+    #
+    #     return action
+
+    @api.model
+    def action_open_dynamic_ndf_view(self):
+        user = self.env.user
+        domain_parts = []  # on construira plusieurs domaines à combiner avec OR
+
+        # Senior Manager → voit seulement ses propres notes en 'submit'
+        if user.has_group('note_frais_occs.group_senior_manager'):
+            domain_parts.append(['&', ('state', '=', 'submit'), ('user_id', '=', user.id)])
+
+        # Contrôleur de gestion → voit tout ce qui est en 'approve'
+        if user.has_group('note_frais_occs.group_controleur_gestion'):
+            domain_parts.append([('state', '=', 'approve')])
+
+        # Directeur des opérations → voit 'd_opp'
+        if user.has_group('note_frais_occs.group_directeur_operations'):
+            domain_parts.append([('state', '=', 'd_opp')])
+
+        # Trésorier → voit plusieurs états
+        if user.has_group('note_frais_occs.group_tresorier'):
+            domain_parts.append([
+                ('state', 'in', [
+                    'treso', 'treso_no_avance', 'is_remboursement_equal',
+                    'treso_trop_percu', 'treso_moins_percu'
+                ])
+            ])
+
+        # Comptable → voit les états comptables
+        if user.has_group('note_frais_occs.group_comptable'):
+            domain_parts.append([
+                ('state', 'in', [
+                    'compta_no_avance', 'compta_no_avance_paiement',
+                    'trop_percu', 'compta'
+                ])
+            ])
+
+        # Combiner tous les domaines avec un OU logique
+        if domain_parts:
+            from odoo.osv.expression import OR
+            domain = OR(domain_parts)
+        else:
+            # Aucun groupe spécifique : il ne voit que ses propres notes
+            domain = [('user_id', '=', user.id)]
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Notes de frais à valider',
+            'res_model': 'hr.expense.sheet',
+            'view_mode': 'tree,form',
+            'domain': domain,
+            'context': {'create': False},
+        }
+
     @api.depends('lines_ids.montant')
     def _get_total_indemnite(self):
         for rec in self:

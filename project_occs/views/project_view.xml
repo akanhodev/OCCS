@@ -52,6 +52,10 @@
                         <field name="segmentation_id" />
                         <field name="project_type_id" />
                         <field name="projet_risque" />
+                        <field name="type_of_offer" />
+                        <field name="email_to" invisible="1"/>
+                        <field name="email_cc" invisible="1"/>
+                        <field name="record_url" invisible="1"/>
                     </group>
                 </group>
             </xpath>
