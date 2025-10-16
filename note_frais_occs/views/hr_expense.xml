@@ -447,50 +447,50 @@
 				  parent="hr_expense.menu_hr_expense_root" sequence="2" groups="note_frais_occs.group_senior_manager,note_frais_occs.group_controleur_gestion,note_frais_occs.group_directeur_operations,note_frais_occs.group_tresorier,note_frais_occs.group_comptable"/>
 
 		<!--Senior manager-->
-        <record id="action_sm_voir_ses_notes_frais" model="ir.actions.act_window">
+        <!--<record id="action_sm_voir_ses_notes_frais" model="ir.actions.act_window">
             <field name="name">Notes de frais à valider</field>
              <field name="domain">[('state', '=', 'submit'),('user_id', '=', uid)]</field>
             <field name="res_model">hr.expense.sheet</field>
         </record>
 		<menuitem id="menu_sm_voir_ses_notes_frais" name="Notes de frais à valider"
-				  parent="menu_voir_ses_notes_frais_root" action="action_sm_voir_ses_notes_frais" sequence="1" groups="note_frais_occs.group_senior_manager"/>
+				  parent="menu_voir_ses_notes_frais_root" action="action_sm_voir_ses_notes_frais" sequence="1" groups="note_frais_occs.group_senior_manager"/>-->
 
 		<!-- Controleur de gestion -->
-		<record id="action_cg_voir_ses_notes_frais" model="ir.actions.act_window">
+		<!--<record id="action_cg_voir_ses_notes_frais" model="ir.actions.act_window">
             <field name="name">Notes de frais à valider</field>
              <field name="domain">[('state', '=', 'approve')]</field>
             <field name="res_model">hr.expense.sheet</field>
         </record>
 		<menuitem id="menu_cg_voir_ses_notes_frais" name="Notes de frais à valider"
-				  parent="menu_voir_ses_notes_frais_root" action="action_cg_voir_ses_notes_frais" sequence="2" groups="note_frais_occs.group_controleur_gestion"/>
+				  parent="menu_voir_ses_notes_frais_root" action="action_cg_voir_ses_notes_frais" sequence="2" groups="note_frais_occs.group_controleur_gestion"/>-->
 
 
 		<!-- Directeur des operations -->
-		<record id="action_do_voir_ses_notes_frais" model="ir.actions.act_window">
+		<!--<record id="action_do_voir_ses_notes_frais" model="ir.actions.act_window">
             <field name="name">Notes de frais à valider</field>
              <field name="domain">[('state', '=', 'd_opp')]</field>
             <field name="res_model">hr.expense.sheet</field>
         </record>
 		<menuitem id="menu_do_voir_ses_notes_frais" name="Notes de frais à valider"
-				  parent="menu_voir_ses_notes_frais_root" action="action_do_voir_ses_notes_frais" sequence="3" groups="note_frais_occs.group_directeur_operations"/>
+				  parent="menu_voir_ses_notes_frais_root" action="action_do_voir_ses_notes_frais" sequence="3" groups="note_frais_occs.group_directeur_operations"/>-->
 
 		<!-- Trésorier -->
-		<record id="action_treso_voir_ses_notes_frais" model="ir.actions.act_window">
+		<!--<record id="action_treso_voir_ses_notes_frais" model="ir.actions.act_window">
             <field name="name">Notes de frais à valider</field>
              <field name="domain">[('state', 'in', ['treso', 'treso_no_avance', 'treso_no_avance', 'is_remboursement_equal', 'treso_trop_percu', 'treso_moins_percu'])]</field>
             <field name="res_model">hr.expense.sheet</field>
         </record>
 		<menuitem id="menu_treso_voir_ses_notes_frais" name="Notes de frais à valider"
-				  parent="menu_voir_ses_notes_frais_root" action="action_treso_voir_ses_notes_frais" sequence="4" groups="note_frais_occs.group_tresorier"/>
+				  parent="menu_voir_ses_notes_frais_root" action="action_treso_voir_ses_notes_frais" sequence="4" groups="note_frais_occs.group_tresorier"/>-->
 
 		<!-- Comptable -->
-		<record id="action_compta_voir_ses_notes_frais" model="ir.actions.act_window">
+		<!--<record id="action_compta_voir_ses_notes_frais" model="ir.actions.act_window">
             <field name="name">Notes de frais à valider</field>
              <field name="domain">[('state', 'in', ['compta_no_avance', 'compta_no_avance_paiement', 'trop_percu', 'compta'])]</field>
             <field name="res_model">hr.expense.sheet</field>
         </record>
 		<menuitem id="menu_compta_voir_ses_notes_frais" name="Notes de frais à valider"
-				  parent="menu_voir_ses_notes_frais_root" action="action_compta_voir_ses_notes_frais" sequence="4" groups="note_frais_occs.group_comptable"/>
+				  parent="menu_voir_ses_notes_frais_root" action="action_compta_voir_ses_notes_frais" sequence="4" groups="note_frais_occs.group_comptable"/>-->
 
 		<!-- Historique notes de frais-->
 
@@ -499,6 +499,31 @@
 			<field name="domain">[('state', '=', 'done')]</field>
             <field name="res_model">hr.expense.sheet</field>
         </record>
+
+        <!-- Début Menu dynamique -->
+
+        <record id="action_voir_ses_notes_frais" model="ir.actions.act_window">
+            <field name="name">Notes de frais à valider</field>
+            <field name="res_model">hr.expense.sheet</field>
+        </record>
+
+        <record id="action_dynamic_ndf_menu" model="ir.actions.server">
+            <field name="name">Notes de frais à valider</field>
+            <field name="model_id" ref="model_hr_expense_sheet"/>
+            <field name="state">code</field>
+            <field name="code">
+                action = model.action_open_dynamic_ndf_view()
+            </field>
+        </record>
+
+        <menuitem id="dynamic_ndf_menu"
+                  name="Notes de frais à valider"
+                  parent="menu_voir_ses_notes_frais_root"
+                  sequence="1"
+                  groups="note_frais_occs.group_senior_manager,note_frais_occs.group_controleur_gestion,note_frais_occs.group_directeur_operations,note_frais_occs.group_tresorier,note_frais_occs.group_comptable"
+                  action="action_dynamic_ndf_menu"/>
+
+        <!-- Fin Menu dynamique -->
 
 		<record id="view_historique_frais_notes_frais_tree" model="ir.ui.view">
 			<field name="name">hr.expense.sheet.tree.inherit</field>

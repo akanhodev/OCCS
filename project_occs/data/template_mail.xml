@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="email_agent_saisie_notification" model="mail.template">
+            <field name="name">Création de projet parcours OSE</field>
+            <!--<field name="email_from">{{ object.company_id.email_occs_notification or '' }}</field>-->
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <field name="model_id" ref="project_occs.model_project_project"/>
+            <field name="email_to">{{ object.email_to }}</field>
+            <field name="subject">Notification Création de projet {{ object.name }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 14px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 14px;">
+                        Bonjour,
+                        <p>
+                            Le projet de type OSE  {{ object.name }} a été créé.<br/>
+                        </p>
+                        <div style="margin: 16px 0px 16px 0px;">
+                            <a t-attf-href="{{ object.record_url }}"
+                               style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+                                Accéder au projet.
+                            </a>
+                        </div>
+
+                        <p>
+                            Cordialement
+                        </p>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

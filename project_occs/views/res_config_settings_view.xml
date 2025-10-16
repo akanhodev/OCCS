@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inheritance of the base project config settings form -->
+    <record id="view_res_config_settings_inherit_project_template" model="ir.ui.view">
+        <field name="name">res.config.settings.inherit.project.template</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="60"/>
+        <field name="inherit_id" ref="project.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <!-- On insère notre paramètre dans le bloc "Analytics" existant -->
+            <xpath expr="//block[@name='analytic']" position="inside">
+                <setting id="default_project_template_setting"
+                         help="Sélectionnez un projet modèle inactif à utiliser comme template par défaut pour la création automatique de projets.">
+                    <field name="project_template_ose_id"/>
+                    <div class="content-group" invisible="not project_template_ose_id">
+                        <div class="mt8 text-muted">
+                            Le projet sélectionné sera utilisé comme modèle de duplication par défaut
+                            lors de la création automatique de projets à partir des ventes de services.
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

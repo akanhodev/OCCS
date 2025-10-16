@@ -5,20 +5,6 @@
     <t t-call="purchase_occs.basic_layout">
 
             <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang)"/>
-            <!--<t t-set="address">
-                <div t-field="o.partner_id"
-                     t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}'/>
-            </t>
-            <t t-if="o.dest_address_id">
-                <t t-set="information_block">
-                    <strong>Shipping address:</strong>
-                    <div t-if="o.dest_address_id">
-                        <div t-field="o.dest_address_id"
-                            t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}' name="purchase_shipping_address"/>
-                    </div>
-
-                </t>
-            </t>-->
 
             <div class="page">
                 <!-- Start Header-->
@@ -27,12 +13,10 @@
                         <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height: 150px;" alt="Logo"/>
                     </div>
                 </div>
+                <!-- End Header-->
                 <br/>
-                <div class="row text-center">
-                    <h3>BON DE COMMANDE </h3>
-                </div>
-                <br/>
-                 <div id="informations" class="row" style="font-size: 14px;">
+                <!-- Partner-->
+                <div id="informations" class="row" style="font-size: 14px;">
                     <div class="col-2"><strong>Acheteur :</strong></div>
                     <div class="col-4"><span t-field="o.user_id"/></div>
                     <div class="col-3"><strong>N° Commande :</strong></div>
@@ -117,12 +101,12 @@
 
                 <br/>
                 <div class="oe_structure"/>
-                <div class="mt-4">
+                <!--<div class="mt-4">
                     <h2 t-if="o.state in ['draft', 'sent', 'to approve']">Demande de prix N° <span t-field="o.name"/></h2>
                     <h2 t-if="o.state in ['purchase', 'done']">Bon de commande N° <span t-field="o.name"/></h2>
                     <h2 t-if="o.state == 'cancel'">Bon de commande annulé N° <span t-field="o.name"/></h2>
-                </div>
-                <div id="informations" class="row mt-4 mb32">
+                </div>-->
+                <!--<div id="informations" class="row mt-4 mb32">
                     <div t-if="o.user_id" class="col-3 bm-2">
                         <strong>Purchase Representative:</strong>
                         <p t-field="o.user_id" class="m-0"/>
@@ -139,10 +123,18 @@
                         <strong>Échéance de commande:</strong>
                         <p t-field="o.date_order" class="m-0"/>
                     </div>
+                </div>-->
+                <div class="row" style="font-size: 13px;">
+                    <div class="col-4" style="font-weight: bold;">
+                        <strong>Observations</strong>
+                    </div>
+                    <div class="col-8">
+                        <span t-field="o.observation"/>
+                    </div>
                 </div>
                 <table class="table table-sm o_main_table table-borderless mt-4">
                 <thead style="display: table-row-group">
-                    <tr style="border-bottom: 1px solid black;">
+                    <tr style="background-color: #ff7f00;color: white;">
                         <th name="th_description" class="text-start"><strong>Description</strong></th>
                         <th name="th_taxes" class="text-center"><strong>Taxes</strong></th>
                         <th name="th_date_req" class="text-center"><strong>Date de la demande</strong></th>

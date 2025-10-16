@@ -100,12 +100,15 @@
                     <xpath expr="//field[@name='partner_id']" position="attributes">
                         <attribute name="domain">[('company_id', 'in', (False, company_id)), ('state', '=', 'done')]</attribute>
                     </xpath>
-                    <xpath expr="//field[@name='payment_term_id']" position="after">
-                        <field name="type_of_offer" />
+                    <xpath expr="//field[@name='partner_id']" position="after">
+                        <field name="objet"/>
+                        <field name="type_of_offer" required="1" widget="radio" options="{'horizontal': True}"/>
                         <field name="garantie" />
                         <field name="delai_livraison" />
                         <field name="deposit_required" />
                         <field name="perc_accompte" />
+                    </xpath>
+                    <xpath expr="//field[@name='payment_term_id']" position="after">
                         <field name="flow_id" invisible="1"/>
                         <field name="final_state" invisible="1"/>
                     </xpath>

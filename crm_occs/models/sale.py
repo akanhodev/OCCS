@@ -52,7 +52,7 @@ class SaleOrder(models.Model):
     deposit_required = fields.Boolean("Acompte obligatoire", default=False)
     segmentation_id = fields.Many2one("res.segmentation", "Segmentation", related="partner_id.segmentation_id")
     flow_id = fields.Many2one("workflow.model", "Workflow", required=False, compute="_get_workflow_validation")
-    final_state = fields.Boolean("Etat final", default=False)
+    final_state = fields.Boolean("Etat final", default=False, copy=False)
     garantie = fields.Char("Garantie")
     delai_livraison = fields.Char("Delai de livraison")
     check_validation = fields.Boolean("Etat de validation", default=False, compute="_check_validation")
@@ -66,7 +66,7 @@ class SaleOrder(models.Model):
                                            store=True)
     margin_currency = fields.Float("Marge HT en XOF", required=False, compute='_compute_amount_currency',
                                            store=False)
-    #object = fields.Char("Objet")
+    objet = fields.Text("Objet")
 
     def _compute_amount_currency(self):
         for order in self:
@@ -301,6 +301,13 @@ class SaleOrder(models.Model):
             else:
                 raise ValidationError("Les pièces jointes sont obligatoires")
 
+    def _prepare_invoice(self):
+        res = super(SaleOrder, self)._prepare_invoice()
+        if self.objet:
+            res['objet'] = self.objet
+            res['origin'] = self.name
+            res['domaine_id'] = self.domaine_id.id
+        return res
 
 
 

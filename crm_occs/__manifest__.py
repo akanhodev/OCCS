@@ -23,6 +23,7 @@
         'sale_margin',
         'crm_checklist',
         'workflow_engine',
+        'sale_project',
     ],
     'data': [
         "security/ir_group.xml",

@@ -51,7 +51,7 @@
                     </group>
                 </xpath>
                 <xpath expr="//notebook" position="inside">
-                    <page string="Historique des validations" name="validation_history">
+                    <page string="Historique des validations" name="validation_history" invisible="1">
                         <field name="validation_history_ids" readonly="1">
                             <tree>
                                 <field name="date"/>
