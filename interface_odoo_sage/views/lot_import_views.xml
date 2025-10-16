@@ -7,7 +7,8 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="importer_fichier" string="Importer" type="object" class="btn-primary"/>
+                    <button name="importer_fichier" string="Importer" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
                     <button name="action_valider" string="Valider" type="object"
                             class="oe_highlight" invisible="state not in ['draft', 'en_cours']"/>
                     <button name="action_annuler" string="Annuler" type="object"
@@ -25,15 +26,20 @@
                         type="object"
                         class="oe_highlight"
                         invisible="state != 'valide' or not donnee_ids" />
+                    <button name="compute_details_line" string="Calculer les détails"
+                        type="object"  class="oe_highlight" />
                     <button name="action_compute_subline"
                         string="Les sous lignes"
                         type="object"
                         class="oe_highlight" />
-
-
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_move" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="pieces_count == 0">
+                            <field name="pieces_count" widget="statinfo" string="Pièces comptables"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="name" readonly="1"/>
@@ -44,10 +50,14 @@
                             <field name="fichier" />
                             <field name="date_import"/>
                             <field name="nombre_lignes"/>
+                            <field name="total_debit"/>
+                            <field name="total_credit"/>
+                            <field name="balance"/>
                         </group>
                         <group>
                             <field name="journal_id" />
-                            <field name="pieces_ids" widget="many2many_tags"/>
+                            <field name="date_comptabilisation" />
+                            <field name="pieces_ids" widget="many2many_tags" invisible="1"/>
                             <field name="user_id"/>
                             <field name="description"/>
                         </group>
@@ -65,6 +75,16 @@
                                     <field name="date" />
                                     <field name="montant"/>
                                     <field name="date_creation"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Details" name="details">
+                            <field name="detail_ids">
+                                <tree editable="top" readonly="1">
+                                    <field name="account_code" />
+                                    <field name="total_debit" />
+                                    <field name="total_credit" />
+                                    <field name="balance" sum="Total"/>
                                 </tree>
                             </field>
                         </page>

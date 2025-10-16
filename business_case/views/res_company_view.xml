@@ -12,7 +12,7 @@
                 </header>
             </xpath>
             <xpath expr="//sheet/notebook" position="inside">
-                <page string="Paramétrage Neurones">
+                <page string="Paramétrage Business Case">
                     <group>
                         <group>
                             <field name="users_dc_notify" widget="many2many_tags"/>

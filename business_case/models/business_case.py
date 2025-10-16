@@ -10,7 +10,7 @@ class BusinessCase(models.Model):
     _name = "business.case"
     _inherit = ['portal.mixin', 'mail.thread.main.attachment', 'mail.activity.mixin', 'sequence.mixin']
     _order = 'date desc, name desc, id desc'
-    _rec_names_search = ['name', 'partner_id.name', 'project_name', 'ref']
+    _rec_names_search = ['name', 'partner_id.name', 'project_name', 'project_ref']
     _description = "Gestion des Business Case"
 
     def send_notification(self, email_id, context=None):

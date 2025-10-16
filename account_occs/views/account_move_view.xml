@@ -8,12 +8,14 @@
             <field name="priority" eval="8"/>
             <field name="arch" type="xml">
                 <xpath expr="//header/button[@name='action_post']" position="after">
-                    <button name="validate_sale_and_submit" string="Soumettre pour validation" invisible="state != 'draft'"
+                    <button name="validate_sale_and_submit" string="Soumettre pour validation"
+                            invisible="state != 'draft' or not flow_id"
                             class="oe_highlight" type="object" />
-                    <button name="validate_sale_and_submit" string="Valider" invisible="final_state or not check_validation or state == 'draft'"
+                    <button name="validate_sale_and_submit" string="Valider" invisible="final_state or
+                    not check_validation or state in ('draft','posted')"
                             class="oe_highlight" type="object" />
                     <button name="%(account_move_rejection_wizard_act_window)s" type="action" string="Rejeter"
-                                invisible="final_state or not check_validation or state == 'draft'"/>
+                                invisible="final_state or not check_validation or state in ('draft','posted')"/>
                 </xpath>
                 <xpath expr="//header" position="inside">
                     <field name="final_state" invisible="1"/>
@@ -23,16 +25,16 @@
                     <attribute name="readonly">1</attribute>
                 </xpath>
                 <xpath expr="//header/button[@name='action_post'][1]" position="attributes">
-                    <attribute name="invisible">1</attribute>
+                    <attribute name="invisible">flow_id or hide_post_button or move_type != 'entry'</attribute>
                 </xpath>
 
                 <xpath expr="//header/button[@name='action_post'][2]" position="attributes">
-                    <attribute name="invisible">1</attribute>
+                    <attribute name="invisible">flow_id or hide_post_button or move_type != 'entry'</attribute>
                 </xpath>
 
                 <xpath expr="//group[@id='header_right_group']" position="before">
                     <group id="header_occs">
-                        <field name="flow_id" />
+                        <field name="flow_id" invisible="1"/>
                         <field name="check_validation" invisible="1"/>
                         <field name="nature_id" invisible="move_type == 'out_invoice'"/>
                         <field name="domaine_id" />
