@@ -76,6 +76,7 @@ class AccountMove(models.Model):
         compute='_compute_accounting_complete',
         string="Imputation comptable complète"
     )
+    type_of_offer = fields.Selection([('ose', "OSE"), ('osm', 'OSM')], default=False, string="Activité")
 
     @api.depends('move_type')
     def _compute_is_supplier_invoice(self):
