@@ -266,10 +266,11 @@ class ImportOCIStatement(models.TransientModel):
                                 # Nettoyer et convertir le montant
                                 valeur_str = row[6].replace(' ', '').replace(',', '.').replace("'", "")
                                 amount = float(valeur_str)
+                                description = row[3] if len(row) > 3 and row[3] else ''
 
                                 d = {
                                     'date': date_value,
-                                    'payment_ref': row[1],  # Référence
+                                    'payment_ref': description,  # Référence
                                     'amount': -amount,  # Débit = montant négatif
                                     'journal_id': self.journal_id.id,
                                 }
@@ -286,7 +287,7 @@ class ImportOCIStatement(models.TransientModel):
 
                                 d = {
                                     'date': date_value,
-                                    'payment_ref': row[1],  # Référence
+                                    'payment_ref': description,  # Référence
                                     'amount': amount,  # Crédit = montant positif
                                     'journal_id': self.journal_id.id,
                                 }
@@ -297,4 +298,4 @@ class ImportOCIStatement(models.TransientModel):
                 # Créer les lignes de relevé bancaire
                 if dict_list:
                     for data in dict_list:
-                        self.env['account.bank.statement.line'].create(data)
+                        self.env['account.bank.statement.line'].create(data)    
