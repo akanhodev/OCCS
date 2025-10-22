@@ -21,7 +21,12 @@
     <field name="view_mode">tree</field>
   </record>
 
-  <menuitem id="menu_donnees_import" name="Importations" parent="menu_pnm_root" />
-  <menuitem id="menu_donnees_importees" name="Données Importées" parent="menu_donnees_import"
-            action="action_donnee_importee" sequence="2"/>
+   <menuitem id="menu_pnm_root" name="Import PNM">
+      <menuitem id="menu_donnees_import" name="Importations">
+          <menuitem id="menu_donnees_importees" name="Données Importées"
+                    action="action_donnee_importee" sequence="2"/>
+      </menuitem>
+     <menuitem id="menu_setting_root" name="Configurations" sequence="100" />
+  </menuitem>
+
 </odoo>

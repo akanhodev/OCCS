@@ -34,7 +34,7 @@ class LotImport(models.Model):
         string='Date de comptabilisation',
         required=True,
         default=fields.Datetime.now,
-        readonly=True
+        readonly=False
     )
     description = fields.Text(
         string='Description',
@@ -160,62 +160,91 @@ class LotImport(models.Model):
                 valeurs[config.name] = extrait
             self.env["donnee.importee"].create(valeurs)
 
+    def _get_account(self, account_code):
+        mappObj = self.env['pnm.mapping.setting']
+        account_mapp = mappObj.search([('account_source', '=', account_code)])
+        account = False
+        if account_mapp:
+            account = self.env['account.account'].search([('code', '=', account_mapp.account_destination),
+                                                          ('company_id', '=', self.company_id.id)], limit=1)
+        return account
+
     def generer_pieces_comptables(self):
         """
-        Génère les pièces comptables (account.move) à partir des données importées
-        Cette fonction crée une écriture comptable pour chaque donnée importée
-        du lot, avec regroupement par date et code comptable, et contrôle des centres de coût
+        Génère les pièces comptables (account.move) à partir des données importées.
+
+        Cette fonction:
+        1. Vérifie que le lot est dans l'état 'validé'
+        2. Regroupe les données par code comptable
+        3. Applique le filtrage par centre de coût pour chaque groupe de données
+        4. Crée une seule pièce comptable regroupant toutes les écritures
+        5. Met à jour l'état du lot à 'comptabilisé'
+
+        Le regroupement se fait uniquement par compte comptable, toutes les écritures
+        sont datées avec la date de comptabilisation définie dans le lot.
         """
         self.ensure_one()
+        # Vérification que le lot est dans l'état requis
         if self.state != 'valide':
             raise UserError(_("Vous ne pouvez générer des pièces comptables que pour un lot validé."))
 
         AccountMove = self.env['account.move']
 
-        # Regrouper les données par date puis par code comptable
+        # Regrouper les données par code comptable (sans regroupement par date)
         donnees_par_acccompte = {}
+        # Ne traiter que les données avec un code comptable renseigné
         for donnee in self.donnee_ids.filtered(lambda l: l.account_code):
             account_code = donnee.account_code
+            # Initialisation du tableau pour ce code de compte s'il n'existe pas encore
             if not account_code in donnees_par_acccompte:
                 donnees_par_acccompte[account_code] = []
-
+            # Ajout de la donnée au groupe correspondant à son code de compte
             donnees_par_acccompte[account_code].append(donnee)
 
-        # Créer les pièces comptables par date
+        # Journalisation des regroupements pour debugging
         _logger.warning(donnees_par_acccompte)
+
+        # Préparation des valeurs de base pour la pièce comptable
         move_vals = {
-            'date': self.date_comptabilisation,
+            'date': self.date_comptabilisation,  # Date unique pour toutes les écritures
             'journal_id': self.journal_id.id,
             'ref': f"Import {self.name} - {self.date_comptabilisation}",
             'move_type': 'entry',
-            'line_ids': [],
+            'line_ids': [],  # Les lignes seront ajoutées ultérieurement
         }
 
+        # Traitement de chaque groupe par code comptable
         for key, account_groups in donnees_par_acccompte.items():
-            # Créer une pièce comptable par date
-
-            # Créer un mouvement comptable
+            # Application du filtrage par centre de coût sur le groupe de données
             donnees = self._filtrer_lignes_par_centre_cout(account_groups)
             _logger.warning(donnees)
+
+            # Logging détaillé pour les cas avec plusieurs lignes (debugging)
             if len(donnees) > 1:
                 _logger.warning(key)
                 for donnee in donnees:
-                    _logger.warning(f"Le centre de cout {donnee.centre_cout} et le compte comptable est {donnee.account_code}" )
+                    _logger.warning(
+                        f"Le centre de cout {donnee.centre_cout} et le compte comptable est {donnee.account_code}")
 
-            AccountObj = self.env['account.account']
+            # Recherche du compte comptable correspondant au code
+            account = self._get_account(key)
 
-            account = AccountObj.search(
-                [('code', '=', key), ('company_id', '=', self.company_id.id)],
-                limit=1
-            )
-
+            # Vérification de l'existence du compte
             if not account:
                 raise UserError(_(f"Compte {key} non trouvé pour la société {self.company_id.name}"))
+
+            # Traitement des lignes pour ce compte et génération des valeurs pour les lignes d'écriture
             lines = self._traiter_lignes_par_compte(account, donnees)
+
+            # Ajout des lignes générées à la pièce comptable en préparation
             if lines:
                 for line in lines:
                     move_vals['line_ids'].append((0, 0, line))
+
+        # Création effective de la pièce comptable avec toutes les lignes préparées
         move = AccountMove.create(move_vals)
+
+        # Mise à jour de l'état du lot et association avec la pièce comptable créée
         self.write({
             'state': 'comptabilise',
             'pieces_ids': [(6, 0, move.ids)]
@@ -223,32 +252,64 @@ class LotImport(models.Model):
 
     @api.depends("pieces_ids")
     def compute_details_line(self):
+        """
+        Calcule et crée les lignes de détail pour les pièces comptables générées.
+
+        Cette fonction:
+        1. Supprime les détails existants pour éviter les doublons
+        2. Regroupe toutes les lignes comptables par code de compte
+        3. Pour chaque code de compte, calcule les totaux (débit, crédit, balance)
+        4. Crée une ligne de détail synthétique par code de compte
+
+        La fonction est déclenchée automatiquement lorsque les pièces comptables (pieces_ids)
+        sont modifiées grâce au décorateur @api.depends.
+        """
         self.ensure_one()
+        # Suppression des détails existants pour recalculer à partir de zéro
         self.detail_ids.unlink()
+
+        # Dictionnaire pour regrouper les lignes par code de compte
         details = {}
+
+        # Parcours de toutes les pièces comptables et de leurs lignes
         for piece in self.pieces_ids:
             for line in piece.line_ids:
                 account_code = line.account_id.code
+                # Initialisation de la liste pour ce code de compte s'il n'existe pas encore
                 if not account_code in details:
                     details[account_code] = []
+                # Ajout de la ligne à la liste correspondant à son code de compte
                 details[account_code].append(line)
+
+        # Création des lignes de détail si des données ont été trouvées
         if details:
             for key, donnees in details.items():
+                # Préparation des valeurs pour la ligne de détail
                 vals = {
                     'account_code': key,
-                    'total_debit': sum(line.debit for line in donnees),
-                    'total_credit': sum(line.credit for line in donnees),
+                    'total_debit': sum(line.debit for line in donnees),  # Somme des débits
+                    'total_credit': sum(line.credit for line in donnees),  # Somme des crédits
                     'lot_id': self.id
                 }
+                # Calcul de la balance (crédit - débit)
                 vals['balance'] = vals['total_credit'] - vals['total_debit']
+
+                # Création de la ligne de détail
                 self.env['donnee.importee.detail'].create(vals)
 
     def _filtrer_lignes_par_centre_cout(self, donnees):
         """
         Filtre les lignes selon le critère de centre de coût:
-        - Si une seule ligne pour un compte: conserver la ligne
-        - Si plusieurs lignes: ne conserver que celles avec centre de coût
+        - Si une seule ligne pour un compte: conserver la ligne quelles que soient ses caractéristiques
+        - Si plusieurs lignes pour un compte: ne conserver que celles avec centre de coût renseigné
+        - Si aucune des lignes multiples n'a de centre de coût: retourner toutes les lignes
+
+        :param donnees: Liste des données importées pour un même code comptable
+        :type donnees: list(donnee.importee)
+        :return: Liste filtrée des données à traiter
+        :rtype: list(donnee.importee)
         """
+
         # Si une seule ligne, la conserver quoi qu'il arrive
         if len(donnees) == 1:
             return donnees
@@ -266,7 +327,22 @@ class LotImport(models.Model):
     def _traiter_lignes_par_compte(self, account, donnees):
         """
         Traite les lignes pour un compte spécifique et crée les écritures correspondantes
-        en tenant compte de la structure spécifique de DonneeImportee
+        en tenant compte de la structure spécifique de DonneeImportee.
+
+        Cette fonction:
+        1. Traite chaque ligne individuellement pour respecter le sens débit/crédit
+        2. Recherche le compte analytique correspondant au centre de coût
+        3. Crée les lignes d'écritures avec les montants et descriptions appropriés
+        4. Met à jour l'état des données importées traitées
+
+        :param move: Pièce comptable en cours de création
+        :type move: account.move
+        :param account: Compte comptable pour les lignes d'écriture
+        :type account: account.account
+        :param donnees: Liste des données importées filtrées pour ce compte
+        :type donnees: list(donnee.importee)
+        :param date: Date de l'écriture comptable
+        :type date: datetime.date
         """
         if not donnees:
             return
@@ -287,21 +363,30 @@ class LotImport(models.Model):
 
             # Trouver le compte analytique correspondant au centre de coût si présent
             analytic_account_id = False
+            root_centre_cout = False
             if donnee.centre_cout:
+                root_centre_cout = donnee.centre_cout[:3]
+                centre_cout = donnee.centre_cout
+                if root_centre_cout == 'XSA':
+                    centre_cout = donnee.centre_cout[3:]
+                _logger.warning(centre_cout)
                 analytic_account = AnalyticAccount.search([
-                    ('code', '=', donnee.centre_cout),
+                    ('code', '=', centre_cout),
                     ('company_id', '=', self.company_id.id)
                 ], limit=1)
 
                 if analytic_account:
                     analytic_account_id = analytic_account
                 else:
-                    analytic_account_id = AnalyticAccount.create({
-                        'company_id': self.company_id.id,
-                        'name': donnee.centre_cout,
-                        'code': donnee.centre_cout,
-                        'plan_id': self.env['account.analytic.plan'].search([], limit=1).id,
-                    })
+                    root_analytic_account = centre_cout.split(' ')[0]
+                    _logger.warning(len(root_analytic_account))
+                    if len(root_analytic_account) > 3:
+                        analytic_account_id = AnalyticAccount.create({
+                            'company_id': self.company_id.id,
+                            'name': centre_cout,
+                            'code': centre_cout,
+                            'plan_id': self.env['account.analytic.plan'].search([], limit=1).id,
+                        })
 
             # Créer la ligne d'écriture
             line_vals = {
@@ -316,6 +401,9 @@ class LotImport(models.Model):
                 # En Odoo 18, la configuration des comptes analytiques peut varier
                 # Si vous utilisez la nouvelle structure analytique avec dimensions
                 line_vals['analytic_distribution'] = {str(analytic_account_id.id): 100}
+                if root_centre_cout == 'XSA':
+                    line_vals['partner_id'] = analytic_account_id.partner_id.id
+
 
             _logger.warning(line_vals)
             #move_line = AccountMoveLine.create(line_vals)

@@ -34,5 +34,7 @@
     <field name="view_mode">tree,form</field>
   </record>
 
-  <menuitem id="menu_pnm_config" name="Configuration" parent="menu_pnm_root" action="action_pnm_configuration"/>
+  <menuitem id="menu_pnm_config" name="Configuration" parent="menu_setting_root"
+            action="action_pnm_configuration" sequence="1"/>
+
 </odoo>

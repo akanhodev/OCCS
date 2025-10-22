@@ -23,6 +23,7 @@
         "reports/general_ledger_report.xml",
         "wizards/account_move_reject_wizard_view.xml",
         "views/account_move_view.xml",
+        "views/rees_partner_view.xml",
     ],
     'installable': True,
     'auto_install': False
