@@ -22,8 +22,8 @@ class PVFournisseur(models.Model):
     ], string='Type de PV', required=True)
     
     partner_id_fournisseur = fields.Many2one(
-    'res.partner',
-    string='Fournisseur',
+        'res.partner',
+        string='Fournisseur',
         domain=[('supplier_rank', '>', 0)]
     )
     partner_id_client = fields.Many2one(
@@ -80,6 +80,7 @@ class PVFournisseur(models.Model):
         tracking=True
     )
     
+    # State pour Fournisseur
     state = fields.Selection([
         ('brouillon', 'Brouillon'),
         ('soumis', 'Soumis'),
@@ -88,36 +89,35 @@ class PVFournisseur(models.Model):
         ('valide_achat', 'Validé Achats'),
         ('cloture', 'Clôturé'),
         ('rejete', 'Rejeté')
-    ], string='Statut', default='brouillon', required=True, tracking=True)
+    ], string='Statut Fournisseur', default='brouillon', required=True, tracking=True)
+    
+    # State pour Client
+    state_client = fields.Selection([
+        ('brouillon', 'Brouillon'),
+        ('soumis', 'Soumis'),
+        ('valide_manager', 'Validé Manager Projets'),
+        ('valide_senior', 'Validé Senior Manager'),
+        ('valide_facturation', 'Validé Facturation'),
+        ('valide_signe', 'Signé'),
+        ('cloture', 'Clôturé'),
+        ('rejete', 'Rejeté')
+    ], string='Statut Client', default='brouillon', required=True, tracking=True)
     
     motif_rejet = fields.Text(
         string='Motif de Rejet',
         tracking=True
     )
+    
     @api.onchange('purchase_order_id')
     def _onchange_purchase_order_id(self):
-        for rec in self:
-            if rec.purchase_order_id:
-                purchase = rec.purchase_order_id 
-
-                # 💰 Met à jour le montant total
-                rec.amount_total = purchase.amount_total
-
-                # 🧾 Récupère le fournisseur si PV fournisseur
-                if rec.type_pv == 'fournisseur':
-                    rec.partner_id_fournisseur = purchase.partner_id.id
-
-                # 📦 Récupère la réception (stock.picking) liée au bon de commande
-                picking = self.env['stock.picking'].search([
-                    ('purchase_id', '=', purchase.id)
-                ], order='id desc', limit=1)
-
-                rec.picking_id = picking.id if picking else False
-            else:
-                rec.amount_total = 0.0
-                rec.partner_id_fournisseur = False
-                rec.picking_id = False
-        
+        if self.purchase_order_id:
+            self.amount_total = self.purchase_order_id.amount_total
+            self.project_id = self.purchase_order_id.project_id.id
+            if self.type_pv == 'fournisseur':
+                self.partner_id_fournisseur = self.purchase_order_id.partner_id.id
+            elif self.type_pv == 'client':
+                self.partner_id_client = self.purchase_order_id.partner_id.id
+    
     # Champs de validation
     manager_id = fields.Many2one(
         'res.users',
@@ -146,6 +146,16 @@ class PVFournisseur(models.Model):
     )
     date_validation_achat = fields.Datetime(
         string='Date Validation Achats',
+        readonly=True
+    )
+    
+    facturation_id = fields.Many2one(
+        'res.users',
+        string='Responsable Facturation',
+        tracking=True
+    )
+    date_validation_facturation = fields.Datetime(
+        string='Date Validation Facturation',
         readonly=True
     )
     
@@ -188,10 +198,26 @@ class PVFournisseur(models.Model):
         store=True
     )
     
-    @api.depends('state')
+    @api.depends('state', 'state_client', 'type_pv')
     def _compute_is_locked(self):
         for record in self:
-            record.is_locked = record.state in ['valide_achat', 'cloture']
+            if record.type_pv == 'fournisseur':
+                record.is_locked = record.state in ['valide_achat', 'cloture']
+            else:  # client
+                record.is_locked = record.state_client in ['valide_signe', 'cloture']
+    
+    def _get_current_state(self):
+        """Retourne le state approprié selon le type de PV"""
+        self.ensure_one()
+        return self.state if self.type_pv == 'fournisseur' else self.state_client
+    
+    def _set_state(self, new_state):
+        """Met à jour le state approprié selon le type de PV"""
+        self.ensure_one()
+        if self.type_pv == 'fournisseur':
+            self.state = new_state
+        else:
+            self.state_client = new_state
     
     @api.model
     def create(self, vals):
@@ -201,25 +227,35 @@ class PVFournisseur(models.Model):
     
     def _create_validation_line(self, action, user_id, commentaire=''):
         """Crée une ligne de traçabilité de validation"""
-        self.env['pv.validation.line'].create({
-            'pv_id': self.id,
-            'user_id': user_id,
-            'action': action,
-            'state_from': self.state,
-            'commentaire': commentaire,
-            'date': fields.Datetime.now()
-        })
+        current_state = self._get_current_state()
+        if self.type_pv == 'fournisseur':
+            self.env['pv.validation.line'].create({
+                'pv_id': self.id,
+                'user_id': user_id,
+                'action': action,
+                'state_from': current_state,
+                'commentaire': commentaire,
+                'date': fields.Datetime.now()
+            })
+        else:
+            self.env['pv.validation.line'].create({
+                'pv_id': self.id,
+                'user_id': user_id,
+                'action': action,
+                'state_from_client': current_state,
+                'commentaire': commentaire,
+                'date': fields.Datetime.now()
+            })
     
     def action_soumettre(self):
         """Soumettre le PV pour validation"""
         for record in self:
-            if record.state != 'brouillon':
+            current_state = record._get_current_state()
+            if current_state != 'brouillon':
                 raise UserError(_("Seuls les PV en brouillon peuvent être soumis."))
             
-            record.write({'state': 'soumis'})
+            record._set_state('soumis')
             record._create_validation_line('soumettre', self.env.user.id)
-            
-            # Notification au Manager Projets
             record._send_notification('soumis')
         
         return True
@@ -227,20 +263,19 @@ class PVFournisseur(models.Model):
     def action_valider_manager(self):
         """Validation par le Manager Projets"""
         for record in self:
-            if record.state != 'soumis':
+            current_state = record._get_current_state()
+            if current_state != 'soumis':
                 raise UserError(_("Le PV doit être en statut 'Soumis' pour être validé."))
             
             if not self.env.user.has_group('pv_recipe.group_pv_manager'):
                 raise UserError(_("Vous n'avez pas les droits pour valider ce PV."))
             
+            record._set_state('valide_manager')
             record.write({
-                'state': 'valide_manager',
                 'manager_id': self.env.user.id,
                 'date_validation_manager': fields.Datetime.now()
             })
             record._create_validation_line('valider', self.env.user.id, 'Validation Manager Projets')
-            
-            # Notification au Senior Manager
             record._send_notification('valide_manager')
         
         return True
@@ -248,27 +283,29 @@ class PVFournisseur(models.Model):
     def action_valider_senior(self):
         """Validation par le Senior Manager"""
         for record in self:
-            if record.state != 'valide_manager':
+            current_state = record._get_current_state()
+            if current_state != 'valide_manager':
                 raise UserError(_("Le PV doit être validé par le Manager Projets d'abord."))
             
             if not self.env.user.has_group('pv_recipe.group_pv_senior_manager'):
                 raise UserError(_("Vous n'avez pas les droits pour valider ce PV."))
             
+            record._set_state('valide_senior')
             record.write({
-                'state': 'valide_senior',
                 'senior_manager_id': self.env.user.id,
                 'date_validation_senior': fields.Datetime.now()
             })
             record._create_validation_line('valider', self.env.user.id, 'Validation Senior Manager')
-            
-            # Notification aux Achats
             record._send_notification('valide_senior')
         
         return True
     
     def action_valider_achat(self):
-        """Validation finale par les Achats"""
+        """Validation finale par les Achats (pour fournisseur uniquement)"""
         for record in self:
+            if record.type_pv != 'fournisseur':
+                raise UserError(_("Cette action est réservée aux PV Fournisseur."))
+            
             if record.state != 'valide_senior':
                 raise UserError(_("Le PV doit être validé par le Senior Manager d'abord."))
             
@@ -281,26 +318,63 @@ class PVFournisseur(models.Model):
                 'date_validation_achat': fields.Datetime.now()
             })
             record._create_validation_line('valider', self.env.user.id, 'Validation Achats - Déblocage facture')
-            
-            # Déblocage automatique des factures
             record._debloquer_factures()
-            
-            # Notification à la Comptabilité
             record._send_notification('valide_achat')
+        
+        return True
+    
+    def action_valider_facturation(self):
+        """Validation par la Facturation (pour client uniquement)"""
+        for record in self:
+            if record.type_pv != 'client':
+                raise UserError(_("Cette action est réservée aux PV Client."))
+            
+            if record.state_client != 'valide_senior':
+                raise UserError(_("Le PV doit être validé par le Senior Manager d'abord."))
+            
+            if not self.env.user.has_group('pv_recipe.group_pv_facturation'):
+                raise UserError(_("Vous n'avez pas les droits pour valider ce PV."))
+            
+            record.write({
+                'state_client': 'valide_facturation',
+                'facturation_id': self.env.user.id,
+                'date_validation_facturation': fields.Datetime.now()
+            })
+            record._create_validation_line('valider', self.env.user.id, 'Validation Facturation')
+            record._send_notification('valide_facturation')
+        
+        return True
+    
+    def action_signer(self):
+        """Signer le PV Client"""
+        for record in self:
+            if record.type_pv != 'client':
+                raise UserError(_("Cette action est réservée aux PV Client."))
+            
+            if record.state_client != 'valide_facturation':
+                raise UserError(_("Le PV doit être validé par la Facturation d'abord."))
+            
+            record.write({'state_client': 'valide_signe'})
+            record._create_validation_line('signer', self.env.user.id, 'PV Signé')
+            record._send_notification('valide_signe')
         
         return True
     
     def action_rejeter(self):
         """Rejeter le PV"""
         self.ensure_one()
+        current_state = self._get_current_state()
         
         # Vérifier les droits selon l'état actuel
-        if self.state == 'soumis' and not self.env.user.has_group('pv_recipe.group_pv_manager'):
+        if current_state == 'soumis' and not self.env.user.has_group('pv_recipe.group_pv_manager'):
             raise UserError(_("Vous n'avez pas les droits pour rejeter ce PV."))
-        elif self.state == 'valide_manager' and not self.env.user.has_group('pv_recipe.group_pv_senior_manager'):
+        elif current_state == 'valide_manager' and not self.env.user.has_group('pv_recipe.group_pv_senior_manager'):
             raise UserError(_("Vous n'avez pas les droits pour rejeter ce PV."))
-        elif self.state == 'valide_senior' and not self.env.user.has_group('pv_recipe.group_pv_achat'):
-            raise UserError(_("Vous n'avez pas les droits pour rejeter ce PV."))
+        elif current_state == 'valide_senior':
+            if self.type_pv == 'fournisseur' and not self.env.user.has_group('pv_recipe.group_pv_achat'):
+                raise UserError(_("Vous n'avez pas les droits pour rejeter ce PV."))
+            elif self.type_pv == 'client' and not self.env.user.has_group('pv_recipe.group_pv_facturation'):
+                raise UserError(_("Vous n'avez pas les droits pour rejeter ce PV."))
         
         return {
             'name': _('Motif de Rejet'),
@@ -312,6 +386,7 @@ class PVFournisseur(models.Model):
                 'default_pv_id': self.id,
             }
         }
+    
     def confirmer_rejet(self, motif):
         """Confirmer le rejet avec motif"""
         self.ensure_one()
@@ -319,13 +394,9 @@ class PVFournisseur(models.Model):
         if not motif:
             raise ValidationError(_("Le motif de rejet est obligatoire."))
         
-        self.write({
-            'state': 'rejete',
-            'motif_rejet': motif
-        })
+        self._set_state('rejete')
+        self.write({'motif_rejet': motif})
         self._create_validation_line('rejeter', self.env.user.id, motif)
-        
-        # Notification à l'initiateur
         self._send_notification('rejete')
         
         return True
@@ -333,27 +404,30 @@ class PVFournisseur(models.Model):
     def action_remettre_brouillon(self):
         """Remettre en brouillon (pour l'initiateur après rejet)"""
         for record in self:
-            if record.state != 'rejete':
+            current_state = record._get_current_state()
+            if current_state != 'rejete':
                 raise UserError(_("Seuls les PV rejetés peuvent être remis en brouillon."))
             
             if record.initiateur_id != self.env.user:
                 raise UserError(_("Seul l'initiateur peut remettre le PV en brouillon."))
             
-            record.write({
-                'state': 'brouillon',
-                'motif_rejet': False
-            })
+            record._set_state('brouillon')
+            record.write({'motif_rejet': False})
             record._create_validation_line('remettre_brouillon', self.env.user.id)
         
         return True
     
     def action_cloturer(self):
-        """Clôturer le PV (automatique après validation Achats)"""
+        """Clôturer le PV"""
         for record in self:
-            if record.state != 'valide_achat':
-                raise UserError(_("Le PV doit être validé par les Achats pour être clôturé."))
+            current_state = record._get_current_state()
             
-            record.write({'state': 'cloture'})
+            if record.type_pv == 'fournisseur' and current_state != 'valide_achat':
+                raise UserError(_("Le PV Fournisseur doit être validé par les Achats pour être clôturé."))
+            elif record.type_pv == 'client' and current_state != 'valide_signe':
+                raise UserError(_("Le PV Client doit être signé pour être clôturé."))
+            
+            record._set_state('cloture')
             record._create_validation_line('cloturer', self.env.user.id, 'Clôture automatique')
         
         return True
@@ -363,7 +437,6 @@ class PVFournisseur(models.Model):
         for record in self:
             for invoice in record.invoice_ids:
                 if invoice.state == 'draft':
-                    # Logique de déblocage selon votre configuration
                     invoice.message_post(
                         body=_("Facture débloquée suite à la validation du PV %s") % record.name
                     )
@@ -375,21 +448,21 @@ class PVFournisseur(models.Model):
         # Mapping des états vers les groupes à notifier
         notification_map = {
             'soumis': 'pv_recipe.group_pv_manager',
-            'valide_manager': 'pv_fournisseur.group_pv_senior_manager',
-            'valide_senior': 'pv_fournisseur.group_pv_achat',
+            'valide_manager': 'pv_recipe.group_pv_senior_manager',
+            'valide_senior': 'pv_recipe.group_pv_achat' if self.type_pv == 'fournisseur' else 'pv_recipe.group_pv_facturation',
             'valide_achat': 'account.group_account_invoice',
+            'valide_facturation': False,  # Notification client pour signature
+            'valide_signe': False,  # Notification interne
             'rejete': False  # Notification à l'initiateur
         }
         
         if state in notification_map:
             if state == 'rejete':
-                # Notifier l'initiateur
                 self.message_post(
                     body=_("Votre PV a été rejeté. Motif: %s") % self.motif_rejet,
                     partner_ids=[self.initiateur_id.partner_id.id]
                 )
             else:
-                # Notifier le groupe suivant
                 group_xml_id = notification_map[state]
                 if group_xml_id:
                     group = self.env.ref(group_xml_id, raise_if_not_found=False)

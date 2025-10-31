@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ACTION DE RAPPORT -->
+        <record id="action_report_pv_fournisseur" model="ir.actions.report">
+            <field name="name">Procès-Verbal de Recette</field>
+            <field name="model">pv.fournisseur</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">pv_recipe.report_pv_fournisseur_document</field>
+            <field name="report_file">pv_recipe.report_pv_fournisseur_document</field>
+            <field name="binding_model_id" ref="model_pv_fournisseur"/>
+            <field name="binding_type">report</field>
+            <field name="print_report_name">'PV-%s-%s' % (object.name, object.partner_id_fournisseur.name if object.type_pv == 'fournisseur' else object.partner_id_client.name)</field>
+            <field name="paperformat_id" ref="base.paperformat_euro"/>
+        </record>
+
+        <!-- TEMPLATE PRINCIPAL AVEC STYLE -->
+        <template id="report_pv_fournisseur_document">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <div class="page" style="font-family: Arial, sans-serif; font-size: 11pt;">
+
+                            <style>
+                                .pv-table {
+                                    width: 100%;
+                                    border-collapse: collapse;
+                                    margin-bottom: 15px;
+                                }
+                                .pv-table td, .pv-table th {
+                                    border: 1px solid black;
+                                    padding: 8px;
+                                }
+                                .pv-header {
+                                    background-color: #f8f8f8;
+                                    font-weight: bold;
+                                    text-align: center;
+                                    padding: 10px;
+                                }
+                                .signature-box {
+                                    min-height: 120px;
+                                    vertical-align: top;
+                                }
+                            </style>
+
+                            <!-- Logo et En-tête -->
+                            <div class="row mb-3">
+                                <div class="col-4">
+                                    <img t-if="o.env.company.logo" t-att-src="image_data_uri(o.env.company.logo)" style="max-height: 80px;" alt="Logo"/>
+                                </div>
+                                <div class="col-8 text-right">
+                                    <div style="color: #ff6600; font-size: 18pt; font-weight: bold;">
+                                        Business
+                                    </div>
+                                    <div style="color: #ff6600; font-size: 10pt;">
+                                        Orange
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Titre du document -->
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <div style="border: 2px solid black; text-align: center; padding: 12px; font-weight: bold; font-size: 14pt;">
+                                        PROCÈS-VERBAL DE RECETTE DEFINITIF
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Projet et Référence -->
+                            <table class="pv-table">
+                                <tr>
+                                    <td colspan="2" class="pv-header">
+                                        PROJET : « <t t-esc="o.project_id.name or 'N/A'"/>
+ »
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">
+                                        <strong>Ref Commande : </strong>
+                                        <span style="color: #0066cc;">
+                                            <t t-esc="o.purchase_order_id.name or 'N/A'"/>
+                                        </span>
+                                        d'un montant 
+                                        <strong>HT de <t t-esc="'{:,.0f}'.format(o.amount_total).replace(',', ' ')"/>
+ CFA</strong>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Participants -->
+                            <table class="pv-table">
+                                <tr>
+                                    <td colspan="2">
+                                        <strong>Les Participants</strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Le Client</strong>
+                                    </td>
+                                    <td style="text-align: right;">Le</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Fournisseur</strong>
+                                    </td>
+                                    <td></td>
+                                </tr>
+                            </table>
+
+                            <!-- Parties contractantes -->
+                            <table class="pv-table">
+                                <tr>
+                                    <td style="width: 50%; vertical-align: top;">
+                                        <div style="margin-bottom: 10px;">
+                                            <strong>La société <t t-esc="o.env.company.name"/>
+                                            </strong>
+                                        </div>
+                                        <div style="margin-bottom: 10px;">
+                                            Représentée par <strong>
+                                            <t t-esc="o.manager_id.name or 'N/A'"/>
+                                        </strong>
+                                    </div>
+                                    <div style="margin-bottom: 10px;">
+                                            En sa Qualité de Chef Projet
+                                    </div>
+                                    <div style="margin-top: 20px;">
+                                        <strong>D'une Part</strong>
+                                    </div>
+                                </td>
+                                <td style="width: 50%; vertical-align: top;">
+                                    <div style="margin-bottom: 10px;">
+                                        <strong>La société 
+                                            <t t-if="o.type_pv == 'fournisseur'">
+                                                <t t-esc="o.partner_id_fournisseur.name"/>
+                                            </t>
+                                            <t t-else="">
+                                                <t t-esc="o.partner_id_client.name"/>
+                                            </t>
+                                        </strong>
+                                    </div>
+                                    <div style="margin-bottom: 10px;">
+                                            Représenté par 
+                                        <strong>
+                                            <t t-if="o.type_pv == 'fournisseur'">
+                                                <t t-esc="o.partner_id_fournisseur.name"/>
+                                            </t>
+                                            <t t-else="">
+                                                <t t-esc="o.partner_id_client.name"/>
+                                            </t>
+                                        </strong>
+                                    </div>
+                                    <div style="margin-bottom: 10px;">
+                                            En sa Qualité de Chef Projet
+                                    </div>
+                                    <div style="margin-top: 20px;">
+                                        <strong>D'Autre Part</strong>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Description des travaux -->
+                        <table class="pv-table">
+                            <tr>
+                                <td class="pv-header">
+                                        Description des travaux à réaliser
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <ul style="margin: 0; padding-left: 20px;">
+                                        <t t-if="o.description">
+                                            <t t-foreach="o.description.split('\n')" t-as="line">
+                                                <li t-if="line.strip()">
+                                                    <t t-esc="line"/>
+                                                </li>
+                                            </t>
+                                        </t>
+                                        <t t-else="">
+                                            <li>Aucune description fournie</li>
+                                        </t>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Réserves -->
+                        <table class="pv-table">
+                            <tr>
+                                <td>
+                                    <strong>Réserves : 
+                                        <span style="text-decoration: underline;">
+                                            <t t-esc="o.reserves or 'NÉANT'"/>
+                                        </span>
+                                    </strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                        En conséquence La Société <strong>
+                                    <t t-esc="o.env.company.name"/>
+                                </strong>
+                                <strong style="text-decoration: underline;">
+                                            prononce la recette définitive à la date Du 
+                                    <t t-esc="o.date_reception.strftime('%d/%m/%Y') if o.date_reception else 'N/A'"/>
+                                </strong>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Signatures -->
+                    <table class="pv-table">
+                        <tr class="pv-header">
+                            <td style="width: 33.33%;">
+                                        Pour <t t-esc="o.env.company.name"/>
+                            </td>
+                            <td style="width: 33.33%;">
+                                        Pour <t t-esc="o.env.company.name"/>
+                            </td>
+                            <td style="width: 33.33%;">
+                                        Pour 
+                                <t t-if="o.type_pv == 'fournisseur'">Fournisseur</t>
+                                <t t-else="">Client</t>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="signature-box">
+                                <div style="font-weight: bold; margin-bottom: 5px;">Chef de Projet</div>
+                                <div style="margin-bottom: 3px;">
+                                            Nom et Prénoms : <strong>
+                                    <t t-esc="o.manager_id.name or ''"/>
+                                </strong>
+                            </div>
+                            <div style="margin-bottom: 3px;">
+                                            Date et Signature : 
+                                <t t-esc="o.date_validation_manager.strftime('%d/%m/%Y') if o.date_validation_manager else ''"/>
+                            </div>
+                        </td>
+                        <td class="signature-box">
+                            <div style="font-weight: bold; margin-bottom: 5px;">Senior Manager/ Manager</div>
+                            <div style="margin-bottom: 3px;">
+                                            Nom et Prénoms : <strong>
+                                <t t-esc="o.senior_manager_id.name or ''"/>
+                            </strong>
+                        </div>
+                        <div style="margin-bottom: 3px;">
+                                            Date et Signature : 
+                            <t t-esc="o.date_validation_senior.strftime('%d/%m/%Y') if o.date_validation_senior else ''"/>
+                        </div>
+                    </td>
+                    <td class="signature-box">
+                        <div style="margin-bottom: 3px;">
+                                            Nom et Prénoms : 
+                            <strong>
+                                <t t-if="o.type_pv == 'fournisseur' and o.achat_id">
+                                    <t t-esc="o.achat_id.name"/>
+                                </t>
+                                <t t-elif="o.type_pv == 'client' and o.facturation_id">
+                                    <t t-esc="o.facturation_id.name"/>
+                                </t>
+                            </strong>
+                        </div>
+                        <div style="margin-bottom: 3px;">
+                                            Date et Signature :
+                            <t t-if="o.type_pv == 'fournisseur' and o.date_validation_achat">
+                                <t t-esc="o.date_validation_achat.strftime('%d/%m/%Y')"/>
+                            </t>
+                            <t t-elif="o.type_pv == 'client' and o.date_validation_facturation">
+                                <t t-esc="o.date_validation_facturation.strftime('%d/%m/%Y')"/>
+                            </t>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Pied de page -->
+            <div class="row mt-4">
+                <div class="col-12" style="font-size: 8pt; text-align: center; border-top: 1px solid #ccc; padding-top: 10px;">
+                    <p style="margin: 2px;">
+                        <strong>
+                            <t t-esc="o.env.company.name"/>
+                        </strong> - 
+                        <t t-esc="o.env.company.street or ''"/>
+                        <t t-esc="o.env.company.street2 or ''"/>
+                    </p>
+                    <p style="margin: 2px;">
+                        <t t-esc="o.env.company.zip or ''"/>
+                        <t t-esc="o.env.company.city or ''"/>
+ - 
+                        <t t-esc="o.env.company.country_id.name or ''"/>
+                    </p>
+                    <p style="margin: 2px;">
+                                        Tel: <t t-esc="o.env.company.phone or ''"/>
+ - 
+                                        Email: <t t-esc="o.env.company.email or ''"/>
+ - 
+                <t t-if="o.env.company.website">
+                                            Web: <t t-esc="o.env.company.website"/>
+                </t>
+            </p>
+        </div>
+    </div>
+
+</div>
+</t>
+</t>
+</t>
+</template>
+
+</data>
+</odoo>

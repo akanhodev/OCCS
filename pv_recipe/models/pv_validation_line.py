@@ -12,6 +12,12 @@ class PVValidationLine(models.Model):
         required=True,
         ondelete='cascade'
     )
+    type_pv = fields.Selection(
+       related='pv_id.type_pv',
+       string='Type de PV',
+       store=True,  # ← Essentiel !
+       readonly=True
+   )
     
     user_id = fields.Many2one(
         'res.users',
@@ -30,7 +36,8 @@ class PVValidationLine(models.Model):
         ('valider', 'Validation'),
         ('rejeter', 'Rejet'),
         ('remettre_brouillon', 'Remise en brouillon'),
-        ('cloturer', 'Clôture')
+        ('cloturer', 'Clôture'),
+        ('signer', 'Signature Client')
     ], string='Action', required=True)
     
     state_from = fields.Selection([
@@ -43,6 +50,18 @@ class PVValidationLine(models.Model):
         ('rejete', 'Rejeté')
     ], string='État Précédent')
     
+    state_from_client = fields.Selection([
+        ('brouillon', 'Brouillon'),
+        ('soumis', 'Soumis'),
+        ('valide_manager', 'Validé Manager Projets'),
+        ('valide_senior', 'Validé Senior Manager'),
+        ('valide_facturation', 'Validé Facturation'),
+        ('valide_signe', 'Signé'),
+        ('cloture', 'Clôturé'),
+        ('rejete', 'Rejeté')
+    ],  string='État Précédent')
+    
     commentaire = fields.Text(
         string='Commentaire'
     )
+    

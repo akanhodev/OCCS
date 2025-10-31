@@ -1,28 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-
-        <!-- Menu Principal -->
-        <menuitem id="menu_pv_fournisseur_root" name="PV Fournisseur" sequence="50" web_icon="pv_fournisseur,static/description/icon.png"/>
-
-        <!-- Sous-menus -->
+        <menuitem id="menu_pv_fournisseur_root" name="PV Fournisseur" sequence="50" web_icon="pv_recipe,static/description/icon.png"/>
         <menuitem id="menu_pv_fournisseur_main" name="PV Fournisseur" parent="menu_pv_fournisseur_root" sequence="10"/>
+        <menuitem id="menu_pv_fournisseur_all" name="Les PV Fournisseur" parent="menu_pv_fournisseur_main" action="action_pv_fournisseur" sequence="10"/>
+        <menuitem id="menu_pv_client_main" name="PV Client" parent="menu_pv_fournisseur_root" sequence="15"/>
+        <menuitem id="menu_pv_client_all" name="Les PV Client" parent="menu_pv_client_main" action="action_pv_client" sequence="10"/>
+        <menuitem id="menu_pv_fournisseur_validation" name="Validation Fournisseur" parent="menu_pv_fournisseur_root" sequence="20" groups="pv_recipe.group_pv_manager"/>
+        <menuitem id="menu_pv_fournisseur_a_valider_manager" name="À Valider (Manager)" parent="menu_pv_fournisseur_validation" action="action_pv_fournisseur_a_valider_manager" sequence="10" groups="pv_recipe.group_pv_manager"/>
 
-        <menuitem id="menu_pv_fournisseur_all" name="Tous les PV" parent="menu_pv_fournisseur_main" action="action_pv_fournisseur" sequence="10"/>
+        <menuitem id="menu_pv_fournisseur_a_valider_senior" name="À Valider (Senior)" parent="menu_pv_fournisseur_validation" action="action_pv_fournisseur_a_valider_senior" sequence="20" groups="pv_recipe.group_pv_senior_manager"/>
 
-        <menuitem id="menu_pv_fournisseur_mes_pv" name="Mes PV" parent="menu_pv_fournisseur_main" action="action_pv_fournisseur" sequence="20"/>
+        <menuitem id="menu_pv_fournisseur_a_valider_achat" name="À Valider (Achats)" parent="menu_pv_fournisseur_validation" action="action_pv_fournisseur_a_valider_achat" sequence="30" groups="pv_recipe.group_pv_achat"/>
+        <menuitem id="menu_pv_client_validation" name="Validation Client" parent="menu_pv_fournisseur_root" sequence="25" groups="pv_recipe.group_pv_manager"/>
 
-        <!-- Menus de Validation -->
-        <menuitem id="menu_pv_fournisseur_validation" name="Validation" parent="menu_pv_fournisseur_root" sequence="20" groups="pv_recipe.group_pv_manager"/>
+        <menuitem id="menu_pv_client_a_valider_manager" name="À Valider (Manager)" parent="menu_pv_client_validation" action="action_pv_client_a_valider_manager" sequence="10" groups="pv_recipe.group_pv_manager"/>
 
-        <menuitem id="menu_pv_a_valider_manager" name="À Valider (Manager)" parent="menu_pv_fournisseur_validation" action="action_pv_a_valider_manager" sequence="10" groups="pv_recipe.group_pv_manager"/>
+        <menuitem id="menu_pv_client_a_valider_senior" name="À Valider (Senior)" parent="menu_pv_client_validation" action="action_pv_client_a_valider_senior" sequence="20" groups="pv_recipe.group_pv_senior_manager"/>
 
-        <menuitem id="menu_pv_a_valider_senior" name="À Valider (Senior)" parent="menu_pv_fournisseur_validation" action="action_pv_a_valider_senior" sequence="20" groups="pv_recipe.group_pv_senior_manager"/>
+        <menuitem id="menu_pv_client_a_valider_facturation" name="À Valider (Facturation)" parent="menu_pv_client_validation" action="action_pv_client_a_valider_facturation" sequence="30" groups="pv_recipe.group_pv_facturation"/>
 
-        <menuitem id="menu_pv_a_valider_achat" name="À Valider (Achats)" parent="menu_pv_fournisseur_validation" action="action_pv_a_valider_achat" sequence="30" groups="pv_recipe.group_pv_achat"/>
+        <menuitem id="menu_pv_client_a_signer" name="À Signer" parent="menu_pv_client_validation" action="action_pv_client_a_signer" sequence="40"/>
 
         <!-- Menu Reporting -->
         <menuitem id="menu_pv_fournisseur_reporting" name="Reporting" parent="menu_pv_fournisseur_root" sequence="30" groups="pv_recipe.group_pv_manager"/>
+
+        <!-- Menu Configuration -->
+        <menuitem id="menu_pv_fournisseur_configuration" name="Configuration" parent="menu_pv_fournisseur_root" sequence="90" groups="base.group_system"/>
 
     </data>
 </odoo>

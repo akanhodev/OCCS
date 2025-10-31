@@ -13,7 +13,7 @@
     """,
     'author': 'Votre Entreprise',
     'website': 'https://www.votreentreprise.com',
-    'depends': ['base', 'stock', 'purchase', 'account', 'project' , 'purchase_stock'],
+    'depends': ['base', 'stock', 'purchase', 'account', 'project'],
     'data': [
         'security/pv_fournisseur_security.xml',
         'security/ir.model.access.csv',
@@ -22,6 +22,7 @@
         'views/pv_reject_wizard_views.xml',
         'views/pv_fournisseur_menu.xml',
         'data/mail_template.xml',
+        'reports/pv_fournisseur_report.xml',
     ],
     'installable': True,
     'application': True,

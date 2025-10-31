@@ -7,28 +7,34 @@
             <field name="arch" type="xml">
                 <form string="PV Fournisseur">
                     <header>
-                        <button name="action_soumettre" string="Soumettre" type="object" class="oe_highlight" invisible="state != 'brouillon'"/>
+                        <!-- Boutons communs -->
+                        <button name="action_soumettre" string="Soumettre" type="object" class="oe_highlight" invisible="(type_pv == 'fournisseur' and state != 'brouillon') or (type_pv == 'client' and state_client != 'brouillon')"/>
 
-                        <button name="action_valider_manager" string="Valider (Manager)" type="object" class="oe_highlight" invisible="state != 'soumis'" groups="pv_recipe.group_pv_manager"/>
+                        <button name="action_valider_manager" string="Valider (Manager)" type="object" class="oe_highlight" invisible="(type_pv == 'fournisseur' and state != 'soumis') or (type_pv == 'client' and state_client != 'soumis')" groups="pv_recipe.group_pv_manager"/>
 
-                        <button name="action_valider_senior" string="Valider (Senior)" type="object" class="oe_highlight" invisible="state != 'valide_manager'" groups="pv_recipe.group_pv_senior_manager"/>
+                        <button name="action_valider_senior" string="Valider (Senior)" type="object" class="oe_highlight" invisible="(type_pv == 'fournisseur' and state != 'valide_manager') or (type_pv == 'client' and state_client != 'valide_manager')" groups="pv_recipe.group_pv_senior_manager"/>
 
-                        <button name="action_valider_achat" string="Valider (Achats)" type="object" class="oe_highlight" invisible="state != 'valide_senior'" groups="pv_recipe.group_pv_achat"/>
+                        <!-- Boutons spécifiques Fournisseur -->
+                        <button name="action_valider_achat" string="Valider (Achats)" type="object" class="oe_highlight" invisible="type_pv != 'fournisseur' or state != 'valide_senior'" groups="pv_recipe.group_pv_achat"/>
 
-                        <button name="action_rejeter" string="Rejeter" type="object" class="btn-danger" invisible="state not in ['soumis', 'valide_manager', 'valide_senior']"/>
+                        <!-- Boutons spécifiques Client -->
+                        <button name="action_valider_facturation" string="Valider (Facturation)" type="object" class="oe_highlight" invisible="type_pv != 'client' or state_client != 'valide_senior'" groups="pv_recipe.group_pv_facturation"/>
 
-                        <button name="action_remettre_brouillon" string="Remettre en Brouillon" type="object" invisible="state != 'rejete'"/>
+                        <button name="action_signer" string="Signer" type="object" class="oe_highlight" invisible="type_pv != 'client' or state_client != 'valide_facturation'"/>
 
-                        <field name="state" widget="statusbar" statusbar_visible="brouillon,soumis,valide_manager,valide_senior,valide_achat,cloture"/>
+                        <!-- Boutons de rejet et brouillon -->
+                        <button name="action_rejeter" string="Rejeter" type="object" class="btn-danger" invisible="(type_pv == 'fournisseur' and state not in ['soumis', 'valide_manager', 'valide_senior']) or (type_pv == 'client' and state_client not in ['soumis', 'valide_manager', 'valide_senior', 'valide_facturation'])"/>
+
+                        <button name="%(action_report_pv_fournisseur)d" string="Imprimer PV" type="action" class="btn-primary" invisible="(type_pv == 'fournisseur' and state not in ['valide_achat', 'cloture']) or (type_pv == 'client' and state_client not in ['valide_signe', 'cloture'])"/>
+                        <button name="action_remettre_brouillon" string="Remettre en Brouillon" type="object" invisible="(type_pv == 'fournisseur' and state != 'rejete') or (type_pv == 'client' and state_client != 'rejete')"/>
+
+                        <!-- Statusbar dynamique selon le type -->
+                        <field name="state" widget="statusbar" statusbar_visible="brouillon,soumis,valide_manager,valide_senior,valide_achat,cloture" invisible="type_pv != 'fournisseur'"/>
+
+                        <field name="state_client" widget="statusbar" statusbar_visible="brouillon,soumis,valide_manager,valide_senior,valide_facturation,valide_signe,cloture" invisible="type_pv != 'client'"/>
                     </header>
 
                     <sheet>
-                        <!-- <div class="oe_button_box" name="button_box">
-                            <button class="oe_stat_button" type="object" name="action_view_invoices" icon="fa-file-text-o" invisible="not invoice_ids">
-                                <field string="Factures" name="invoice_ids" widget="statinfo"/>
-                            </button>
-                        </div> -->
-
                         <div class="oe_title">
                             <h1>
                                 <field name="name" readonly="1"/>
@@ -38,13 +44,10 @@
                         <group>
                             <group>
                                 <field name="type_pv" readonly="is_locked"/>
-
                                 <field name="purchase_order_id" readonly="is_locked"/>
                                 <field name="partner_id_fournisseur" invisible="type_pv != 'fournisseur'" string="Fournisseur" readonly="is_locked"/>
-
                                 <field name="partner_id_client" invisible="type_pv != 'client'" string="Client" readonly="is_locked"/>
-
-                                <field name="picking_id" readonly="is_locked" />
+                                <field name="picking_id" readonly="is_locked"/>
                                 <field name="project_id" readonly="is_locked"/>
                                 <field name="is_locked" invisible="1"/>
                             </group>
@@ -54,7 +57,7 @@
                                 <field name="initiateur_id" readonly="1"/>
                                 <field name="currency_id" invisible="1"/>
                                 <field name="amount_total" readonly="is_locked"/>
-                                <field name="penalites" readonly="state != 'valide_senior'" groups="pv_recipe.group_pv_achat"/>
+                                <field name="penalites" readonly="(type_pv == 'fournisseur' and state != 'valide_senior') or (type_pv == 'client' and state_client != 'valide_senior')" groups="pv_recipe.group_pv_achat,pv_recipe.group_pv_facturation"/>
                             </group>
                         </group>
 
@@ -72,7 +75,9 @@
                                         <field name="date"/>
                                         <field name="user_id"/>
                                         <field name="action"/>
-                                        <field name="state_from"/>
+                                        <field name="type_pv" column_invisible="1"/>
+                                        <field name="state_from" string="État Précédent" column_invisible="parent.type_pv != 'fournisseur'"/>
+                                        <field name="state_from_client" string="État Précédent" column_invisible="parent.type_pv != 'client'"/>
                                         <field name="commentaire"/>
                                     </tree>
                                 </field>
@@ -90,11 +95,20 @@
                                     </group>
                                 </group>
                                 <group>
-                                    <group string="Achats">
+                                    <!-- Achats (Fournisseur) -->
+                                    <group string="Achats" invisible="type_pv != 'fournisseur'">
                                         <field name="achat_id" readonly="1"/>
                                         <field name="date_validation_achat" readonly="1"/>
                                     </group>
-                                    <group string="Rejet" invisible="state != 'rejete'">
+
+                                    <!-- Facturation (Client) -->
+                                    <group string="Facturation" invisible="type_pv != 'client'">
+                                        <field name="facturation_id" readonly="1"/>
+                                        <field name="date_validation_facturation" readonly="1"/>
+                                    </group>
+
+                                    <!-- Rejet -->
+                                    <group string="Rejet" invisible="(type_pv == 'fournisseur' and state != 'rejete') or (type_pv == 'client' and state_client != 'rejete')">
                                         <field name="motif_rejet" readonly="1"/>
                                     </group>
                                 </group>
@@ -116,15 +130,20 @@
             <field name="name">pv.fournisseur.tree</field>
             <field name="model">pv.fournisseur</field>
             <field name="arch" type="xml">
-                <tree string="PV Fournisseur" decoration-success="state == 'valide_achat'" decoration-danger="state == 'rejete'" decoration-info="state == 'soumis'">
+                <tree string="PV Fournisseur" decoration-success="(type_pv == 'fournisseur' and state == 'valide_achat') or (type_pv == 'client' and state_client == 'valide_signe')" decoration-danger="(type_pv == 'fournisseur' and state == 'rejete') or (type_pv == 'client' and state_client == 'rejete')" decoration-info="(type_pv == 'fournisseur' and state == 'soumis') or (type_pv == 'client' and state_client == 'soumis')">
                     <field name="name"/>
                     <field name="type_pv"/>
-                    <field name="partner_id_fournisseur" invisible="type_pv != 'fournisseur'" string="Fournisseur" />
+                    <field name="partner_id_fournisseur" invisible="type_pv != 'fournisseur'" string="Fournisseur"/>
                     <field name="partner_id_client" invisible="type_pv != 'client'" string="Client"/>
                     <field name="date_reception"/>
                     <field name="initiateur_id"/>
                     <field name="amount_total"/>
-                    <field name="state" widget="badge" decoration-success="state in ['valide_achat', 'cloture']" decoration-warning="state in ['soumis', 'valide_manager', 'valide_senior']" decoration-danger="state == 'rejete'" decoration-info="state == 'brouillon'"/>
+
+                    <!-- État Fournisseur -->
+                    <field name="state" widget="badge" invisible="type_pv != 'fournisseur'" decoration-success="state in ['valide_achat', 'cloture']" decoration-warning="state in ['soumis', 'valide_manager', 'valide_senior']" decoration-danger="state == 'rejete'" decoration-info="state == 'brouillon'"/>
+
+                    <!-- État Client -->
+                    <field name="state_client" widget="badge" invisible="type_pv != 'client'" decoration-success="state_client in ['valide_signe', 'cloture']" decoration-warning="state_client in ['soumis', 'valide_manager', 'valide_senior', 'valide_facturation']" decoration-danger="state_client == 'rejete'" decoration-info="state_client == 'brouillon'"/>
                 </tree>
             </field>
         </record>
@@ -134,22 +153,40 @@
             <field name="name">pv.fournisseur.search</field>
             <field name="model">pv.fournisseur</field>
             <field name="arch" type="xml">
-                <search string="Rechercher PV Fournisseur">
+                <search string="Rechercher PV">
                     <field name="name"/>
                     <field name="type_pv"/>
-                    <field name="partner_id_fournisseur" string="Fournisseur" />
+                    <field name="partner_id_fournisseur" string="Fournisseur"/>
                     <field name="partner_id_client" string="Client"/>
                     <field name="initiateur_id"/>
                     <field name="project_id"/>
                     <field name="purchase_order_id"/>
 
                     <filter string="Mes PV" name="my_pv" domain="[('initiateur_id','=',uid)]"/>
-                    <filter string="Brouillon" name="brouillon" domain="[('state','=','brouillon')]"/>
-                    <filter string="À Valider (Manager)" name="a_valider_manager" domain="[('state','=','soumis')]" groups="pv_recipe.group_pv_manager"/>
-                    <filter string="À Valider (Senior)" name="a_valider_senior" domain="[('state','=','valide_manager')]" groups="pv_recipe.group_pv_senior_manager"/>
-                    <filter string="À Valider (Achats)" name="a_valider_achat" domain="[('state','=','valide_senior')]" groups="pv_recipe.group_pv_achat"/>
-                    <filter string="Validés" name="valides" domain="[('state','in',['valide_achat','cloture'])]"/>
-                    <filter string="Rejetés" name="rejetes" domain="[('state','=','rejete')]"/>
+
+                    <!-- Filtres Type -->
+                    <separator/>
+                    <filter string="PV Fournisseur" name="type_fournisseur" domain="[('type_pv','=','fournisseur')]"/>
+                    <filter string="PV Client" name="type_client" domain="[('type_pv','=','client')]"/>
+
+                    <!-- Filtres Statut Fournisseur -->
+                    <separator/>
+                    <filter string="Brouillon (F)" name="brouillon_f" domain="[('type_pv','=','fournisseur'),('state','=','brouillon')]"/>
+                    <filter string="À Valider Manager (F)" name="a_valider_manager_f" domain="[('type_pv','=','fournisseur'),('state','=','soumis')]" groups="pv_recipe.group_pv_manager"/>
+                    <filter string="À Valider Senior (F)" name="a_valider_senior_f" domain="[('type_pv','=','fournisseur'),('state','=','valide_manager')]" groups="pv_recipe.group_pv_senior_manager"/>
+                    <filter string="À Valider Achats (F)" name="a_valider_achat_f" domain="[('type_pv','=','fournisseur'),('state','=','valide_senior')]" groups="pv_recipe.group_pv_achat"/>
+                    <filter string="Validés (F)" name="valides_f" domain="[('type_pv','=','fournisseur'),('state','in',['valide_achat','cloture'])]"/>
+                    <filter string="Rejetés (F)" name="rejetes_f" domain="[('type_pv','=','fournisseur'),('state','=','rejete')]"/>
+
+                    <!-- Filtres Statut Client -->
+                    <separator/>
+                    <filter string="Brouillon (C)" name="brouillon_c" domain="[('type_pv','=','client'),('state_client','=','brouillon')]"/>
+                    <filter string="À Valider Manager (C)" name="a_valider_manager_c" domain="[('type_pv','=','client'),('state_client','=','soumis')]" groups="pv_recipe.group_pv_manager"/>
+                    <filter string="À Valider Senior (C)" name="a_valider_senior_c" domain="[('type_pv','=','client'),('state_client','=','valide_manager')]" groups="pv_recipe.group_pv_senior_manager"/>
+                    <filter string="À Valider Facturation (C)" name="a_valider_fact_c" domain="[('type_pv','=','client'),('state_client','=','valide_senior')]" groups="pv_recipe.group_pv_facturation"/>
+                    <filter string="À Signer (C)" name="a_signer_c" domain="[('type_pv','=','client'),('state_client','=','valide_facturation')]"/>
+                    <filter string="Signés (C)" name="signes_c" domain="[('type_pv','=','client'),('state_client','in',['valide_signe','cloture'])]"/>
+                    <filter string="Rejetés (C)" name="rejetes_c" domain="[('type_pv','=','client'),('state_client','=','rejete')]"/>
 
                     <separator/>
                     <filter string="Ce Mois" name="this_month" domain="[('date_creation','&gt;=', (context_today() - relativedelta(day=1)).strftime('%Y-%m-%d')),
@@ -158,9 +195,11 @@
                                      ('date_creation','&lt;', (context_today() - relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
 
                     <group expand="0" string="Grouper Par">
-                        <filter string="Fournisseur" name="group_partner" context="{'group_by':'partner_id_fournisseur'}" />
-                        <filter string="Client" name="group_partner" context="{'group_by':'partner_id_client'}" />
-                        <filter string="Statut" name="group_state" context="{'group_by':'state'}"/>
+                        <filter string="Type de PV" name="group_type" context="{'group_by':'type_pv'}"/>
+                        <filter string="Fournisseur" name="group_fournisseur" context="{'group_by':'partner_id_fournisseur'}"/>
+                        <filter string="Client" name="group_client" context="{'group_by':'partner_id_client'}"/>
+                        <filter string="Statut Fournisseur" name="group_state" context="{'group_by':'state'}"/>
+                        <filter string="Statut Client" name="group_state_client" context="{'group_by':'state_client'}"/>
                         <filter string="Initiateur" name="group_initiateur" context="{'group_by':'initiateur_id'}"/>
                         <filter string="Projet" name="group_project" context="{'group_by':'project_id'}"/>
                         <filter string="Mois de Création" name="group_month" context="{'group_by':'date_creation:month'}"/>
@@ -174,16 +213,16 @@
             <field name="name">pv.fournisseur.kanban</field>
             <field name="model">pv.fournisseur</field>
             <field name="arch" type="xml">
-                <kanban class="o_kanban_mobile" default_group_by="state">
+                <kanban class="o_kanban_mobile" default_group_by="type_pv">
                     <field name="name"/>
-
                     <field name="type_pv"/>
-                    <field name="partner_id_fournisseur" invisible="type_pv != 'fournisseur'" string="Fournisseur" />
-                    <field name="partner_id_client" invisible="type_pv != 'client'" string="Client"/>
+                    <field name="partner_id_fournisseur"/>
+                    <field name="partner_id_client"/>
                     <field name="initiateur_id"/>
                     <field name="date_reception"/>
                     <field name="amount_total"/>
                     <field name="state"/>
+                    <field name="state_client"/>
                     <templates>
                         <t t-name="kanban-box">
                             <div class="oe_kanban_global_click">
@@ -193,13 +232,20 @@
                                             <field name="name"/>
                                         </strong>
                                     </div>
-                                    <span class="badge" t-attf-class="badge-{{state == 'valide_achat' ? 'success' : (state == 'rejete' ? 'danger' : 'info')}}">
+                                    <span t-if="record.type_pv.raw_value == 'fournisseur'" class="badge" t-attf-class="badge-{{record.state.raw_value == 'valide_achat' ? 'success' : (record.state.raw_value == 'rejete' ? 'danger' : 'info')}}">
                                         <field name="state"/>
+                                    </span>
+                                    <span t-if="record.type_pv.raw_value == 'client'" class="badge" t-attf-class="badge-{{record.state_client.raw_value == 'valide_signe' ? 'success' : (record.state_client.raw_value == 'rejete' ? 'danger' : 'info')}}">
+                                        <field name="state_client"/>
                                     </span>
                                 </div>
                                 <div class="o_kanban_record_body">
-                                    <field name="partner_id_fournisseur" invisible="type_pv != 'fournisseur'" string="Fournisseur" />
-                                    <field name="partner_id_client" invisible="type_pv != 'client'" string="Client"/>
+                                    <span t-if="record.type_pv.raw_value == 'fournisseur'">
+                                        <field name="partner_id_fournisseur"/>
+                                    </span>
+                                    <span t-if="record.type_pv.raw_value == 'client'">
+                                        <field name="partner_id_client"/>
+                                    </span>
                                     <br/>
                                     <span>Montant: <field name="amount_total" widget="monetary"/>
                                     </span>
@@ -219,46 +265,72 @@
             </field>
         </record>
 
-        <!-- Action Principale -->
+        <!-- Actions Principales -->
         <record id="action_pv_fournisseur" model="ir.actions.act_window">
             <field name="name">PV Fournisseur</field>
             <field name="res_model">pv.fournisseur</field>
             <field name="view_mode">tree,kanban,form</field>
-            <field name="context">{'search_default_my_pv': 1}</field>
-            <field name="help" type="html">
-                <p class="o_view_nocontent_smiling_face">
-                    Créer un nouveau Procès-Verbal Fournisseur
-                </p>
-                <p>
-                    Les PV Fournisseur permettent de gérer la validation des réceptions et livrables
-                    avec un workflow de validation multi-niveaux.
-                </p>
-            </field>
+            <field name="domain">[('type_pv','=','fournisseur')]</field>
+            <field name="context">{'search_default_my_pv': 1, 'default_type_pv': 'fournisseur'}</field>
         </record>
 
-        <!-- Actions par Statut -->
-        <record id="action_pv_a_valider_manager" model="ir.actions.act_window">
-            <field name="name">PV à Valider (Manager)</field>
+        <record id="action_pv_client" model="ir.actions.act_window">
+            <field name="name">PV Client</field>
             <field name="res_model">pv.fournisseur</field>
-            <field name="view_mode">tree,form</field>
-            <field name="domain">[('state','=','soumis')]</field>
-            <field name="context">{'search_default_a_valider_manager': 1}</field>
+            <field name="view_mode">tree,kanban,form</field>
+            <field name="domain">[('type_pv','=','client')]</field>
+            <field name="context">{'search_default_my_pv': 1, 'default_type_pv': 'client'}</field>
         </record>
 
-        <record id="action_pv_a_valider_senior" model="ir.actions.act_window">
-            <field name="name">PV à Valider (Senior)</field>
+        <!-- Actions par Statut - Fournisseur -->
+        <record id="action_pv_fournisseur_a_valider_manager" model="ir.actions.act_window">
+            <field name="name">PV Fournisseur à Valider (Manager)</field>
             <field name="res_model">pv.fournisseur</field>
             <field name="view_mode">tree,form</field>
-            <field name="domain">[('state','=','valide_manager')]</field>
-            <field name="context">{'search_default_a_valider_senior': 1}</field>
+            <field name="domain">[('type_pv','=','fournisseur'),('state','=','soumis')]</field>
         </record>
 
-        <record id="action_pv_a_valider_achat" model="ir.actions.act_window">
-            <field name="name">PV à Valider (Achats)</field>
+        <record id="action_pv_fournisseur_a_valider_senior" model="ir.actions.act_window">
+            <field name="name">PV Fournisseur à Valider (Senior)</field>
             <field name="res_model">pv.fournisseur</field>
             <field name="view_mode">tree,form</field>
-            <field name="domain">[('state','=','valide_senior')]</field>
-            <field name="context">{'search_default_a_valider_achat': 1}</field>
+            <field name="domain">[('type_pv','=','fournisseur'),('state','=','valide_manager')]</field>
+        </record>
+
+        <record id="action_pv_fournisseur_a_valider_achat" model="ir.actions.act_window">
+            <field name="name">PV Fournisseur à Valider (Achats)</field>
+            <field name="res_model">pv.fournisseur</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('type_pv','=','fournisseur'),('state','=','valide_senior')]</field>
+        </record>
+
+        <!-- Actions par Statut - Client -->
+        <record id="action_pv_client_a_valider_manager" model="ir.actions.act_window">
+            <field name="name">PV Client à Valider (Manager)</field>
+            <field name="res_model">pv.fournisseur</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('type_pv','=','client'),('state_client','=','soumis')]</field>
+        </record>
+
+        <record id="action_pv_client_a_valider_senior" model="ir.actions.act_window">
+            <field name="name">PV Client à Valider (Senior)</field>
+            <field name="res_model">pv.fournisseur</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('type_pv','=','client'),('state_client','=','valide_manager')]</field>
+        </record>
+
+        <record id="action_pv_client_a_valider_facturation" model="ir.actions.act_window">
+            <field name="name">PV Client à Valider (Facturation)</field>
+            <field name="res_model">pv.fournisseur</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('type_pv','=','client'),('state_client','=','valide_senior')]</field>
+        </record>
+
+        <record id="action_pv_client_a_signer" model="ir.actions.act_window">
+            <field name="name">PV Client à Signer</field>
+            <field name="res_model">pv.fournisseur</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('type_pv','=','client'),('state_client','=','valide_facturation')]</field>
         </record>
 
     </data>
