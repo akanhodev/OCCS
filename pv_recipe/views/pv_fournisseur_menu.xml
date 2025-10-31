@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Menu Principal -->
+        <menuitem id="menu_pv_fournisseur_root" name="PV Fournisseur" sequence="50" web_icon="pv_fournisseur,static/description/icon.png"/>
+
+        <!-- Sous-menus -->
+        <menuitem id="menu_pv_fournisseur_main" name="PV Fournisseur" parent="menu_pv_fournisseur_root" sequence="10"/>
+
+        <menuitem id="menu_pv_fournisseur_all" name="Tous les PV" parent="menu_pv_fournisseur_main" action="action_pv_fournisseur" sequence="10"/>
+
+        <menuitem id="menu_pv_fournisseur_mes_pv" name="Mes PV" parent="menu_pv_fournisseur_main" action="action_pv_fournisseur" sequence="20"/>
+
+        <!-- Menus de Validation -->
+        <menuitem id="menu_pv_fournisseur_validation" name="Validation" parent="menu_pv_fournisseur_root" sequence="20" groups="pv_recipe.group_pv_manager"/>
+
+        <menuitem id="menu_pv_a_valider_manager" name="À Valider (Manager)" parent="menu_pv_fournisseur_validation" action="action_pv_a_valider_manager" sequence="10" groups="pv_recipe.group_pv_manager"/>
+
+        <menuitem id="menu_pv_a_valider_senior" name="À Valider (Senior)" parent="menu_pv_fournisseur_validation" action="action_pv_a_valider_senior" sequence="20" groups="pv_recipe.group_pv_senior_manager"/>
+
+        <menuitem id="menu_pv_a_valider_achat" name="À Valider (Achats)" parent="menu_pv_fournisseur_validation" action="action_pv_a_valider_achat" sequence="30" groups="pv_recipe.group_pv_achat"/>
+
+        <!-- Menu Reporting -->
+        <menuitem id="menu_pv_fournisseur_reporting" name="Reporting" parent="menu_pv_fournisseur_root" sequence="30" groups="pv_recipe.group_pv_manager"/>
+
+    </data>
+</odoo>

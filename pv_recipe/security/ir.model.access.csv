@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pv_fournisseur_initiateur,pv.fournisseur.initiateur,model_pv_fournisseur,group_pv_initiateur,1,1,1,0
+access_pv_fournisseur_manager,pv.fournisseur.manager,model_pv_fournisseur,group_pv_manager,1,1,0,0
+access_pv_reject_wizard,pv.reject.wizard,model_pv_reject_wizard,group_pv_manager,1,1,1,0
+access_pv_fournisseur_senior,pv.fournisseur.senior,model_pv_fournisseur,group_pv_senior_manager,1,1,1,0
+access_pv_reject_wizard_senior,pv.reject.wizard.senior,model_pv_reject_wizard,group_pv_senior_manager,1,1,1,0
+access_pv_fournisseur_achat,pv.fournisseur.achat,model_pv_fournisseur,group_pv_achat,1,1,0,0
+access_pv_validation_line_all,pv.validation.line.all,model_pv_validation_line,group_pv_initiateur,1,0,0,0
+access_pv_validation_line_all,pv.validation.line.all,model_pv_validation_line,group_pv_manager,1,1,1,0
+
+

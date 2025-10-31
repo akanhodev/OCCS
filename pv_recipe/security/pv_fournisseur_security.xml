@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Catégorie -->
+        <record id="module_category_pv_fournisseur" model="ir.module.category">
+            <field name="name">PV Fournisseur</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <!-- Groupe: Initiateur (Magasinier / Chef de projet) -->
+        <record id="group_pv_initiateur" model="res.groups">
+            <field name="name">Initiateur PV</field>
+            <field name="category_id" ref="module_category_pv_fournisseur"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <!-- Groupe: Manager Projets -->
+        <record id="group_pv_manager" model="res.groups">
+            <field name="name">Manager Projets PV</field>
+            <field name="category_id" ref="module_category_pv_fournisseur"/>
+            <field name="implied_ids" eval="[(4, ref('group_pv_initiateur'))]"/>
+        </record>
+
+        <!-- Groupe: Senior Manager -->
+        <record id="group_pv_senior_manager" model="res.groups">
+            <field name="name">Senior Manager PV</field>
+            <field name="category_id" ref="module_category_pv_fournisseur"/>
+            <field name="implied_ids" eval="[(4, ref('group_pv_manager'))]"/>
+        </record>
+
+        <!-- Groupe: Achats -->
+        <record id="group_pv_achat" model="res.groups">
+            <field name="name">Responsable Achats PV</field>
+            <field name="category_id" ref="module_category_pv_fournisseur"/>
+            <field name="implied_ids" eval="[(4, ref('group_pv_manager'))]"/>
+        </record>
+
+        <!-- Règles d'accès -->
+
+        <!-- Initiateur: peut créer et voir ses propres PV -->
+        <record id="pv_fournisseur_initiateur_rule" model="ir.rule">
+            <field name="name">PV Fournisseur: Initiateur - Ses PV</field>
+            <field name="model_id" ref="model_pv_fournisseur"/>
+            <field name="domain_force">[('initiateur_id','=',user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_pv_initiateur'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Manager: peut voir tous les PV soumis -->
+        <record id="pv_fournisseur_manager_rule" model="ir.rule">
+            <field name="name">PV Fournisseur: Manager - Tous les PV</field>
+            <field name="model_id" ref="model_pv_fournisseur"/>
+            <field name="domain_force">[(1,'=',1)]</field>
+            <field name="groups" eval="[(4, ref('group_pv_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Senior Manager: peut voir tous les PV -->
+        <record id="pv_fournisseur_senior_rule" model="ir.rule">
+            <field name="name">PV Fournisseur: Senior Manager - Tous les PV</field>
+            <field name="model_id" ref="model_pv_fournisseur"/>
+            <field name="domain_force">[(1,'=',1)]</field>
+            <field name="groups" eval="[(4, ref('group_pv_senior_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Achats: peut voir tous les PV -->
+        <record id="pv_fournisseur_achat_rule" model="ir.rule">
+            <field name="name">PV Fournisseur: Achats - Tous les PV</field>
+            <field name="model_id" ref="model_pv_fournisseur"/>
+            <field name="domain_force">[(1,'=',1)]</field>
+            <field name="groups" eval="[(4, ref('group_pv_achat'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+    </data>
+</odoo>
