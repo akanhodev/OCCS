@@ -511,12 +511,12 @@ class Project(models.Model):
     _inherit = 'project.project'
 
     pv_fournisseur_count = fields.Integer(
-        string='Total PV Fournisseur',
+        string='PV Fournisseur',
         compute='_compute_total_pv',
         store=False
     )
     pv_client_count  = fields.Integer(
-        string='Total PV Client',
+        string='PV Client',
         compute='_compute_total_pv',
         store=False
     )
@@ -587,6 +587,7 @@ class Project(models.Model):
             'context': {
                 'default_project_id': self.id,
                 'default_type_pv': 'fournisseur',
+                'default_partner_id_fournisseur': self.partner_id.id,
             },
         }
 
@@ -602,6 +603,7 @@ class Project(models.Model):
             'context': {
                 'default_project_id': self.id,
                 'default_type_pv': 'client',
+                'default_partner_id_client': self.partner_id.id,
             },
         }
 

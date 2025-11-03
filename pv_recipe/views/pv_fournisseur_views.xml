@@ -234,7 +234,7 @@
                 <!-- On ajoute les boutons en haut du formulaire -->
                 <xpath expr="//header" position="inside">
                     <xpath expr="//header" position="inside">
-                        <span style="margin-right : 15px !important">
+                        <span style="margin-right : 30px !important">
                             <button name="action_create_pv_fournisseur" string="PV Fournisseur" type="object" class="btn-primary" />
                         </span>
 
