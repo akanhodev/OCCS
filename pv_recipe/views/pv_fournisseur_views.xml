@@ -223,6 +223,26 @@
             </field>
         </record>
 
+
+        <!-- HÉRITAGE DE LA VUE FORMULAIRE DU MODULE PROJECT -->
+        <record id="view_project_form_inherit_pv_buttons" model="ir.ui.view">
+            <field name="name">project.project.form.inherit.pv.buttons</field>
+            <field name="model">project.project</field>
+            <field name="inherit_id" ref="project.edit_project"/>
+            <field name="arch" type="xml">
+
+                <!-- On ajoute les boutons en haut du formulaire -->
+                <xpath expr="//header" position="inside">
+                    <button name="%(action_pv_fournisseur)d" string="PV Fournisseur" type="action" class="btn-primary" context="{'default_project_id': active_id, 'default_type_pv': 'fournisseur'}"/>
+
+                    <button name="%(action_pv_client)d" string="PV Client" type="action" class="btn-secondary" context="{'default_project_id': active_id, 'default_type_pv': 'client'}"/>
+                </xpath>
+
+            </field>
+        </record>
+
+
+
         <!-- Vue Kanban -->
         <record id="view_pv_fournisseur_kanban" model="ir.ui.view">
             <field name="name">pv.fournisseur.kanban</field>
@@ -279,6 +299,7 @@
                 </kanban>
             </field>
         </record>
+
 
         <!-- Actions Principales -->
         <record id="action_pv_fournisseur" model="ir.actions.act_window">
