@@ -8,6 +8,7 @@ access_pv_fournisseur_achat,pv.fournisseur.achat,model_pv_fournisseur,group_pv_a
 access_pv_fournisseur_facturation,pv.fournisseur.facturation,model_pv_fournisseur,group_pv_facturation,1,1,0,0
 access_pv_validation_line_all,pv.validation.line.all,model_pv_validation_line,group_pv_initiateur,1,0,0,0
 access_pv_validation_line_all,pv.validation.line.all,model_pv_validation_line,group_pv_manager,1,1,1,0
+access_pv_description_line,pv.description.travaux,model_pv_description_travaux,group_pv_initiateur,1,1,1,0
 
 
 

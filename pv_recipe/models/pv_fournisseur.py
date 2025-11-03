@@ -32,10 +32,17 @@ class PVFournisseur(models.Model):
         domain=[('customer_rank', '>', 0)]
     )
     
-    picking_id = fields.Many2one(
+    picking_in_id = fields.Many2one(
         'stock.picking',
         string='Bon de Réception',
+        domain="[('picking_type_id.code', '=', 'incoming')]",
     )
+    
+    picking_out_id = fields.Many2one(
+        'stock.picking',
+        string='Bon de Livraison',
+        domain="[('picking_type_id.code', '=', 'outgoing')]",
+        )
     
     purchase_order_id = fields.Many2one(
         'purchase.order',
@@ -62,6 +69,8 @@ class PVFournisseur(models.Model):
         tracking=True
     )
     
+    
+    
     initiateur_id = fields.Many2one(
         'res.users',
         string='Initiateur',
@@ -70,8 +79,10 @@ class PVFournisseur(models.Model):
         readonly=True
     )
     
-    description = fields.Text(
-        string='Description',
+    descriptionTravaux = fields.One2many(
+        'pv.description.travaux',
+        'pv_id',
+        string='Descriptions des Travaux',
         tracking=True
     )
     
@@ -107,6 +118,15 @@ class PVFournisseur(models.Model):
         string='Motif de Rejet',
         tracking=True
     )
+    @api.model
+    def default_get(self, fields_list):
+        """Prend en compte context['default_type_pv'] fourni par la vue pour préremplir type_pv."""
+        res = super(PVFournisseur, self).default_get(fields_list)
+        ctx = self.env.context or {}
+        default_type = ctx.get('default_type_pv')
+        if default_type in ('fournisseur', 'client'):
+            res['type_pv'] = default_type
+        return res
     
     @api.onchange('purchase_order_id')
     def _onchange_purchase_order_id(self):
@@ -471,3 +491,18 @@ class PVFournisseur(models.Model):
                             body=_("Un nouveau PV nécessite votre validation: %s") % self.name,
                             partner_ids=partner_ids
                         )
+class DescriptionTravaux(models.Model):
+    _name = 'pv.description.travaux'
+    _description = 'Description des Travaux du PV'
+    
+    pv_id = fields.Many2one(
+        'pv.fournisseur',
+        string='PV Fournisseur',
+        required=True,
+        ondelete='cascade'
+    )
+    
+    description = fields.Text(
+        string='Description des Travaux',
+        required=True
+    )

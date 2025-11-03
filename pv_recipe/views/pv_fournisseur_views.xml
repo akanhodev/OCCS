@@ -47,7 +47,9 @@
                                 <field name="purchase_order_id" readonly="is_locked"/>
                                 <field name="partner_id_fournisseur" invisible="type_pv != 'fournisseur'" string="Fournisseur" readonly="is_locked"/>
                                 <field name="partner_id_client" invisible="type_pv != 'client'" string="Client" readonly="is_locked"/>
-                                <field name="picking_id" readonly="is_locked"/>
+                                <field name="picking_in_id" invisible="type_pv != 'fournisseur'" readonly="is_locked"/>
+
+                                <field name="picking_out_id" invisible="type_pv != 'client'" readonly="is_locked"/>
                                 <field name="project_id" readonly="is_locked"/>
                                 <field name="is_locked" invisible="1"/>
                             </group>
@@ -65,8 +67,17 @@
                         <notebook>
                             <page string="Informations Générales">
                                 <group>
-                                    <field name="description" readonly="is_locked"/>
                                     <field name="reserves" readonly="is_locked"/>
+                                </group>
+                            </page>
+
+                            <page string="Travaux Réalisés">
+                                <group>
+                                    <field name="descriptionTravaux" readonly="is_locked">
+                                        <tree editable="bottom">
+                                            <field name="description" string="Description des Travaux"/>
+                                        </tree>
+                                    </field>
                                 </group>
                             </page>
 
@@ -170,27 +181,27 @@
 
                     <!-- Filtres Type -->
                     <separator/>
-                    <filter string="PV Fournisseur" name="type_fournisseur" domain="[('type_pv','=','fournisseur')]"/>
-                    <filter string="PV Client" name="type_client" domain="[('type_pv','=','client')]"/>
+                    <filter string="PV Fournisseur" name="type_fournisseur" domain="[('type_pv','=','fournisseur')]" invisible="context.get('default_type_pv') != 'fournisseur'"/>
+                    <filter string="PV Client" name="type_client" domain="[('type_pv','=','client')]" invisible="context.get('default_type_pv') != 'client'"/>
 
                     <!-- Filtres Statut Fournisseur -->
                     <separator/>
-                    <filter string="Brouillon (F)" name="brouillon_f" domain="[('type_pv','=','fournisseur'),('state','=','brouillon')]"/>
-                    <filter string="À Valider Manager (F)" name="a_valider_manager_f" domain="[('type_pv','=','fournisseur'),('state','=','soumis')]" groups="pv_recipe.group_pv_manager"/>
-                    <filter string="À Valider Senior (F)" name="a_valider_senior_f" domain="[('type_pv','=','fournisseur'),('state','=','valide_manager')]" groups="pv_recipe.group_pv_senior_manager"/>
-                    <filter string="À Valider Achats (F)" name="a_valider_achat_f" domain="[('type_pv','=','fournisseur'),('state','=','valide_senior')]" groups="pv_recipe.group_pv_achat"/>
-                    <filter string="Validés (F)" name="valides_f" domain="[('type_pv','=','fournisseur'),('state','in',['valide_achat','cloture'])]"/>
-                    <filter string="Rejetés (F)" name="rejetes_f" domain="[('type_pv','=','fournisseur'),('state','=','rejete')]"/>
+                    <filter string="Brouillon (F)" name="brouillon_f" domain="[('type_pv','=','fournisseur'),('state','=','brouillon')]" invisible="context.get('default_type_pv') != 'fournisseur'"/>
+                    <filter string="À Valider Manager (F)" name="a_valider_manager_f" domain="[('type_pv','=','fournisseur'),('state','=','soumis')]" groups="pv_recipe.group_pv_manager" invisible="context.get('default_type_pv') != 'fournisseur'"/>
+                    <filter string="À Valider Senior (F)" name="a_valider_senior_f" domain="[('type_pv','=','fournisseur'),('state','=','valide_manager')]" groups="pv_recipe.group_pv_senior_manager" invisible="context.get('default_type_pv') != 'fournisseur'"/>
+                    <filter string="À Valider Achats (F)" name="a_valider_achat_f" domain="[('type_pv','=','fournisseur'),('state','=','valide_senior')]" groups="pv_recipe.group_pv_achat" invisible="context.get('default_type_pv') != 'fournisseur'"/>
+                    <filter string="Validés (F)" name="valides_f" domain="[('type_pv','=','fournisseur'),('state','in',['valide_achat','cloture'])]" invisible="context.get('default_type_pv') != 'fournisseur'"/>
+                    <filter string="Rejetés (F)" name="rejetes_f" domain="[('type_pv','=','fournisseur'),('state','=','rejete')]" invisible="context.get('default_type_pv') != 'fournisseur'"/>
 
                     <!-- Filtres Statut Client -->
                     <separator/>
-                    <filter string="Brouillon (C)" name="brouillon_c" domain="[('type_pv','=','client'),('state_client','=','brouillon')]"/>
-                    <filter string="À Valider Manager (C)" name="a_valider_manager_c" domain="[('type_pv','=','client'),('state_client','=','soumis')]" groups="pv_recipe.group_pv_manager"/>
-                    <filter string="À Valider Senior (C)" name="a_valider_senior_c" domain="[('type_pv','=','client'),('state_client','=','valide_manager')]" groups="pv_recipe.group_pv_senior_manager"/>
-                    <filter string="À Valider Facturation (C)" name="a_valider_fact_c" domain="[('type_pv','=','client'),('state_client','=','valide_senior')]" groups="pv_recipe.group_pv_facturation"/>
-                    <filter string="À Signer (C)" name="a_signer_c" domain="[('type_pv','=','client'),('state_client','=','valide_facturation')]"/>
-                    <filter string="Signés (C)" name="signes_c" domain="[('type_pv','=','client'),('state_client','in',['valide_signe','cloture'])]"/>
-                    <filter string="Rejetés (C)" name="rejetes_c" domain="[('type_pv','=','client'),('state_client','=','rejete')]"/>
+                    <filter string="Brouillon (C)" name="brouillon_c" domain="[('type_pv','=','client'),('state_client','=','brouillon')]" invisible="context.get('default_type_pv') != 'client'"/>
+                    <filter string="À Valider Manager (C)" name="a_valider_manager_c" domain="[('type_pv','=','client'),('state_client','=','soumis')]" groups="pv_recipe.group_pv_manager" invisible="context.get('default_type_pv') != 'client'"/>
+                    <filter string="À Valider Senior (C)" name="a_valider_senior_c" domain="[('type_pv','=','client'),('state_client','=','valide_manager')]" groups="pv_recipe.group_pv_senior_manager" invisible="context.get('default_type_pv') != 'client'"/>
+                    <filter string="À Valider Facturation (C)" name="a_valider_fact_c" domain="[('type_pv','=','client'),('state_client','=','valide_senior')]" groups="pv_recipe.group_pv_facturation" invisible="context.get('default_type_pv') != 'client'"/>
+                    <filter string="À Signer (C)" name="a_signer_c" domain="[('type_pv','=','client'),('state_client','=','valide_facturation')]" invisible="context.get('default_type_pv') != 'client'"/>
+                    <filter string="Signés (C)" name="signes_c" domain="[('type_pv','=','client'),('state_client','in',['valide_signe','cloture'])]" invisible="context.get('default_type_pv') != 'client'"/>
+                    <filter string="Rejetés (C)" name="rejetes_c" domain="[('type_pv','=','client'),('state_client','=','rejete')]" invisible="context.get('default_type_pv') != 'client'"/>
 
                     <separator/>
                     <filter string="Ce Mois" name="this_month" domain="[('date_creation','&gt;=', (context_today() - relativedelta(day=1)).strftime('%Y-%m-%d')),
@@ -200,10 +211,10 @@
 
                     <group expand="0" string="Grouper Par">
                         <filter string="Type de PV" name="group_type" context="{'group_by':'type_pv'}"/>
-                        <filter string="Fournisseur" name="group_fournisseur" context="{'group_by':'partner_id_fournisseur'}"/>
-                        <filter string="Client" name="group_client" context="{'group_by':'partner_id_client'}"/>
-                        <filter string="Statut Fournisseur" name="group_state" context="{'group_by':'state'}"/>
-                        <filter string="Statut Client" name="group_state_client" context="{'group_by':'state_client'}"/>
+                        <filter string="Fournisseur" name="group_fournisseur" context="{'group_by':'partner_id_fournisseur'}" invisible="context.get('default_type_pv') != 'fournisseur'"/>
+                        <filter string="Client" name="group_client" context="{'group_by':'partner_id_client'}" invisible="context.get('default_type_pv') != 'client'"/>
+                        <filter string="Statut Fournisseur" name="group_state" context="{'group_by':'state'}" invisible="context.get('default_type_pv') != 'fournisseur'"/>
+                        <filter string="Statut Client" name="group_state_client" context="{'group_by':'state_client'}" invisible="context.get('default_type_pv') != 'client'"/>
                         <filter string="Initiateur" name="group_initiateur" context="{'group_by':'initiateur_id'}"/>
                         <filter string="Projet" name="group_project" context="{'group_by':'project_id'}"/>
                         <filter string="Mois de Création" name="group_month" context="{'group_by':'date_creation:month'}"/>
@@ -219,7 +230,7 @@
             <field name="arch" type="xml">
                 <kanban class="o_kanban_mobile" default_group_by="type_pv">
                     <field name="name"/>
-                    <field name="type_pv"/>
+                    <field name="type_pv" />
                     <field name="partner_id_fournisseur"/>
                     <field name="partner_id_client"/>
                     <field name="initiateur_id"/>
