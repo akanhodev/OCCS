@@ -24,7 +24,7 @@
 
                         <!-- Boutons de rejet et brouillon -->
                         <button name="action_rejeter" string="Rejeter" type="object" class="btn-danger" invisible="(type_pv == 'fournisseur' and state not in ['soumis', 'valide_manager', 'valide_senior']) or (type_pv == 'client' and state_client not in ['soumis', 'valide_manager', 'valide_senior', 'valide_facturation'])"/>
-
+                        <button name="action_cloturer" string="Clôturer" type="object" class="btn-secondary" invisible="(type_pv == 'fournisseur' and state != 'valide_achat') or (type_pv == 'client' and state_client != 'valide_signe')"/>
                         <button name="%(action_report_pv_fournisseur)d" string="Imprimer PV" type="action" class="btn-primary" invisible="(type_pv == 'fournisseur' and state not in ['valide_achat', 'cloture']) or (type_pv == 'client' and state_client not in ['valide_signe', 'cloture'])"/>
                         <button name="action_remettre_brouillon" string="Remettre en Brouillon" type="object" invisible="(type_pv == 'fournisseur' and state != 'rejete') or (type_pv == 'client' and state_client != 'rejete')"/>
 
@@ -58,6 +58,7 @@
                                 <field name="currency_id" invisible="1"/>
                                 <field name="amount_total" readonly="is_locked"/>
                                 <field name="penalites" readonly="(type_pv == 'fournisseur' and state != 'valide_senior') or (type_pv == 'client' and state_client != 'valide_senior')" groups="pv_recipe.group_pv_achat,pv_recipe.group_pv_facturation"/>
+
                             </group>
                         </group>
 
@@ -113,6 +114,9 @@
                                     </group>
                                 </group>
                             </page>
+                            <page string="Factures Attachés" invisible="type_pv != 'client' and state_client != 'valide_facturation'" groups="pv_recipe.group_pv_manager">
+                                <field name="invoice_ids" readonly="1"/>
+                            </page>
                         </notebook>
                     </sheet>
 
@@ -140,10 +144,10 @@
                     <field name="amount_total"/>
 
                     <!-- État Fournisseur -->
-                    <field name="state" widget="badge" invisible="type_pv != 'fournisseur'" decoration-success="state in ['valide_achat', 'cloture']" decoration-warning="state in ['soumis', 'valide_manager', 'valide_senior']" decoration-danger="state == 'rejete'" decoration-info="state == 'brouillon'"/>
+                    <field name="state" widget="badge" invisible="type_pv != 'fournisseur'" decoration-success="state in ['valide_achat', 'cloture']" decoration-warning="state in ['soumis', 'valide_manager', 'valide_senior']" decoration-danger="state == 'rejete'" decoration-info="state in ['brouillon' ] "/>
 
                     <!-- État Client -->
-                    <field name="state_client" widget="badge" invisible="type_pv != 'client'" decoration-success="state_client in ['valide_signe', 'cloture']" decoration-warning="state_client in ['soumis', 'valide_manager', 'valide_senior', 'valide_facturation']" decoration-danger="state_client == 'rejete'" decoration-info="state_client == 'brouillon'"/>
+                    <field name="state_client" widget="badge" invisible="type_pv != 'client'" decoration-success="state_client in ['valide_signe', 'cloture']" decoration-warning="state_client in ['soumis', 'valide_manager', 'valide_senior', 'valide_facturation']" decoration-danger="state_client == 'rejete'" decoration-info="state in ['brouillon']"/>
                 </tree>
             </field>
         </record>

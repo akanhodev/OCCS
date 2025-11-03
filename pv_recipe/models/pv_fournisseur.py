@@ -203,7 +203,7 @@ class PVFournisseur(models.Model):
         for record in self:
             if record.type_pv == 'fournisseur':
                 record.is_locked = record.state in ['valide_achat', 'cloture']
-            else:  # client
+            else:
                 record.is_locked = record.state_client in ['valide_signe', 'cloture']
     
     def _get_current_state(self):
@@ -286,7 +286,6 @@ class PVFournisseur(models.Model):
             current_state = record._get_current_state()
             if current_state != 'valide_manager':
                 raise UserError(_("Le PV doit être validé par le Manager Projets d'abord."))
-            
             if not self.env.user.has_group('pv_recipe.group_pv_senior_manager'):
                 raise UserError(_("Vous n'avez pas les droits pour valider ce PV."))
             
