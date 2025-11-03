@@ -506,3 +506,102 @@ class DescriptionTravaux(models.Model):
         string='Description des Travaux',
         required=True
     )
+
+class Project(models.Model):
+    _inherit = 'project.project'
+
+    pv_fournisseur_count = fields.Integer(
+        string='Total PV Fournisseur',
+        compute='_compute_total_pv',
+        store=False
+    )
+    pv_client_count  = fields.Integer(
+        string='Total PV Client',
+        compute='_compute_total_pv',
+        store=False
+    )
+
+    @api.depends()
+    def _compute_total_pv(self):
+        for project in self:
+            pv_model = self.env['pv.fournisseur']
+            project.pv_fournisseur_count = pv_model.search_count([
+                ('project_id', '=', project.id),
+                ('type_pv', '=', 'fournisseur')
+            ])
+            project.pv_client_count = pv_model.search_count([
+                ('project_id', '=', project.id),
+                ('type_pv', '=', 'client')
+            ])
+            
+    from odoo import models, api
+
+class Project(models.Model):
+    _inherit = 'project.project'
+
+    # Actions pour afficher les PV liés
+    def action_open_pv_fournisseur_linkedProject(self):
+        """Ouvre la liste des PV Fournisseur liés au projet."""
+        self.ensure_one()
+        return {
+            'name': 'PV Fournisseur',
+            'type': 'ir.actions.act_window',
+            'res_model': 'pv.fournisseur',
+            'view_mode': 'tree,form',
+            'domain': [
+                ('project_id', '=', self.id),
+                ('type_pv', '=', 'fournisseur')
+            ],
+            'context': {
+                'default_project_id': self.id,
+                'default_type_pv': 'fournisseur'
+            },
+        }
+
+    def action_open_pv_client_linkedProject(self):
+        """Ouvre la liste des PV Client liés au projet."""
+        self.ensure_one()
+        return {
+            'name': 'PV Client',
+            'type': 'ir.actions.act_window',
+            'res_model': 'pv.fournisseur',
+            'view_mode': 'tree,form',
+            'domain': [
+                ('project_id', '=', self.id),
+                ('type_pv', '=', 'client')
+            ],
+            'context': {
+                'default_project_id': self.id,
+                'default_type_pv': 'client'
+            },
+        }
+    def action_create_pv_fournisseur(self):
+        """Crée un PV Fournisseur lié au projet."""
+        self.ensure_one()
+        return {
+            'name': 'Créer PV Fournisseur',
+            'type': 'ir.actions.act_window',
+            'res_model': 'pv.fournisseur',
+            'view_mode': 'form',
+            'target': 'current',
+            'context': {
+                'default_project_id': self.id,
+                'default_type_pv': 'fournisseur',
+            },
+        }
+
+    def action_create_pv_client(self):
+        """Crée un PV Client lié au projet."""
+        self.ensure_one()
+        return {
+            'name': 'Créer PV Client',
+            'type': 'ir.actions.act_window',
+            'res_model': 'pv.fournisseur',
+            'view_mode': 'form',
+            'target': 'current',
+            'context': {
+                'default_project_id': self.id,
+                'default_type_pv': 'client',
+            },
+        }
+

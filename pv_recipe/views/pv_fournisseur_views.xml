@@ -233,10 +233,34 @@
 
                 <!-- On ajoute les boutons en haut du formulaire -->
                 <xpath expr="//header" position="inside">
-                    <button name="%(action_pv_fournisseur)d" string="PV Fournisseur" type="action" class="btn-primary" context="{'default_project_id': active_id, 'default_type_pv': 'fournisseur'}"/>
+                    <xpath expr="//header" position="inside">
+                        <span style="margin-right : 15px !important">
+                            <button name="action_create_pv_fournisseur" string="PV Fournisseur" type="object" class="btn-primary" />
+                        </span>
 
-                    <button name="%(action_pv_client)d" string="PV Client" type="action" class="btn-secondary" context="{'default_project_id': active_id, 'default_type_pv': 'client'}"/>
+                        <button name="action_create_pv_client" string="PV Client" type="object" class="btn-secondary"/>
+                    </xpath>
+
                 </xpath>
+
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="action_open_pv_fournisseur_linkedProject" type="object" class="oe_stat_button btn-primary" icon="fa-file-text">
+                        <div class="o_field_widget o_stat_info">
+                            <span>
+                                <field name="pv_fournisseur_count" widget="statinfo"/>
+                            </span>
+                        </div>
+                    </button>
+
+                    <button name="action_open_pv_client_linkedProject" type="object" class="oe_stat_button btn-secondary" icon="fa-users">
+                        <div class="o_field_widget o_stat_info">
+                            <span>
+                                <field name="pv_client_count" widget="statinfo"/>
+                            </span>
+                        </div>
+                    </button>
+                </xpath>
+
 
             </field>
         </record>
