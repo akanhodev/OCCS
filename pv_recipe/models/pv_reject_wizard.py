@@ -24,11 +24,16 @@ class PVRejectWizard(models.TransientModel):
         
         if not self.motif_rejet:
             raise ValidationError(_("Le motif de rejet est obligatoire."))
-        
-        self.pv_id.write({
-            'state': 'rejete',
-            'motif_rejet': self.motif_rejet
-        })
+        if self.pv_id.type_pv == "fournisseur":
+            self.pv_id.write({
+                'state': 'rejete',
+                'motif_rejet': self.motif_rejet
+            })
+        else:
+            self.pv_id.write({
+                'state_client': 'rejete',
+                'motif_rejet': self.motif_rejet
+            })
         
         self.pv_id._create_validation_line('rejeter', self.env.user.id, self.motif_rejet)
         self.pv_id._send_notification('rejete')

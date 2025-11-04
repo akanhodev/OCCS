@@ -29,9 +29,9 @@
                         <button name="action_remettre_brouillon" string="Remettre en Brouillon" type="object" invisible="(type_pv == 'fournisseur' and state != 'rejete') or (type_pv == 'client' and state_client != 'rejete')"/>
 
                         <!-- Statusbar dynamique selon le type -->
-                        <field name="state" widget="statusbar" statusbar_visible="brouillon,soumis,valide_manager,valide_senior,valide_achat,cloture" invisible="type_pv != 'fournisseur'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="brouillon,soumis,valide_manager,valide_senior,valide_achat,cloture,rejete" invisible="type_pv != 'fournisseur'"/>
 
-                        <field name="state_client" widget="statusbar" statusbar_visible="brouillon,soumis,valide_manager,valide_senior,valide_facturation,valide_signe,cloture" invisible="type_pv != 'client'"/>
+                        <field name="state_client" widget="statusbar" statusbar_visible="brouillon,soumis,valide_manager,valide_senior,valide_facturation,valide_signe,cloture,rejete" invisible="type_pv != 'client'"/>
                     </header>
 
                     <sheet>
