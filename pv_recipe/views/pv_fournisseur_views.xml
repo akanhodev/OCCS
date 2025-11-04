@@ -8,25 +8,28 @@
                 <form string="PV Fournisseur">
                     <header>
                         <!-- Boutons communs -->
-                        <button name="action_soumettre" string="Soumettre" type="object" class="oe_highlight" invisible="(type_pv == 'fournisseur' and state != 'brouillon') or (type_pv == 'client' and state_client != 'brouillon')"/>
+                        <button name="validate_pv_and_submit" string="Soumettre" type="object" class="oe_highlight" invisible="(type_pv == 'fournisseur' and state != 'brouillon') or (type_pv == 'client' and state_client != 'brouillon')"/>
+                        <field name="flow_id" invisible="1"/>
+                        <field name="check_validation" invisible="1"/>
+                        <field name="final_state" invisible="1"/>
 
-                        <button name="action_valider_manager" string="Valider (Manager)" type="object" class="oe_highlight" invisible="(type_pv == 'fournisseur' and state != 'soumis') or (type_pv == 'client' and state_client != 'soumis')" groups="pv_recipe.group_pv_manager"/>
+                        <button name="validate_pv_and_submit" string="Valider (Manager)" type="object" class="oe_highlight" invisible="(type_pv == 'fournisseur' and state != 'soumis') or (type_pv == 'client' and state_client != 'soumis')" groups="pv_recipe.group_pv_manager"/>
 
-                        <button name="action_valider_senior" string="Valider (Senior)" type="object" class="oe_highlight" invisible="(type_pv == 'fournisseur' and state != 'valide_manager') or (type_pv == 'client' and state_client != 'valide_manager')" groups="pv_recipe.group_pv_senior_manager"/>
+                        <button name="validate_pv_and_submit" string="Valider (Senior)" type="object" class="oe_highlight" invisible="(type_pv == 'fournisseur' and state != 'valide_manager') or (type_pv == 'client' and state_client != 'valide_manager')" groups="pv_recipe.group_pv_senior_manager"/>
 
                         <!-- Boutons spécifiques Fournisseur -->
-                        <button name="action_valider_achat" string="Valider (Achats)" type="object" class="oe_highlight" invisible="type_pv != 'fournisseur' or state != 'valide_senior'" groups="pv_recipe.group_pv_achat"/>
+                        <button name="validate_pv_and_submit" string="Valider (Achats)" type="object" class="oe_highlight" invisible="type_pv != 'fournisseur' or state != 'valide_senior'" groups="pv_recipe.group_pv_achat"/>
 
                         <!-- Boutons spécifiques Client -->
-                        <button name="action_valider_facturation" string="Valider (Facturation)" type="object" class="oe_highlight" invisible="type_pv != 'client' or state_client != 'valide_senior'" groups="pv_recipe.group_pv_facturation"/>
+                        <button name="validate_pv_and_submit" string="Valider (Facturation)" type="object" class="oe_highlight" invisible="type_pv != 'client' or state_client != 'valide_senior'" groups="pv_recipe.group_pv_facturation"/>
 
-                        <button name="action_signer" string="Signer" type="object" class="oe_highlight" invisible="type_pv != 'client' or state_client != 'valide_facturation'"/>
+                        <button name="validate_pv_and_submit" string="Signer" type="object" class="oe_highlight" invisible="type_pv != 'client' or state_client != 'valide_facturation'"/>
 
                         <!-- Boutons de rejet et brouillon -->
-                        <button name="action_rejeter" string="Rejeter" type="object" class="btn-danger" invisible="(type_pv == 'fournisseur' and state not in ['soumis', 'valide_manager', 'valide_senior']) or (type_pv == 'client' and state_client not in ['soumis', 'valide_manager', 'valide_senior', 'valide_facturation'])"/>
-                        <button name="action_cloturer" string="Clôturer" type="object" class="btn-secondary" invisible="(type_pv == 'fournisseur' and state != 'valide_achat') or (type_pv == 'client' and state_client != 'valide_signe')"/>
+                        <button name="handle_reject_action" string="Rejeter" type="object" class="btn-danger" invisible="(type_pv == 'fournisseur' and state not in ['soumis', 'valide_manager', 'valide_senior']) or (type_pv == 'client' and state_client not in ['soumis', 'valide_manager', 'valide_senior', 'valide_facturation'])"/>
+                        <button name="validate_pv_and_submit" string="Clôturer" type="object" class="btn-secondary" invisible="(type_pv == 'fournisseur' and state != 'valide_achat') or (type_pv == 'client' and state_client != 'valide_signe')"/>
                         <button name="%(action_report_pv_fournisseur)d" string="Imprimer PV" type="action" class="btn-primary" invisible="(type_pv == 'fournisseur' and state not in ['valide_achat', 'cloture']) or (type_pv == 'client' and state_client not in ['valide_signe', 'cloture'])"/>
-                        <button name="action_remettre_brouillon" string="Remettre en Brouillon" type="object" invisible="(type_pv == 'fournisseur' and state != 'rejete') or (type_pv == 'client' and state_client != 'rejete')"/>
+                        <button name="handle_reset_to_brouillon_action" string="Remettre en Brouillon" type="object" invisible="(type_pv == 'fournisseur' and state != 'rejete') or (type_pv == 'client' and state_client != 'rejete')"/>
 
                         <!-- Statusbar dynamique selon le type -->
                         <field name="state" widget="statusbar" statusbar_visible="brouillon,soumis,valide_manager,valide_senior,valide_achat,cloture,rejete" invisible="type_pv != 'fournisseur'"/>

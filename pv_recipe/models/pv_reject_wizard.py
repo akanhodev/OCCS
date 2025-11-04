@@ -29,14 +29,9 @@ class PVRejectWizard(models.TransientModel):
                 'state': 'rejete',
                 'motif_rejet': self.motif_rejet
             })
-        else:
-            self.pv_id.write({
-                'state_client': 'rejete',
-                'motif_rejet': self.motif_rejet
-            })
         
         self.pv_id._create_validation_line('rejeter', self.env.user.id, self.motif_rejet)
-        self.pv_id._send_notification('rejete')
+        self.pv_id._send_rejection_notification(self.motif_rejet)
         
         return {'type': 'ir.actions.act_window_close'}
     

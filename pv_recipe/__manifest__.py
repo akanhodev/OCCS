@@ -22,6 +22,7 @@
         'views/pv_reject_wizard_views.xml',
         'views/pv_fournisseur_menu.xml',
         'data/mail_template.xml',
+        'data/workflow.xml',
         'reports/pv_fournisseur_report.xml',
     ],
     'installable': True,
