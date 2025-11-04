@@ -597,7 +597,7 @@ class DescriptionTravaux(models.Model):
     
     pv_id = fields.Many2one(
         'pv.fournisseur',
-        string='PV Fournisseur',
+        string='PV de Recette',
         required=True,
         ondelete='cascade'
     )

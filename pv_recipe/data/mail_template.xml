@@ -4,16 +4,16 @@
 
         <!-- Template Email: PV Soumis -->
         <record id="email_template_pv_soumis" model="mail.template">
-            <field name="name">PV Fournisseur: Soumis pour Validation</field>
+            <field name="name">PV de recette: Soumis pour Validation</field>
             <field name="model_id" ref="model_pv_fournisseur"/>
-            <field name="subject">PV Fournisseur ${object.name} - À Valider</field>
+            <field name="subject">PV de recette ${object.name} - À Valider</field>
             <field name="email_from">${(object.company_id.email or user.email)|safe}</field>
             <field name="email_to">${object.manager_id.email or ''}</field>
             <field name="body_html" type="html">
                 <div style="font-family: Arial, sans-serif; padding: 20px;">
-                    <h2 style="color: #875A7B;">Nouveau PV Fournisseur à Valider</h2>
+                    <h2 style="color: #875A7B;">Nouveau PV de recette à Valider</h2>
                     <p>Bonjour,</p>
-                    <p>Un nouveau PV Fournisseur a été soumis et nécessite votre validation :</p>
+                    <p>Un nouveau PV de recette a été soumis et nécessite votre validation :</p>
                     <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
                         <tr>
                             <td style="padding: 8px; border: 1px solid #ddd;">
@@ -66,15 +66,15 @@
 
         <!-- Template Email: PV Validé -->
         <record id="email_template_pv_valide" model="mail.template">
-            <field name="name">PV Fournisseur: Validé</field>
+            <field name="name">PV de recette: Validé</field>
             <field name="model_id" ref="model_pv_fournisseur"/>
-            <field name="subject">PV Fournisseur ${object.name} - Validé</field>
+            <field name="subject">PV de recette ${object.name} - Validé</field>
             <field name="email_from">${(object.company_id.email or user.email)|safe}</field>
             <field name="body_html" type="html">
                 <div style="font-family: Arial, sans-serif; padding: 20px;">
-                    <h2 style="color: #28a745;">PV Fournisseur Validé</h2>
+                    <h2 style="color: #28a745;">PV de recette Validé</h2>
                     <p>Bonjour,</p>
-                    <p>Le PV Fournisseur <strong>${object.name}</strong> a été validé et passe à l'étape suivante.</p>
+                    <p>Le PV de recette <strong>${object.name}</strong> a été validé et passe à l'étape suivante.</p>
                     <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
                         <tr>
                             <td style="padding: 8px; border: 1px solid #ddd;">
@@ -100,16 +100,16 @@
 
         <!-- Template Email: PV Rejeté -->
         <record id="email_template_pv_rejete" model="mail.template">
-            <field name="name">PV Fournisseur: Rejeté</field>
+            <field name="name">PV de recette: Rejeté</field>
             <field name="model_id" ref="model_pv_fournisseur"/>
-            <field name="subject">PV Fournisseur ${object.name} - Rejeté</field>
+            <field name="subject">PV de recette ${object.name} - Rejeté</field>
             <field name="email_from">${(object.company_id.email or user.email)|safe}</field>
             <field name="email_to">${object.initiateur_id.email}</field>
             <field name="body_html" type="html">
                 <div style="font-family: Arial, sans-serif; padding: 20px;">
-                    <h2 style="color: #dc3545;">PV Fournisseur Rejeté</h2>
+                    <h2 style="color: #dc3545;">PV de recette Rejeté</h2>
                     <p>Bonjour ${object.initiateur_id.name},</p>
-                    <p>Le PV Fournisseur <strong>${object.name}</strong> a été rejeté.</p>
+                    <p>Le PV de recette <strong>${object.name}</strong> a été rejeté.</p>
                     <div style="background-color: #f8d7da; padding: 15px; border-left: 4px solid #dc3545; margin: 20px 0;">
                         <strong>Motif du rejet:</strong>
                         <p>${object.motif_rejet or 'Aucun motif spécifié'}</p>

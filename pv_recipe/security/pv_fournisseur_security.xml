@@ -4,7 +4,7 @@
 
         <!-- Catégorie -->
         <record id="module_category_pv_fournisseur" model="ir.module.category">
-            <field name="name">PV Fournisseur</field>
+            <field name="name">PV de recette</field>
             <field name="sequence">20</field>
         </record>
 
@@ -47,7 +47,7 @@
 
         <!-- Initiateur: peut créer et voir ses propres PV -->
         <record id="pv_fournisseur_initiateur_rule" model="ir.rule">
-            <field name="name">PV Fournisseur: Initiateur - Ses PV</field>
+            <field name="name">PV de recette: Initiateur - Ses PV</field>
             <field name="model_id" ref="model_pv_fournisseur"/>
             <field name="domain_force">[('initiateur_id','=',user.id)]</field>
             <field name="groups" eval="[(4, ref('group_pv_initiateur'))]"/>
@@ -59,7 +59,7 @@
 
         <!-- Manager: peut voir tous les PV soumis -->
         <record id="pv_fournisseur_manager_rule" model="ir.rule">
-            <field name="name">PV Fournisseur: Manager - Tous les PV</field>
+            <field name="name">PV de recette: Manager - Tous les PV</field>
             <field name="model_id" ref="model_pv_fournisseur"/>
             <field name="domain_force">[(1,'=',1)]</field>
             <field name="groups" eval="[(4, ref('group_pv_manager'))]"/>
@@ -71,7 +71,7 @@
 
         <!-- Senior Manager: peut voir tous les PV -->
         <record id="pv_fournisseur_senior_rule" model="ir.rule">
-            <field name="name">PV Fournisseur: Senior Manager - Tous les PV</field>
+            <field name="name">PV de recette: Senior Manager - Tous les PV</field>
             <field name="model_id" ref="model_pv_fournisseur"/>
             <field name="domain_force">[(1,'=',1)]</field>
             <field name="groups" eval="[(4, ref('group_pv_senior_manager'))]"/>
@@ -83,7 +83,7 @@
 
         <!-- Achats: peut voir tous les PV -->
         <record id="pv_fournisseur_achat_rule" model="ir.rule">
-            <field name="name">PV Fournisseur: Achats - Tous les PV</field>
+            <field name="name">PV de recette: Achats - Tous les PV</field>
             <field name="model_id" ref="model_pv_fournisseur"/>
             <field name="domain_force">[(1,'=',1)]</field>
             <field name="groups" eval="[(4, ref('group_pv_achat'))]"/>
@@ -96,7 +96,7 @@
 
         <!-- Facturations: peut voir tous les PV -->
         <record id="pv_fournisseur_facturation_rule" model="ir.rule">
-            <field name="name">PV Fournisseur: Achats - Tous les PV</field>
+            <field name="name">PV de recette: Achats - Tous les PV</field>
             <field name="model_id" ref="model_pv_fournisseur"/>
             <field name="domain_force">[(1,'=',1)]</field>
             <field name="groups" eval="[(4, ref('group_pv_facturation'))]"/>

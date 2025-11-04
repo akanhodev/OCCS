@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'PV Fournisseur - Flux de Validation',
+    'name': 'PV de Recette - Flux de Validation',
     'version': '17.0.1.0.0',
     'category': 'Inventory/Purchase',
     'summary': 'Gestion des Procès-Verbaux Fournisseur avec workflow de validation multi-niveaux',
     'description': """
-        Module de gestion des PV Fournisseur avec workflow de validation:
+        Module de gestion des PV de recette avec workflow de validation:
         - Création par Magasinier ou Chef de projet
         - Validation hiérarchique (Manager Projets, Senior Manager, Achats)
         - Déblocage automatique des factures
