@@ -1,11 +1,11 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_pv_fournisseur_initiateur,pv.fournisseur.initiateur,model_pv_fournisseur,group_pv_initiateur,1,1,1,0
-access_pv_fournisseur_manager,pv.fournisseur.manager,model_pv_fournisseur,group_pv_manager,1,1,0,0
+access_pv_recipe_initiateur,pv.recipe.initiateur,model_pv_recipe,group_pv_initiateur,1,1,1,0
+access_pv_recipe_manager,pv.recipe.manager,model_pv_recipe,group_pv_manager,1,1,0,0
 access_pv_reject_wizard,pv.reject.wizard,model_pv_reject_wizard,group_pv_manager,1,1,1,0
-access_pv_fournisseur_senior,pv.fournisseur.senior,model_pv_fournisseur,group_pv_senior_manager,1,1,1,0
+access_pv_recipe_senior,pv.recipe.senior,model_pv_recipe,group_pv_senior_manager,1,1,1,0
 access_pv_reject_wizard_senior,pv.reject.wizard.senior,model_pv_reject_wizard,group_pv_senior_manager,1,1,1,0
-access_pv_fournisseur_achat,pv.fournisseur.achat,model_pv_fournisseur,group_pv_achat,1,1,0,0
-access_pv_fournisseur_facturation,pv.fournisseur.facturation,model_pv_fournisseur,group_pv_facturation,1,1,0,0
+access_pv_recipe_achat,pv.recipe.achat,model_pv_recipe,group_pv_achat,1,1,0,0
+access_pv_recipe_facturation,pv.recipe.facturation,model_pv_recipe,group_pv_facturation,1,1,0,0
 access_pv_validation_line_all,pv.validation.line.all,model_pv_validation_line,group_pv_initiateur,1,0,0,0
 access_pv_validation_line_all,pv.validation.line.all,model_pv_validation_line,group_pv_manager,1,1,1,0
 access_pv_description_line,pv.description.travaux,model_pv_description_travaux,group_pv_initiateur,1,1,1,0

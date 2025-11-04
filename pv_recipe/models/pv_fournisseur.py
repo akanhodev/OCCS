@@ -6,7 +6,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 class PVFournisseur(models.Model):
-    _name = 'pv.fournisseur'
+    _name = 'pv.recipe'
     _description = 'Procès-Verbal Fournisseur'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'date_creation desc'
@@ -82,7 +82,7 @@ class PVFournisseur(models.Model):
     
     descriptionTravaux = fields.One2many(
         'pv.description.travaux',
-        'pv_id',
+        'pv_recipe_id',
         string='Descriptions des Travaux',
         tracking=True
     )
@@ -135,7 +135,7 @@ class PVFournisseur(models.Model):
     # Traçabilité
     validation_line_ids = fields.One2many(
         'pv.validation.line',
-        'pv_id',
+        'pv_recipe_id',
         string='Historique de Validation',
         readonly=True
     )
@@ -248,7 +248,7 @@ class PVFournisseur(models.Model):
     @api.model
     def create(self, vals):
         if vals.get('name', _('Nouveau')) == _('Nouveau'):
-            vals['name'] = self.env['ir.sequence'].next_by_code('pv.fournisseur') or _('Nouveau')
+            vals['name'] = self.env['ir.sequence'].next_by_code('pv.recipe') or _('Nouveau')
         return super(PVFournisseur, self).create(vals)
     
     @api.model
@@ -276,7 +276,7 @@ class PVFournisseur(models.Model):
         current_state = self._get_current_state()
         if self.type_pv == 'fournisseur':
             self.env['pv.validation.line'].create({
-                'pv_id': self.id,
+                'pv_recipe_id': self.id,
                 'user_id': user_id,
                 'action': action,
                 'state_from': current_state,
@@ -285,7 +285,7 @@ class PVFournisseur(models.Model):
             })
         else:
             self.env['pv.validation.line'].create({
-                'pv_id': self.id,
+                'pv_recipe_id': self.id,
                 'user_id': user_id,
                 'action': action,
                 'state_from_client': current_state,
@@ -332,21 +332,29 @@ class PVFournisseur(models.Model):
                 # Mise à jour de l'état
                 if transition.to_state and transition.to_state.code:
                     old_state = current_state
+                    old_state_label = res._get_state_label(old_state)  # Récupère le libellé de l'ancien état
+                    
                     res._set_state(transition.to_state.code)
                     
                     # Mise à jour des champs de validation
                     res._update_validation_fields(transition.to_state.code)
+                    
+                    new_state = res._get_current_state()
+                    new_state_label = res._get_state_label(new_state)  # Récupère le libellé du nouvel état
                     
                     # Vérifier si c'est l'état final
                     if transition.to_state.code == 'cloture':
                         res.final_state = True
                         res._execute_final_pv_actions()
                     
-                    _logger.info(f"Transition: {old_state} -> {res._get_current_state()}")
+                    _logger.info(f"Transition: {old_state_label} -> {new_state_label}")
                     
-                    # Créer la ligne de traçabilité
-                    res._create_validation_line('valider', self.env.user.id, 
-                                               f'Transition de {old_state} vers {res._get_current_state()}')
+                    # Créer la ligne de traçabilité avec les libellés
+                    res._create_validation_line(
+                        'valider', 
+                        self.env.user.id, 
+                        f'Transition de {old_state_label} vers {new_state_label}'
+                    )
                     
                     # Gestion des notifications
                     if hasattr(transition, 'send_notification') and transition.send_notification:
@@ -361,6 +369,17 @@ class PVFournisseur(models.Model):
                 _logger.error(f"Erreur lors du traitement du workflow: {e}")
                 res._simple_state_progression()
     
+    
+    def _get_state_label(self, state_value):
+        """Retourne le libellé d'un état à partir de sa valeur technique"""
+        self.ensure_one()
+        
+        if self.type_pv == 'fournisseur':
+            state_selection = dict(self._fields['state'].selection)
+        else:
+            state_selection = dict(self._fields['state_client'].selection)
+        
+        return state_selection.get(state_value, state_value)
     def _update_validation_fields(self, new_state):
         """Met à jour les champs de validation selon le nouvel état"""
         self.ensure_one()
@@ -437,7 +456,7 @@ class PVFournisseur(models.Model):
             'view_mode': 'form',
             'target': 'new',
             'context': {
-                'default_pv_id': self.id,
+                'default_pv_recipe_id': self.id,
             }
         }
     
@@ -483,9 +502,10 @@ class PVFournisseur(models.Model):
     
     def _manage_pv_notification(self, transition):
         """Gère les notifications lors des transitions"""
+        newState = self._get_current_state()
         try:
             self.message_post(
-                body=f"Transition effectuée vers l'état: {self._get_current_state()}",
+                body=f"Transition effectuée vers l'état: {self._get_state_label(newState)}",
                 subject="Changement d'état PV",
                 message_type='notification'
             )
@@ -595,8 +615,8 @@ class DescriptionTravaux(models.Model):
     _name = 'pv.description.travaux'
     _description = 'Description des Travaux du PV'
     
-    pv_id = fields.Many2one(
-        'pv.fournisseur',
+    pv_recipe_id = fields.Many2one(
+        'pv.recipe',
         string='PV de Recette',
         required=True,
         ondelete='cascade'
@@ -625,7 +645,7 @@ class Project(models.Model):
     @api.depends()
     def _compute_total_pv(self):
         for project in self:
-            pv_model = self.env['pv.fournisseur']
+            pv_model = self.env['pv.recipe']
             project.pv_fournisseur_count = pv_model.search_count([
                 ('project_id', '=', project.id),
                 ('type_pv', '=', 'fournisseur')
@@ -641,7 +661,7 @@ class Project(models.Model):
         return {
             'name': 'PV Fournisseur',
             'type': 'ir.actions.act_window',
-            'res_model': 'pv.fournisseur',
+            'res_model': 'pv.recipe',
             'view_mode': 'tree,form',
             'domain': [
                 ('project_id', '=', self.id),
@@ -659,7 +679,7 @@ class Project(models.Model):
         return {
             'name': 'PV Client',
             'type': 'ir.actions.act_window',
-            'res_model': 'pv.fournisseur',
+            'res_model': 'pv.recipe',
             'view_mode': 'tree,form',
             'domain': [
                 ('project_id', '=', self.id),
@@ -677,7 +697,7 @@ class Project(models.Model):
         return {
             'name': 'Créer PV Fournisseur',
             'type': 'ir.actions.act_window',
-            'res_model': 'pv.fournisseur',
+            'res_model': 'pv.recipe',
             'view_mode': 'form',
             'target': 'current',
             'context': {
@@ -693,7 +713,7 @@ class Project(models.Model):
         return {
             'name': 'Créer PV Client',
             'type': 'ir.actions.act_window',
-            'res_model': 'pv.fournisseur',
+            'res_model': 'pv.recipe',
             'view_mode': 'form',
             'target': 'current',
             'context': {

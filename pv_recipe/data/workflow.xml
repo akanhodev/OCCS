@@ -5,9 +5,9 @@
         <!-- ==================== WORKFLOW PV FOURNISSEUR ==================== -->
 
         <!-- Workflow principal pour PV Fournisseur -->
-        <record id="workflow_pv_fournisseur" model="workflow.model">
-            <field name="name">Workflow PV Fournisseur</field>
-            <field name="model_id" ref="model_pv_fournisseur"/>
+        <record id="workflow_pv_recipe" model="workflow.model">
+            <field name="name">Workflow PV Recette</field>
+            <field name="model_id" ref="model_pv_recipe"/>
             <field name="state_field">state</field>
             <field name="active">True</field>
         </record>
@@ -16,43 +16,43 @@
         <record id="workflow_state_pv_f_brouillon" model="workflow.state">
             <field name="name">Brouillon</field>
             <field name="code">brouillon</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_soumis" model="workflow.state">
             <field name="name">Soumis</field>
             <field name="code">soumis</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_valide_manager" model="workflow.state">
             <field name="name">Validé Manager</field>
             <field name="code">valide_manager</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_valide_senior" model="workflow.state">
             <field name="name">Validé Senior Manager</field>
             <field name="code">valide_senior</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_valide_achat" model="workflow.state">
             <field name="name">Validé Achats</field>
             <field name="code">valide_achat</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_cloture" model="workflow.state">
             <field name="name">Clôturé</field>
             <field name="code">cloture</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_rejete" model="workflow.state">
             <field name="name">Rejeté</field>
             <field name="code">rejete</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <!-- Transitions du workflow Fournisseur -->
@@ -60,7 +60,7 @@
         <!-- Brouillon -> Soumis -->
         <record id="workflow_transition_pv_f_1" model="workflow.transition">
             <field name="name">Soumettre</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
             <field name="from_state" ref="workflow_state_pv_f_brouillon"/>
             <field name="to_state" ref="workflow_state_pv_f_soumis"/>
             <field name="sequence">10</field>
@@ -70,7 +70,7 @@
         <!-- Soumis -> Validé Manager -->
         <record id="workflow_transition_pv_f_2" model="workflow.transition">
             <field name="name">Valider (Manager)</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
             <field name="from_state" ref="workflow_state_pv_f_soumis"/>
             <field name="to_state" ref="workflow_state_pv_f_valide_manager"/>
             <field name="sequence">20</field>
@@ -81,7 +81,7 @@
         <!-- Validé Manager -> Validé Senior -->
         <record id="workflow_transition_pv_f_3" model="workflow.transition">
             <field name="name">Valider (Senior)</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
             <field name="from_state" ref="workflow_state_pv_f_valide_manager"/>
             <field name="to_state" ref="workflow_state_pv_f_valide_senior"/>
             <field name="sequence">30</field>
@@ -92,7 +92,7 @@
         <!-- Validé Senior -> Validé Achats -->
         <record id="workflow_transition_pv_f_4" model="workflow.transition">
             <field name="name">Valider (Achats)</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
             <field name="from_state" ref="workflow_state_pv_f_valide_senior"/>
             <field name="to_state" ref="workflow_state_pv_f_valide_achat"/>
             <field name="allowed_groups" eval="[(4, ref('pv_recipe.group_pv_achat'))]"/>
@@ -102,7 +102,7 @@
         <!-- Validé Achats -> Clôturé -->
         <record id="workflow_transition_pv_f_5" model="workflow.transition">
             <field name="name">Clôturer</field>
-            <field name="workflow_id" ref="workflow_pv_fournisseur"/>
+            <field name="workflow_id" ref="workflow_pv_recipe"/>
             <field name="from_state" ref="workflow_state_pv_f_valide_achat"/>
             <field name="to_state" ref="workflow_state_pv_f_cloture"/>
         </record>
@@ -113,7 +113,7 @@
         <!-- Workflow principal pour PV Client -->
         <record id="workflow_pv_client" model="workflow.model">
             <field name="name">Workflow PV Client</field>
-            <field name="model_id" ref="model_pv_fournisseur"/>
+            <field name="model_id" ref="model_pv_recipe"/>
             <field name="state_field">state_client</field>
             <field name="active">True</field>
         </record>

@@ -5,7 +5,7 @@
         <!-- Template Email: PV Soumis -->
         <record id="email_template_pv_soumis" model="mail.template">
             <field name="name">PV de recette: Soumis pour Validation</field>
-            <field name="model_id" ref="model_pv_fournisseur"/>
+            <field name="model_id" ref="model_pv_recipe"/>
             <field name="subject">PV de recette ${object.name} - À Valider</field>
             <field name="email_from">${(object.company_id.email or user.email)|safe}</field>
             <field name="email_to">${object.manager_id.email or ''}</field>
@@ -53,7 +53,7 @@
                     </div>
                     % endif
                     <p style="margin-top: 20px;">
-                        <a href="/web#id=${object.id}&amp;model=pv.fournisseur&amp;view_type=form" style="background-color: #875A7B; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+                        <a href="/web#id=${object.id}&amp;model=pv.recipe&amp;view_type=form" style="background-color: #875A7B; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
                             Voir le PV
                         </a>
                     </p>
@@ -67,7 +67,7 @@
         <!-- Template Email: PV Validé -->
         <record id="email_template_pv_valide" model="mail.template">
             <field name="name">PV de recette: Validé</field>
-            <field name="model_id" ref="model_pv_fournisseur"/>
+            <field name="model_id" ref="model_pv_recipe"/>
             <field name="subject">PV de recette ${object.name} - Validé</field>
             <field name="email_from">${(object.company_id.email or user.email)|safe}</field>
             <field name="body_html" type="html">
@@ -90,7 +90,7 @@
                         </tr>
                     </table>
                     <p style="margin-top: 20px;">
-                        <a href="/web#id=${object.id}&amp;model=pv.fournisseur&amp;view_type=form" style="background-color: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+                        <a href="/web#id=${object.id}&amp;model=pv.recipe&amp;view_type=form" style="background-color: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
                             Voir le PV
                         </a>
                     </p>
@@ -101,7 +101,7 @@
         <!-- Template Email: PV Rejeté -->
         <record id="email_template_pv_rejete" model="mail.template">
             <field name="name">PV de recette: Rejeté</field>
-            <field name="model_id" ref="model_pv_fournisseur"/>
+            <field name="model_id" ref="model_pv_recipe"/>
             <field name="subject">PV de recette ${object.name} - Rejeté</field>
             <field name="email_from">${(object.company_id.email or user.email)|safe}</field>
             <field name="email_to">${object.initiateur_id.email}</field>
@@ -116,7 +116,7 @@
                     </div>
                     <p>Veuillez corriger les éléments signalés et soumettre à nouveau le PV.</p>
                     <p style="margin-top: 20px;">
-                        <a href="/web#id=${object.id}&amp;model=pv.fournisseur&amp;view_type=form" style="background-color: #dc3545; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+                        <a href="/web#id=${object.id}&amp;model=pv.recipe&amp;view_type=form" style="background-color: #dc3545; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
                             Voir le PV
                         </a>
                     </p>

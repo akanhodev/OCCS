@@ -4,7 +4,7 @@
 
         <record id="sequence_pv_fournisseur" model="ir.sequence">
             <field name="name">Séquence PV Fournisseur</field>
-            <field name="code">pv.fournisseur</field>
+            <field name="code">pv.recipe</field>
             <field name="prefix">PVF/%(year)s/</field>
             <field name="padding">5</field>
             <field name="number_increment">1</field>

@@ -2,8 +2,8 @@
 <odoo>
     <data>
         <record id="view_pv_fournisseur_form" model="ir.ui.view">
-            <field name="name">pv.fournisseur.form</field>
-            <field name="model">pv.fournisseur</field>
+            <field name="name">pv.recipe.form</field>
+            <field name="model">pv.recipe</field>
             <field name="arch" type="xml">
                 <form string="PV Fournisseur">
                     <header>
@@ -145,8 +145,8 @@
 
         <!-- Vue Liste -->
         <record id="view_pv_fournisseur_tree" model="ir.ui.view">
-            <field name="name">pv.fournisseur.tree</field>
-            <field name="model">pv.fournisseur</field>
+            <field name="name">pv.recipe.tree</field>
+            <field name="model">pv.recipe</field>
             <field name="arch" type="xml">
                 <tree string="PV Fournisseur" decoration-success="(type_pv == 'fournisseur' and state == 'valide_achat') or (type_pv == 'client' and state_client == 'valide_signe')" decoration-danger="(type_pv == 'fournisseur' and state == 'rejete') or (type_pv == 'client' and state_client == 'rejete')" decoration-info="(type_pv == 'fournisseur' and state == 'soumis') or (type_pv == 'client' and state_client == 'soumis')">
                     <field name="name"/>
@@ -168,8 +168,8 @@
 
         <!-- Vue Recherche -->
         <record id="view_pv_fournisseur_search" model="ir.ui.view">
-            <field name="name">pv.fournisseur.search</field>
-            <field name="model">pv.fournisseur</field>
+            <field name="name">pv.recipe.search</field>
+            <field name="model">pv.recipe</field>
             <field name="arch" type="xml">
                 <search string="Rechercher PV">
                     <field name="name"/>
@@ -272,8 +272,8 @@
 
         <!-- Vue Kanban -->
         <record id="view_pv_fournisseur_kanban" model="ir.ui.view">
-            <field name="name">pv.fournisseur.kanban</field>
-            <field name="model">pv.fournisseur</field>
+            <field name="name">pv.recipe.kanban</field>
+            <field name="model">pv.recipe</field>
             <field name="arch" type="xml">
                 <kanban class="o_kanban_mobile" default_group_by="type_pv">
                     <field name="name"/>
@@ -331,7 +331,7 @@
         <!-- Actions Principales -->
         <record id="action_pv_fournisseur" model="ir.actions.act_window">
             <field name="name">PV Fournisseur</field>
-            <field name="res_model">pv.fournisseur</field>
+            <field name="res_model">pv.recipe</field>
             <field name="view_mode">tree,kanban,form</field>
             <field name="domain">[('type_pv','=','fournisseur')]</field>
             <field name="context">{'search_default_my_pv': 1, 'default_type_pv': 'fournisseur'}</field>
@@ -339,7 +339,7 @@
 
         <record id="action_pv_client" model="ir.actions.act_window">
             <field name="name">PV Client</field>
-            <field name="res_model">pv.fournisseur</field>
+            <field name="res_model">pv.recipe</field>
             <field name="view_mode">tree,kanban,form</field>
             <field name="domain">[('type_pv','=','client')]</field>
             <field name="context">{'search_default_my_pv': 1, 'default_type_pv': 'client'}</field>
@@ -348,21 +348,21 @@
         <!-- Actions par Statut - Fournisseur -->
         <record id="action_pv_fournisseur_a_valider_manager" model="ir.actions.act_window">
             <field name="name">PV Fournisseur à Valider (Manager)</field>
-            <field name="res_model">pv.fournisseur</field>
+            <field name="res_model">pv.recipe</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type_pv','=','fournisseur'),('state','=','soumis')]</field>
         </record>
 
         <record id="action_pv_fournisseur_a_valider_senior" model="ir.actions.act_window">
             <field name="name">PV Fournisseur à Valider (Senior)</field>
-            <field name="res_model">pv.fournisseur</field>
+            <field name="res_model">pv.recipe</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type_pv','=','fournisseur'),('state','=','valide_manager')]</field>
         </record>
 
         <record id="action_pv_fournisseur_a_valider_achat" model="ir.actions.act_window">
             <field name="name">PV Fournisseur à Valider (Achats)</field>
-            <field name="res_model">pv.fournisseur</field>
+            <field name="res_model">pv.recipe</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type_pv','=','fournisseur'),('state','=','valide_senior')]</field>
         </record>
@@ -370,28 +370,28 @@
         <!-- Actions par Statut - Client -->
         <record id="action_pv_client_a_valider_manager" model="ir.actions.act_window">
             <field name="name">PV Client à Valider (Manager)</field>
-            <field name="res_model">pv.fournisseur</field>
+            <field name="res_model">pv.recipe</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type_pv','=','client'),('state_client','=','soumis')]</field>
         </record>
 
         <record id="action_pv_client_a_valider_senior" model="ir.actions.act_window">
             <field name="name">PV Client à Valider (Senior)</field>
-            <field name="res_model">pv.fournisseur</field>
+            <field name="res_model">pv.recipe</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type_pv','=','client'),('state_client','=','valide_manager')]</field>
         </record>
 
         <record id="action_pv_client_a_valider_facturation" model="ir.actions.act_window">
             <field name="name">PV Client à Valider (Facturation)</field>
-            <field name="res_model">pv.fournisseur</field>
+            <field name="res_model">pv.recipe</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type_pv','=','client'),('state_client','=','valide_senior')]</field>
         </record>
 
         <record id="action_pv_client_a_signer" model="ir.actions.act_window">
             <field name="name">PV Client à Signer</field>
-            <field name="res_model">pv.fournisseur</field>
+            <field name="res_model">pv.recipe</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type_pv','=','client'),('state_client','=','valide_facturation')]</field>
         </record>

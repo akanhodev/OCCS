@@ -6,8 +6,8 @@ class PVRejectWizard(models.TransientModel):
     _name = 'pv.reject.wizard'
     _description = 'Wizard de Rejet PV'
 
-    pv_id = fields.Many2one(
-        'pv.fournisseur',
+    pv_recipe_id = fields.Many2one(
+        'pv.recipe',
         string='PV',
         required=True,
         readonly=True
@@ -24,14 +24,19 @@ class PVRejectWizard(models.TransientModel):
         
         if not self.motif_rejet:
             raise ValidationError(_("Le motif de rejet est obligatoire."))
-        if self.pv_id.type_pv == "fournisseur":
-            self.pv_id.write({
+        if self.pv_recipe_id.type_pv == "fournisseur":
+            self.pv_recipe_id.write({
                 'state': 'rejete',
                 'motif_rejet': self.motif_rejet
             })
+        else:
+            self.pv_recipe_id.write({
+                'state_client': 'rejete',
+                'motif_rejet': self.motif_rejet
+            })
         
-        self.pv_id._create_validation_line('rejeter', self.env.user.id, self.motif_rejet)
-        self.pv_id._send_rejection_notification(self.motif_rejet)
+        self.pv_recipe_id._create_validation_line('rejeter', self.env.user.id, self.motif_rejet)
+        self.pv_recipe_id._send_rejection_notification(self.motif_rejet)
         
         return {'type': 'ir.actions.act_window_close'}
     

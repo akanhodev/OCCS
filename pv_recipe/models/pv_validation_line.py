@@ -6,14 +6,14 @@ class PVValidationLine(models.Model):
     _description = 'Ligne de Traçabilité de Validation PV'
     _order = 'date desc'
 
-    pv_id = fields.Many2one(
-        'pv.fournisseur',
+    pv_recipe_id = fields.Many2one(
+        'pv.recipe',
         string='PV de Recette',
         required=True,
         ondelete='cascade'
     )
     type_pv = fields.Selection(
-       related='pv_id.type_pv',
+       related='pv_recipe_id.type_pv',
        string='Type de PV',
        store=True,  # ← Essentiel !
        readonly=True

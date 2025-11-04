@@ -1,20 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-        <!-- ACTION DE RAPPORT -->
         <record id="action_report_pv_fournisseur" model="ir.actions.report">
             <field name="name">Procès-Verbal de Recette</field>
-            <field name="model">pv.fournisseur</field>
+            <field name="model">pv.recipe</field>
             <field name="report_type">qweb-pdf</field>
             <field name="report_name">pv_recipe.report_pv_fournisseur_document</field>
             <field name="report_file">pv_recipe.report_pv_fournisseur_document</field>
-            <field name="binding_model_id" ref="model_pv_fournisseur"/>
+            <field name="binding_model_id" ref="model_pv_recipe"/>
             <field name="binding_type">report</field>
             <field name="print_report_name">'PV-%s-%s' % (object.name, object.partner_id_fournisseur.name if object.type_pv == 'fournisseur' else object.partner_id_client.name)</field>
             <field name="paperformat_id" ref="base.paperformat_euro"/>
         </record>
 
-        <!-- TEMPLATE PRINCIPAL AVEC STYLE -->
         <template id="report_pv_fournisseur_document">
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="o">
