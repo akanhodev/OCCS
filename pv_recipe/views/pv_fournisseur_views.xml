@@ -362,49 +362,5 @@
             <field name="context">{'search_default_my_pv': 1, 'default_type_pv': 'client'}</field>
         </record>
 
-        <!-- Actions par Statut - Fournisseur -->
-        <record id="action_pv_fournisseur_a_valider_manager" model="ir.actions.act_window">
-            <field name="name">PV Fournisseur à Valider (Manager)</field>
-            <field name="res_model">pv.recipe</field>
-            <field name="view_mode">tree,form</field>
-            <field name="domain">[('type_pv','=','fournisseur'),('state','=','soumis')]</field>
-        </record>
-
-        <record id="action_pv_fournisseur_a_valider_senior" model="ir.actions.act_window">
-            <field name="name">PV Fournisseur à Valider (Senior)</field>
-            <field name="res_model">pv.recipe</field>
-            <field name="view_mode">tree,form</field>
-            <field name="domain">[('type_pv','=','fournisseur'),('state','=','valide_manager')]</field>
-        </record>
-
-        <record id="action_pv_fournisseur_a_valider_achat" model="ir.actions.act_window">
-            <field name="name">PV Fournisseur à Valider (Achats)</field>
-            <field name="res_model">pv.recipe</field>
-            <field name="view_mode">tree,form</field>
-            <field name="domain">[('type_pv','=','fournisseur'),('state','=','valide_senior')]</field>
-        </record>
-
-        <!-- Actions par Statut - Client -->
-        <record id="action_pv_client_a_valider_manager" model="ir.actions.act_window">
-            <field name="name">PV Client à Valider (Manager)</field>
-            <field name="res_model">pv.recipe</field>
-            <field name="view_mode">tree,form</field>
-            <field name="domain">[('type_pv','=','client'),('state_client','=','soumis')]</field>
-        </record>
-
-        <record id="action_pv_client_a_valider_senior" model="ir.actions.act_window">
-            <field name="name">PV Client à Valider (Senior)</field>
-            <field name="res_model">pv.recipe</field>
-            <field name="view_mode">tree,form</field>
-            <field name="domain">[('type_pv','=','client'),('state_client','=','valide_manager')]</field>
-        </record>
-
-        <record id="action_pv_client_a_valider_facturation" model="ir.actions.act_window">
-            <field name="name">PV Client à Valider (Facturation)</field>
-            <field name="res_model">pv.recipe</field>
-            <field name="view_mode">tree,form</field>
-            <field name="domain">[('type_pv','=','client'),('state_client','=','valide_senior')]</field>
-        </record>
-
     </data>
 </odoo>
