@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-        <menuitem id="menu_pv_fournisseur_root" name="PV de Recette" sequence="50" web_icon="pv_recipe/static/description/icon.png"/>
+        <menuitem id="menu_pv_fournisseur_root" name="PV de Recette" sequence="50" web_icon="pv_recipe/static/description/icon.svg"/>
         <menuitem id="menu_pv_fournisseur_main" name="PV Fournisseur" parent="menu_pv_fournisseur_root" sequence="10"/>
         <menuitem id="menu_pv_fournisseur_all" name="Les PV Fournisseur" parent="menu_pv_fournisseur_main" action="action_pv_fournisseur" sequence="10"/>
         <menuitem id="menu_pv_client_main" name="PV Client" parent="menu_pv_fournisseur_root" sequence="15"/>
@@ -10,7 +10,5 @@
         <menuitem id="dynamic_pv_client_menu" name="Validation PV Client" parent="menu_pv_fournisseur_root" sequence="25" groups="pv_recipe.group_pv_manager,pv_recipe.group_pv_senior_manager,pv_recipe.group_pv_facturation" action="action_dynamic_pv_client_menu"/>
         <menuitem id="menu_pv_fournisseur_reporting" name="Reporting" parent="menu_pv_fournisseur_root" sequence="30" groups="pv_recipe.group_pv_manager"/>
         <menuitem id="menu_pv_fournisseur_configuration" name="Configuration" parent="menu_pv_fournisseur_root" sequence="90" groups="base.group_system"/>
-
-
     </data>
 </odoo>
