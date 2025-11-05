@@ -609,6 +609,86 @@ class PVFournisseur(models.Model):
     def action_cloturer(self):
         """Clôturer le PV"""
         return self.validate_pv_and_submit()
+    
+    @api.model
+    def action_open_dynamic_pv_fournisseur_view(self):
+        user = self.env.user
+        domain_parts = []  # on construira plusieurs domaines à combiner avec OR
+
+        # Chef de projet → voit tout ce qui est en 'valide_manager'
+        if user.has_group('pv_recipe.group_pv_manager'):
+            domain_parts.append([ ('state', '=', 'soumis' )])
+
+        # Chef de projet senior → voit tout ce qui est en 'valide_senior'
+        if user.has_group('pv_recipe.group_pv_senior_manager'):
+            domain_parts.append([('state', '=', 'valide_manager')])
+
+        # Responsable Achats → voit tout ce qui est en 'valide_achat'
+        if user.has_group('pv_recipe.group_pv_achat'):
+            domain_parts.append([('state', 'in', ['valide_achat', 'valide_senior'])])
+            
+        # Combiner tous les domaines avec un OU logique
+        if domain_parts:
+            from odoo.osv.expression import OR
+            domain = OR(domain_parts)
+        else:
+            # Aucun groupe spécifique : il ne voit que ses propres notes
+            domain = [('user_id', '=', user.id)]
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Validation PV Fournisseur',
+            'res_model': 'pv.recipe',
+            'view_mode': 'tree,form',
+            'domain': domain,
+            'context': {'create': False},
+        }
+    # Dans le fichier pv_fournisseur.py, ajouter cette méthode dans la classe PVFournisseur
+
+    @api.model
+    def action_open_dynamic_pv_client_view(self):
+        """Vue dynamique pour la validation des PV Client selon les groupes de l'utilisateur"""
+        user = self.env.user
+        domain_parts = []  # on construira plusieurs domaines à combiner avec OR
+
+        # Chef de projet senior → voit tout ce qui est en 'valide_manager' et 'cloture'
+        if user.has_group('pv_recipe.group_pv_senior_manager'):
+            domain_parts.append([('state_client', 'in', ['valide_manager', 'valide_facturation', 'valide_signe', ])])
+
+        # Responsable Facturation → voit 'valide_senior' et 'valide_facturation'
+        # (hérite aussi de group_pv_manager donc verra aussi 'soumis', 'valide_facturation', 'valide_signe')
+        if user.has_group('pv_recipe.group_pv_facturation'):
+            domain_parts.append([('state_client', 'in', ['valide_senior', 'valide_facturation'])])
+        
+        # Chef de projet → voit 'soumis', 'valide_facturation' et 'valide_signe'
+        # (on teste en dernier car facturation hérite de manager)
+        elif user.has_group('pv_recipe.group_pv_manager'):
+            domain_parts.append([('state_client', '=', 'soumis')])
+        # Combiner tous les domaines avec un OU logique
+        if domain_parts:
+            from odoo.osv.expression import OR
+            domain = OR(domain_parts)
+            # Ajouter le filtre sur type_pv = 'client'
+            domain = ['&', ('type_pv', '=', 'client')] + domain
+        else:
+            # Aucun groupe spécifique : il ne voit que ses propres PV
+            domain = [
+                ('type_pv', '=', 'client'),
+                ('initiateur_id', '=', user.id)
+            ]
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Validation PV Client',
+            'res_model': 'pv.recipe',
+            'view_mode': 'tree,form',
+            'domain': domain,
+            'context': {
+                'create': False,
+                'default_type_pv': 'client'
+            },
+        }
+
 
 
 class DescriptionTravaux(models.Model):
@@ -722,3 +802,5 @@ class Project(models.Model):
                 'default_partner_id_client': self.partner_id.id,
             },
         }
+        
+   
