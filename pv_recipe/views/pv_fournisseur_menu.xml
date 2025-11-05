@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-        <menuitem id="menu_pv_fournisseur_root" name="PV de Recette" sequence="50" web_icon="pv_recipe/static/description/icon.svg"/>
+        <menuitem id="menu_pv_fournisseur_root" name="PV de Recette " sequence="50" web_icon="pv_recipe/static/description/icon.svg"/>
         <menuitem id="menu_pv_fournisseur_main" name="PV Fournisseur" parent="menu_pv_fournisseur_root" sequence="10"/>
         <menuitem id="menu_pv_fournisseur_all" name="Les PV Fournisseur" parent="menu_pv_fournisseur_main" action="action_pv_fournisseur" sequence="10"/>
         <menuitem id="menu_pv_client_main" name="PV Client" parent="menu_pv_fournisseur_root" sequence="15"/>
