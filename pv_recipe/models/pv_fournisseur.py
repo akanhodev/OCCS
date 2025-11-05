@@ -502,10 +502,10 @@ class PVFournisseur(models.Model):
     
     def _manage_pv_notification(self, transition):
         """Gère les notifications lors des transitions"""
-        newState = self._get_current_state()
+        new_state = self._get_current_state()
         try:
             self.message_post(
-                body=f"Transition effectuée vers l'état: {self._get_state_label(newState)}",
+                body=f"Transition effectuée vers l'état: {self._get_state_label(new_state)}",
                 subject="Changement d'état PV",
                 message_type='notification'
             )
