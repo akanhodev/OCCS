@@ -406,12 +406,5 @@
             <field name="domain">[('type_pv','=','client'),('state_client','=','valide_senior')]</field>
         </record>
 
-        <record id="action_pv_client_a_signer" model="ir.actions.act_window">
-            <field name="name">PV Client à Signer</field>
-            <field name="res_model">pv.recipe</field>
-            <field name="view_mode">tree,form</field>
-            <field name="domain">[('type_pv','=','client'),('state_client','=','valide_facturation')]</field>
-        </record>
-
     </data>
 </odoo>
