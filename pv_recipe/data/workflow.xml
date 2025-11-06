@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data noupdate="1">
+    <data noupdate="0">
 
         <!-- ==================== WORKFLOW PV FOURNISSEUR ==================== -->
 
         <!-- Workflow principal pour PV Fournisseur -->
         <record id="workflow_pv_recipe" model="workflow.model">
-            <field name="name">Workflow PV Recette</field>
+            <field name="name">Workflow PV Fournisseur</field>
             <field name="model_id" ref="model_pv_recipe"/>
             <field name="state_field">state</field>
             <field name="active">True</field>
@@ -16,42 +16,49 @@
         <record id="workflow_state_pv_f_brouillon" model="workflow.state">
             <field name="name">Brouillon</field>
             <field name="code">brouillon</field>
+            <field name="sequence">10</field>
             <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_soumis" model="workflow.state">
             <field name="name">Soumis</field>
             <field name="code">soumis</field>
+            <field name="sequence">20</field>
             <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_valide_manager" model="workflow.state">
             <field name="name">Validé Manager</field>
             <field name="code">valide_manager</field>
+            <field name="sequence">30</field>
             <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_valide_senior" model="workflow.state">
             <field name="name">Validé Senior Manager</field>
             <field name="code">valide_senior</field>
+            <field name="sequence">40</field>
             <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_valide_achat" model="workflow.state">
             <field name="name">Validé Achats</field>
             <field name="code">valide_achat</field>
+            <field name="sequence">50</field>
             <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_cloture" model="workflow.state">
             <field name="name">Clôturé</field>
             <field name="code">cloture</field>
+            <field name="sequence">60</field>
             <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
         <record id="workflow_state_pv_f_rejete" model="workflow.state">
             <field name="name">Rejeté</field>
             <field name="code">rejete</field>
+            <field name="sequence">70</field>
             <field name="workflow_id" ref="workflow_pv_recipe"/>
         </record>
 
@@ -63,7 +70,7 @@
             <field name="workflow_id" ref="workflow_pv_recipe"/>
             <field name="from_state" ref="workflow_state_pv_f_brouillon"/>
             <field name="to_state" ref="workflow_state_pv_f_soumis"/>
-            <field name="sequence">10</field>
+            <field name="allowed_groups" eval="[(4, ref('pv_recipe.group_pv_initiateur'))]"/>
             <field name="send_notification" eval="True"/>
         </record>
 
@@ -73,7 +80,6 @@
             <field name="workflow_id" ref="workflow_pv_recipe"/>
             <field name="from_state" ref="workflow_state_pv_f_soumis"/>
             <field name="to_state" ref="workflow_state_pv_f_valide_manager"/>
-            <field name="sequence">20</field>
             <field name="allowed_groups" eval="[(4, ref('pv_recipe.group_pv_manager'))]"/>
             <field name="send_notification" eval="True"/>
         </record>
@@ -84,7 +90,6 @@
             <field name="workflow_id" ref="workflow_pv_recipe"/>
             <field name="from_state" ref="workflow_state_pv_f_valide_manager"/>
             <field name="to_state" ref="workflow_state_pv_f_valide_senior"/>
-            <field name="sequence">30</field>
             <field name="allowed_groups" eval="[(4, ref('pv_recipe.group_pv_senior_manager'))]"/>
             <field name="send_notification" eval="True"/>
         </record>
@@ -105,6 +110,7 @@
             <field name="workflow_id" ref="workflow_pv_recipe"/>
             <field name="from_state" ref="workflow_state_pv_f_valide_achat"/>
             <field name="to_state" ref="workflow_state_pv_f_cloture"/>
+            <field name="allowed_groups" eval="[(4, ref('pv_recipe.group_pv_achat'))]"/>
         </record>
 
 
@@ -122,48 +128,56 @@
         <record id="workflow_state_pv_c_brouillon" model="workflow.state">
             <field name="name">Brouillon</field>
             <field name="code">brouillon</field>
+            <field name="sequence">10</field>
             <field name="workflow_id" ref="workflow_pv_client"/>
         </record>
 
         <record id="workflow_state_pv_c_soumis" model="workflow.state">
             <field name="name">Soumis</field>
             <field name="code">soumis</field>
+            <field name="sequence">20</field>
             <field name="workflow_id" ref="workflow_pv_client"/>
         </record>
 
         <record id="workflow_state_pv_c_valide_manager" model="workflow.state">
             <field name="name">Validé Manager</field>
             <field name="code">valide_manager</field>
+            <field name="sequence">30</field>
             <field name="workflow_id" ref="workflow_pv_client"/>
         </record>
 
         <record id="workflow_state_pv_c_valide_senior" model="workflow.state">
             <field name="name">Validé Senior Manager</field>
             <field name="code">valide_senior</field>
+            <field name="sequence">40</field>
             <field name="workflow_id" ref="workflow_pv_client"/>
         </record>
 
         <record id="workflow_state_pv_c_valide_facturation" model="workflow.state">
             <field name="name">Validé Facturation</field>
             <field name="code">valide_facturation</field>
+            <field name="sequence">50</field>
             <field name="workflow_id" ref="workflow_pv_client"/>
         </record>
 
         <record id="workflow_state_pv_c_valide_signe" model="workflow.state">
             <field name="name">Signé</field>
             <field name="code">valide_signe</field>
+            <field name="sequence">60</field>
             <field name="workflow_id" ref="workflow_pv_client"/>
         </record>
 
         <record id="workflow_state_pv_c_cloture" model="workflow.state">
             <field name="name">Clôturé</field>
             <field name="code">cloture</field>
+            <field name="sequence">70</field>
             <field name="workflow_id" ref="workflow_pv_client"/>
         </record>
 
         <record id="workflow_state_pv_c_rejete" model="workflow.state">
             <field name="name">Rejeté</field>
             <field name="code">rejete</field>
+            <field name="sequence">80</field>
             <field name="workflow_id" ref="workflow_pv_client"/>
         </record>
 
@@ -175,7 +189,7 @@
             <field name="workflow_id" ref="workflow_pv_client"/>
             <field name="from_state" ref="workflow_state_pv_c_brouillon"/>
             <field name="to_state" ref="workflow_state_pv_c_soumis"/>
-            <field name="sequence">10</field>
+            <field name="allowed_groups" eval="[(4, ref('pv_recipe.group_pv_initiateur'))]"/>
             <field name="send_notification" eval="True"/>
         </record>
 
@@ -185,7 +199,6 @@
             <field name="workflow_id" ref="workflow_pv_client"/>
             <field name="from_state" ref="workflow_state_pv_c_soumis"/>
             <field name="to_state" ref="workflow_state_pv_c_valide_manager"/>
-            <field name="sequence">20</field>
             <field name="allowed_groups" eval="[(4, ref('pv_recipe.group_pv_manager'))]"/>
             <field name="send_notification" eval="True"/>
         </record>
@@ -196,7 +209,6 @@
             <field name="workflow_id" ref="workflow_pv_client"/>
             <field name="from_state" ref="workflow_state_pv_c_valide_manager"/>
             <field name="to_state" ref="workflow_state_pv_c_valide_senior"/>
-            <field name="sequence">30</field>
             <field name="allowed_groups" eval="[(4, ref('pv_recipe.group_pv_senior_manager'))]"/>
             <field name="send_notification" eval="True"/>
         </record>
@@ -207,7 +219,6 @@
             <field name="workflow_id" ref="workflow_pv_client"/>
             <field name="from_state" ref="workflow_state_pv_c_valide_senior"/>
             <field name="to_state" ref="workflow_state_pv_c_valide_facturation"/>
-            <field name="sequence">40</field>
             <field name="allowed_groups" eval="[(4, ref('pv_recipe.group_pv_facturation'))]"/>
             <field name="send_notification" eval="True"/>
         </record>
@@ -218,6 +229,7 @@
             <field name="workflow_id" ref="workflow_pv_client"/>
             <field name="from_state" ref="workflow_state_pv_c_valide_facturation"/>
             <field name="to_state" ref="workflow_state_pv_c_valide_signe"/>
+            <field name="allowed_groups" eval="[(4, ref('pv_recipe.group_pv_facturation'))]"/>
         </record>
 
         <!-- Signé -> Clôturé -->
@@ -226,6 +238,8 @@
             <field name="workflow_id" ref="workflow_pv_client"/>
             <field name="from_state" ref="workflow_state_pv_c_valide_signe"/>
             <field name="to_state" ref="workflow_state_pv_c_cloture"/>
+            <field name="allowed_groups" eval="[(4, ref('pv_recipe.group_pv_facturation'))]"/>
+
         </record>
 
     </data>

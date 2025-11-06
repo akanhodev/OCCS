@@ -19,7 +19,7 @@
         'security/ir.model.access.csv',
         'data/pv_sequence.xml',
         'data/mail_template.xml',
-        # 'data/workflow.xml',
+        'data/workflow.xml',
         'reports/pv_fournisseur_report.xml',
         'views/pv_fournisseur_views.xml',
         'views/pv_reject_wizard_views.xml',
