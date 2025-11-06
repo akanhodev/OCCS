@@ -2,7 +2,7 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 import logging
-
+from odoo.osv.expression import OR
 _logger = logging.getLogger(__name__)
 
 class PVFournisseur(models.Model):
@@ -292,7 +292,6 @@ class PVFournisseur(models.Model):
                 'commentaire': commentaire,
                 'date': fields.Datetime.now()
             })
-    
     def validate_pv_and_submit(self):
         """Méthode principale de validation utilisant le workflow"""
         for res in self:
@@ -629,7 +628,6 @@ class PVFournisseur(models.Model):
             
         # Combiner tous les domaines avec un OU logique
         if domain_parts:
-            from odoo.osv.expression import OR
             domain = OR(domain_parts)
         else:
             # Aucun groupe spécifique : il ne voit que ses propres notes
@@ -649,29 +647,18 @@ class PVFournisseur(models.Model):
     def action_open_dynamic_pv_client_view(self):
         """Vue dynamique pour la validation des PV Client selon les groupes de l'utilisateur"""
         user = self.env.user
-        domain_parts = []  # on construira plusieurs domaines à combiner avec OR
-
-        # Chef de projet senior → voit tout ce qui est en 'valide_manager' et 'cloture'
+        domain_parts = []
         if user.has_group('pv_recipe.group_pv_senior_manager'):
             domain_parts.append([('state_client', 'in', ['valide_manager', 'valide_facturation', 'valide_signe', ])])
-
-        # Responsable Facturation → voit 'valide_senior' et 'valide_facturation'
-        # (hérite aussi de group_pv_manager donc verra aussi 'soumis', 'valide_facturation', 'valide_signe')
         if user.has_group('pv_recipe.group_pv_facturation'):
             domain_parts.append([('state_client', 'in', ['valide_senior', 'valide_facturation'])])
-        
-        # Chef de projet → voit 'soumis', 'valide_facturation' et 'valide_signe'
-        # (on teste en dernier car facturation hérite de manager)
         elif user.has_group('pv_recipe.group_pv_manager'):
             domain_parts.append([('state_client', '=', 'soumis')])
-        # Combiner tous les domaines avec un OU logique
         if domain_parts:
-            from odoo.osv.expression import OR
+            
             domain = OR(domain_parts)
-            # Ajouter le filtre sur type_pv = 'client'
             domain = ['&', ('type_pv', '=', 'client')] + domain
         else:
-            # Aucun groupe spécifique : il ne voit que ses propres PV
             domain = [
                 ('type_pv', '=', 'client'),
                 ('initiateur_id', '=', user.id)
